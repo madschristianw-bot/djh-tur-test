@@ -1,0 +1,67 @@
+#: locale=da
+
+## Action
+
+### URL
+PopupWebFrameBehaviour_4335B399_FCE8_45AB_414A_7AAEC76E2414.url = gaskoeler-hpventil.html
+PopupWebFrameBehaviour_277D87DC_66AA_60B7_419E_389CDF6ACC72.url = kompressor.html?gruppe=it
+PopupWebFrameBehaviour_3D9A19A4_6BDA_48E9_41C2_22F1D08174D4.url = kompressor.html?gruppe=lt
+PopupWebFrameBehaviour_AC185529_E8BE_D207_412E_2BC329E9E25C.url = kompressor.html?gruppe=mt
+PopupWebFrameBehaviour_2570F770_8F5E_6267_416E_A5AFD0658A6F.url = mission.html
+PopupWebFrameBehaviour_F89E08B4_1702_9037_4137_9B923753C5EF.url = mission.html?m=m00
+PopupWebFrameBehaviour_3248EC26_2407_9987_416C_DC794F6043D4.url = mission.html?m=m00
+PopupWebFrameBehaviour_48CBA294_24EB_95F4_4195_89819B2ED242.url = receiver.html
+PopupWebFrameBehaviour_8FF84E9C_E0BC_92BB_41B2_A13136260631.url = receiver.html?vis=V-630
+PopupWebFrameBehaviour_89490F0C_AB3F_7424_415B_D18D65F5D35A.url = roerdiagram.html
+PopupWebFrameBehaviour_46ACA06F_A3A8_04E4_415A_D61CF80AD3A5.url = uls-modul.html
+
+## Hotspot
+
+### Tooltip
+HotspotPanoramaOverlayArea_B0C2581F_DBA5_EFEB_4154_279DFBF1DCA6.toolTip = Brandslukker
+HotspotPanoramaOverlayArea_FC12AC4C_ACF7_C2CD_41EE_41DCCE05C2FF.toolTip = Bypass-ventil (flashgas)
+HotspotPanoramaOverlayArea_89B55E52_75C6_E825_41AA_B8FA97656D9E.toolTip = Dagens runde
+HotspotPanoramaOverlayArea_67F75DFF_7B47_AFBD_418C_BD32D21801D6.toolTip = Gå til Højtryksventil
+HotspotPanoramaOverlayArea_2AA4CA9B_8C01_7614_4165_752DDB07BAFD.toolTip = Gå til Højtryksventil
+HotspotPanoramaOverlayArea_11E88B79_0009_E9C6_41D0_F28E439E6012.toolTip = Gå til Højtryksventil
+HotspotPanoramaOverlayArea_7BE27A97_0CF5_21A0_41AE_BDE9DDDCE01C.toolTip = Gå til Højtryksventil
+HotspotPanoramaOverlayArea_AF397A85_9B9F_302C_4126_4259095DD8A3.toolTip = Gå til Indgang
+HotspotPanoramaOverlayArea_57DAFD49_B570_19C8_41C0_5402341DB077.toolTip = Gå til Indgang
+HotspotPanoramaOverlayArea_851B6176_9F88_EBAE_4100_340F6E8173FE.toolTip = Gå til Indgang
+HotspotPanoramaOverlayArea_8FB761BF_551E_70DE_418C_3AABBE8E29C9.toolTip = Gå til Indgang
+HotspotPanoramaOverlayArea_29D93006_9754_EAAB_41EA_C44F77829E6D.toolTip = Gå til Kompressorer
+HotspotPanoramaOverlayArea_6D942CEE_2C19_A289_4190_C5143A157A07.toolTip = Gå til Kompressorer
+HotspotPanoramaOverlayArea_EDAF512B_A2BC_3797_41C0_EF606BC3C09D.toolTip = Gå til Kompressorer
+HotspotPanoramaOverlayArea_058B86B3_7E54_93D6_41B2_2E9891A60101.toolTip = Gå til Kompressorer
+HotspotPanoramaOverlayArea_C9B24F02_5F79_26B3_4194_99CA5319E181.toolTip = Gå til Receiver
+HotspotPanoramaOverlayArea_343E8279_108F_ED73_417C_02AA186F43DD.toolTip = Gå til Receiver
+HotspotPanoramaOverlayArea_5A5FB5CD_1DF1_BA61_4198_BFD576592EC0.toolTip = Gå til Receiver
+HotspotPanoramaOverlayArea_092D8891_E891_D40C_410A_CC13832EE505.toolTip = Gå til Receiver
+HotspotPanoramaOverlayArea_2E903979_5357_48CF_41F0_36712154698F.toolTip = Gå til ULS-modul
+HotspotPanoramaOverlayArea_965C0886_2C9E_DFBC_4146_559E46CBFF5A.toolTip = Gå til ULS-modul
+HotspotPanoramaOverlayArea_70B4CDA2_BE45_3513_4184_AA8230F7BA8B.toolTip = Gå til ULS-modul
+HotspotPanoramaOverlayArea_C4263AE8_7B69_D418_4194_2FE3CE29BD66.toolTip = Gå til ULS-modul
+HotspotPanoramaOverlayArea_128B2544_58E3_7FC2_41C0_BF2C2D0AE8CA.toolTip = Højtryksventil
+HotspotPanoramaOverlayArea_D4317DB7_E9C3_043C_4132_126A6BF40731.toolTip = Høreværn
+HotspotPanoramaOverlayArea_7A66CB0C_1C1C_9AFF_410F_7E9A01D5BB56.toolTip = IT-kompressorer (parallel)
+HotspotPanoramaOverlayArea_537D9144_30C1_D3E8_4127_72B2F8F462C0.toolTip = Instrumentmanifold
+HotspotPanoramaOverlayArea_FF07384B_C950_EBFF_412C_AA2B27990FA6.toolTip = LT-kompressorer
+HotspotPanoramaOverlayArea_83118F53_CD82_7D2E_415A_30510595FE7B.toolTip = MT-kompressorer
+HotspotPanoramaOverlayArea_6F81CCE9_EBA1_A7E9_411E_D79720679F0F.toolTip = Receiver
+HotspotPanoramaOverlayArea_4018C7A7_0B16_AF7C_415F_D8FBC598FDF0.toolTip = ULS-modul
+
+## Media
+
+### Title
+panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3.label = p01_anlaeg01a
+panorama_1C58BB47_16B8_C3DC_419B_BA35A3ADD97F.label = p02_anlaeg02a
+panorama_1C64A3AB_16B8_C354_41A9_A1B230AE7C91.label = p03_anlaeg03a
+panorama_1C64BC75_16B8_C5BC_41B1_B9C6CEB4AE57.label = p04_anlaeg04a
+panorama_1C677556_16BB_47FC_41A9_79ADF6EB1F7D.label = p05_anlaeg05
+
+## Tour
+
+### Description
+
+### Title
+tour.name = DJH CO2 - Maskinrum (pilot)

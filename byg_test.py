@@ -7,8 +7,8 @@
 
 Alle henvisninger styres af tabellerne i links/ (se «links/LÆS MIG.txt»).
 
-Kør:  python -I byg_test.py  [mappe med publiceret 3DVista-tur]
-Uden mappe bruges 3DVista's seneste preview-eksport af pilot-turen.
+Kør:  python -I byg_test.py                 bygger fra kopien af turen i kilder/tur (kræver ikke 3DVista)
+      python -I byg_test.py "<mappe>"      bruger en ny 3DVista-eksport og gemmer den som ny kopi i kilder/tur
 """
 import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
 import csv, html, json, math, os, pathlib, re, shutil, subprocess, sys, urllib.parse, datetime
@@ -43,9 +43,17 @@ def omdiriger(til, tekst):
             f'<body style="font:16px system-ui,sans-serif;padding:24px">Åbner … <a href="{html.escape(til)}">{html.escape(tekst)}</a></body></html>\n')
 
 def main():
-    tur = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else STD_TUR
-    if not (tur / 'index.htm').exists():
-        sys.exit(f'Fandt ingen 3DVista-tur (index.htm) i {tur}')
+    # turen: kilder/tur er kopien, der bygges fra. En ny eksport (mappe som argument) erstatter kopien.
+    kopi = KILDER / 'tur'
+    ny_tur = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else (None if (kopi / 'index.htm').exists() else STD_TUR)
+    if ny_tur is not None:
+        if not (ny_tur / 'index.htm').exists():
+            sys.exit(f'Fandt ingen 3DVista-tur (index.htm) i {ny_tur}')
+        if ny_tur.resolve() != kopi.resolve():
+            if kopi.exists(): shutil.rmtree(kopi)
+            shutil.copytree(ny_tur, kopi)
+            print(f'  tur: gemte ny kopi i kilder/tur (fra {ny_tur})')
+    tur = kopi
     subprocess.run([sys.executable, '-I', str(ROD / '_scripts' / 'byg_modeller.py')], check=True, stdout=subprocess.DEVNULL)
     SITE.mkdir(exist_ok=True)
     for gammel in ('co2-rack', 'q'):                      # mapper fra den første udgave

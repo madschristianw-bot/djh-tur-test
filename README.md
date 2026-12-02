@@ -10,7 +10,9 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 │   ├─ 2d-3d.csv              2D-side → knap til 3D-model
 │   ├─ rordiagram-til-tur.csv komponent i rørdiagrammet → sted i turen
 │   └─ plantegning.csv        punkterne på plantegningen (navn og placering)
-├─ kilder/                ← billeder hentet udefra (plantegningen fra videncentrets tur)
+├─ kilder/                ← det, siden bygges af, og som ikke laves her
+│   ├─ tur/                   kopi af 3DVista-turen (bygges fra – kræver ikke 3DVista)
+│   └─ plantegning-videncenter.jpg  plantegningen fra videncentrets tur
 ├─ site/                  ← det, der lægges online (bygges – ret ikke her)
 │   ├─ tur/                   3DVista-turen
 │   ├─ 2D/                    2D-modellerne og rørdiagrammet
@@ -24,7 +26,8 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 
 ## Sådan bruges det
 1. Ret en tabel i `links/` (eller modellerne i `360-ture/…/kilde/`).
-2. Kør `python -I byg_test.py` (eller `python -I byg_test.py "<mappe med publiceret tur>"`).
+2. Kør `python -I byg_test.py`. Den bygger fra kopien af turen i `kilder/tur` og kræver ikke 3DVista.
+   Har du lavet en ny tur i 3DVista, så kør `python -I byg_test.py "<mappe med eksporteret tur>"`. Så bliver den ny kopi.
 3. Test lokalt: `cd site` og `python -m http.server 8820`, åbn http://127.0.0.1:8820/
 4. Læg op: commit og push til `main` – GitHub Pages opdateres efter et par minutter.
 
