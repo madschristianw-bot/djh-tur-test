@@ -31,6 +31,7 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 - QR `qr/mt-kompressor-model/` åbner hotspottet. Turen viser den **nyeste** 2D-side (fra `2D/`) med en orange knap «Åbn kompressoren i 3D →», og 3D-modellen åbner i turen med en knap tilbage til 2D.
 - I rørdiagrammet giver B-612A knappen «Se den i 360-turen →», der åbner turen ved receiveren.
 - `qr/index.html` laver alle 10 QR-koder.
+- **Rørdiagrammet som plantegning i turen** (02-12-2026): nederst til venstre i turen ligger rørdiagrammet som et lille kort. Klik på kortet, så bliver det stort. Klik på en komponent, så flytter turen dig derhen uden at genindlæse. Testet: E-121 åbner MT-kompressorerne (p05), og B-612A åbner receiveren (p03). Komponenter med et sted i turen lyser lyserødt, og de komponenter, du står ved, lyser kraftigere. «−» gør kortet til en lille knap. Hvilke komponenter der fører hvorhen, står i `links/rordiagram-til-tur.csv`, og stederne står i `links/qr-koder.csv`.
 
 ## Kendte begrænsninger
 - Turen er fra 3DVistas **prøveversion** (vandmærke).

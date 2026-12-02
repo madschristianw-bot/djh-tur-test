@@ -1348,5 +1348,36 @@ html.indlejret h1 span{font-size:.6em;margin-top:2px}
   }
 })();
 </script>
+
+<style id="plan-css">
+html.plan,html.plan body{overflow:hidden;height:100%;background:#fff}
+html.plan body *{visibility:hidden}
+html.plan #pidwrap,html.plan #pidwrap *{visibility:visible}
+html.plan #pidwrap{position:fixed;inset:0;border:0;border-radius:0;z-index:50}
+html.plan #pid{height:100vh}
+html.plan.mini .ptip{display:none!important}
+html.plan #pid .c.tur > :not(.hit):not(text){filter:drop-shadow(0 0 2.5px #C8287A)}
+html.plan #pid .c.her > :not(.hit):not(text){filter:drop-shadow(0 0 4px #C8287A) drop-shadow(0 0 2px #C8287A)}
+.ptip .tur{color:#F9A8D4;font-weight:600;margin-top:3px}
+</style>
+<script id="plan-js">
+(function(){
+  var Q=new URLSearchParams(location.search); if(Q.get('plan')!=='1' || typeof svg==='undefined') return;
+  var H=document.documentElement; H.classList.add('plan'); if(Q.get('mini')==='1') H.classList.add('mini');
+  function grupper(){ return Array.prototype.filter.call(svg.querySelectorAll('g'),function(g){ return g.__c; }); }
+  grupper().forEach(function(g){ if(TURLINK[g.__c.id]) g.classList.add('tur'); });
+  /* tooltip: «Klik: gå hertil i turen» */
+  svg.addEventListener('pointermove',function(e){ var c=compOf(e.target), tip=document.getElementById('tip');
+    if(c && TURLINK[c.id] && tip && tip.style.display==='block' && !tip.querySelector('.tur')){
+      var d=document.createElement('div'); d.className='tur'; d.textContent='Klik: gå hertil i 360-turen'; tip.appendChild(d); } });
+  /* klik: send koden til turen (før rørdiagrammets eget klik) */
+  svg.addEventListener('click',function(e){ if(window.drag&&window.drag.moved) return; var c=compOf(e.target);
+    if(c && TURLINK[c.id] && parent!==window){ e.stopImmediatePropagation(); parent.postMessage({djhTur:TURLINK[c.id],komp:c.id},'*'); } },true);
+  /* turen fortæller, hvor man står: komponenterne dér lyser */
+  window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhHer) return;
+    grupper().forEach(function(g){ g.classList.toggle('her', m.djhHer.indexOf(TURLINK[g.__c.id])>=0 && (!m.komp || m.komp===g.__c.id || TURLINK[m.komp]===TURLINK[g.__c.id])); }); });
+  window.addEventListener('resize',function(){ if(typeof fitAll==='function') fitAll(); });
+})();
+</script>
 </body>
 </html>

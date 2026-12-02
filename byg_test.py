@@ -80,6 +80,7 @@ def main():
     # ── QR-koder ──
     dq = ny('qr')
     koder = []
+    hashes = {}                                            # kode -> '#media-name=…' (bruges af plantegningen i turen)
     for r in tabel('qr-koder.csv'):
         kode = (r.get('kode') or '').strip()
         if not re.fullmatch(r'[a-z0-9\-]+', kode):
@@ -90,6 +91,7 @@ def main():
                 dele.append(f'{k}={float(r[k].replace(",", ".")):g}')
         if (r.get('hotspot') or '').strip():
             dele.append('trigger-overlay-name=' + urllib.parse.quote(r['hotspot'].strip()))
+        hashes[kode] = '#' + '&'.join(d for d in dele if not d.startswith('trigger-overlay-name='))
         (dq / kode).mkdir()
         (dq / kode / 'index.html').write_text(omdiriger('../../tur/index.htm#' + '&'.join(dele), r.get('titel', kode)), encoding='utf8')
         koder.append({'kode': kode, 'titel': (r.get('titel') or kode).strip()})
@@ -105,6 +107,7 @@ def main():
         if a in t:
             t = t.replace(a, a[:-1] + "+(TURLINK[c.id]?'<a class=\"open\" target=\"_top\" href=\"../qr/'+TURLINK[c.id]+'/\">Se den i 360-turen →</a>':'');")
             t = t.replace('var MODEL={', 'var TURLINK=' + json.dumps(tur_map, ensure_ascii=False) + ';   /* fra links/rordiagram-til-tur.csv */\nvar MODEL={', 1)
+            t = t.replace('</body>', PLAN_RD + '</body>', 1) if '</body>' in t else t + PLAN_RD
             rd.write_text(t, encoding='utf8')
         else:
             print('  rørdiagram: fandt ikke stedet til tur-knappen')
@@ -113,6 +116,10 @@ def main():
     dt = SITE / 'tur'
     if dt.exists(): shutil.rmtree(dt)
     shutil.copytree(tur, dt)
+    ix = dt / 'index.htm'
+    ti = ix.read_text(encoding='utf8')
+    ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)) + '</body>', 1)
+    ix.write_text(ti, encoding='utf8')
     nstub = 0
     for p in dt.glob('*.html'):
         if p.name in navne2d:
@@ -137,7 +144,92 @@ h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{m
     print(f'tur: {sum(1 for _ in dt.rglob("*") if _.is_file())} filer, {nstub} 2D-sider henviser til 2D-mappen')
     print(f'site i alt: {mb:.0f} MB -> {SITE}')
 
-QR_ARK = '''<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+# ── rørdiagrammet som plantegning: ?plan=1 viser kun diagrammet; klik på en komponent med sted i turen sender koden til turen ──
+PLAN_RD = """
+<style id="plan-css">
+html.plan,html.plan body{overflow:hidden;height:100%;background:#fff}
+html.plan body *{visibility:hidden}
+html.plan #pidwrap,html.plan #pidwrap *{visibility:visible}
+html.plan #pidwrap{position:fixed;inset:0;border:0;border-radius:0;z-index:50}
+html.plan #pid{height:100vh}
+html.plan.mini .ptip{display:none!important}
+html.plan #pid .c.tur > :not(.hit):not(text){filter:drop-shadow(0 0 2.5px #C8287A)}
+html.plan #pid .c.her > :not(.hit):not(text){filter:drop-shadow(0 0 4px #C8287A) drop-shadow(0 0 2px #C8287A)}
+.ptip .tur{color:#F9A8D4;font-weight:600;margin-top:3px}
+</style>
+<script id="plan-js">
+(function(){
+  var Q=new URLSearchParams(location.search); if(Q.get('plan')!=='1' || typeof svg==='undefined') return;
+  var H=document.documentElement; H.classList.add('plan'); if(Q.get('mini')==='1') H.classList.add('mini');
+  function grupper(){ return Array.prototype.filter.call(svg.querySelectorAll('g'),function(g){ return g.__c; }); }
+  grupper().forEach(function(g){ if(TURLINK[g.__c.id]) g.classList.add('tur'); });
+  /* tooltip: «Klik: gå hertil i turen» */
+  svg.addEventListener('pointermove',function(e){ var c=compOf(e.target), tip=document.getElementById('tip');
+    if(c && TURLINK[c.id] && tip && tip.style.display==='block' && !tip.querySelector('.tur')){
+      var d=document.createElement('div'); d.className='tur'; d.textContent='Klik: gå hertil i 360-turen'; tip.appendChild(d); } });
+  /* klik: send koden til turen (før rørdiagrammets eget klik) */
+  svg.addEventListener('click',function(e){ if(window.drag&&window.drag.moved) return; var c=compOf(e.target);
+    if(c && TURLINK[c.id] && parent!==window){ e.stopImmediatePropagation(); parent.postMessage({djhTur:TURLINK[c.id],komp:c.id},'*'); } },true);
+  /* turen fortæller, hvor man står: komponenterne dér lyser */
+  window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhHer) return;
+    grupper().forEach(function(g){ g.classList.toggle('her', m.djhHer.indexOf(TURLINK[g.__c.id])>=0 && (!m.komp || m.komp===g.__c.id || TURLINK[m.komp]===TURLINK[g.__c.id])); }); });
+  window.addEventListener('resize',function(){ if(typeof fitAll==='function') fitAll(); });
+})();
+</script>
+"""
+
+# ── plantegningen i turen: lille kort nederst til venstre, klik for stort; klik på komponent = gå dertil i turen ──
+PLAN_TUR = """
+<style id="djh-plan">
+#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:280px;height:200px;background:#fff;border:2px solid #14202B;border-radius:6px;
+  box-shadow:0 6px 20px #0005;overflow:hidden;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:#14202B;transition:all .25s ease}
+#djhPlan .hd{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 4px 0 10px;background:#14202BE6;color:#fff;z-index:2}
+#djhPlan .hd b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#djhPlan .hd small{color:#A9BBCB;font-size:12.5px;display:none}
+#djhPlan button{appearance:none;border:0;background:transparent;color:#fff;font:inherit;font-size:18px;min-width:34px;height:34px;cursor:pointer;border-radius:4px}
+#djhPlan button:hover,#djhPlan button:focus-visible{background:#ffffff26;outline:none}
+#djhPlan iframe{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 34px);border:0;background:#fff}
+#djhPlan .fang{position:absolute;left:0;right:0;top:34px;bottom:0;cursor:zoom-in;z-index:1}
+#djhPlan.stor{left:4vw;bottom:5vh;width:92vw;height:86vh}
+#djhPlan.stor .fang{display:none} #djhPlan.stor .hd small{display:inline}
+#djhPlan.skjult{width:170px;height:34px;cursor:pointer} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
+#djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
+@media (max-width:640px){ #djhPlan:not(.stor):not(.skjult){width:170px;height:120px} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
+</style>
+<div id="djhPlan" class="skjult" role="region" aria-label="Rørdiagram som plantegning">
+  <div class="hd"><b>Rørdiagram</b><small>Klik på en komponent for at gå derhen</small>
+    <button type="button" class="stoer" title="Større / mindre" aria-label="Større eller mindre">&#x2922;</button>
+    <button type="button" class="vis" title="Skjul / vis" aria-label="Skjul eller vis rørdiagrammet">&#x2212;</button></div>
+  <div class="fang" title="Klik for at åbne rørdiagrammet"></div>
+</div>
+<div id="djhPlanBag"></div>
+<script id="djh-plan-js">
+(function(){
+  var HASH=__HASH__;   /* fra links/qr-koder.csv */
+  var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), fr=null, her=[], komp=null;
+  function ramme(){ if(fr) return; fr=document.createElement('iframe'); fr.title='Rørdiagram'; fr.src='../2D/roerdiagram.html?plan=1&mini=1';
+    fr.onload=function(){ meld(); }; p.appendChild(fr); }
+  function meld(){ if(fr && fr.contentWindow) fr.contentWindow.postMessage({djhHer:her,komp:komp},'*'); }
+  function mini(m){ if(fr) try{ fr.contentWindow.document.documentElement.classList.toggle('mini',m); fr.contentWindow.fitAll(); }catch(e){} }
+  function stor(ja){ p.classList.toggle('stor',ja); p.classList.remove('skjult'); ramme(); mini(!ja); p.querySelector('.vis').innerHTML=ja?'&#x2715;':'&#x2212;'; }
+  function skjul(){ p.classList.remove('stor'); p.classList.add('skjult'); p.querySelector('.vis').innerHTML='&#x25A2;'; }
+  p.querySelector('.fang').onclick=function(){ stor(true); };
+  p.querySelector('.stoer').onclick=function(){ stor(!p.classList.contains('stor')); };
+  p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')){ stor(false); } else skjul(); };
+  bag.onclick=function(){ stor(false); };
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape' && p.classList.contains('stor')) stor(false); });
+  window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhTur || !HASH[m.djhTur]) return;
+    var mn=(HASH[m.djhTur].match(/media-name=([^&]*)/)||[])[1];
+    her=Object.keys(HASH).filter(function(k){ return (HASH[k].match(/media-name=([^&]*)/)||[])[1]===mn; }); komp=m.komp;
+    location.hash=HASH[m.djhTur].slice(1)+'&n='+Date.now();   /* turen skifter sted ved hashchange; n gør hver adresse ny */
+    stor(false); meld(); });
+  /* vis kortet, når turen er indlæst (skjult på små skærme, indtil man åbner det) */
+  window.addEventListener('load',function(){ setTimeout(function(){ if(innerWidth>640) stor(false); else skjul(); },1500); });
+})();
+</script>
+"""
+
+QR_ARK = r'''<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>QR-koder til 360-turen</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
 <style>
