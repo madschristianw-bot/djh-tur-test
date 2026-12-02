@@ -9,7 +9,9 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 │   ├─ qr-koder.csv           QR-kode → sted i turen
 │   ├─ 2d-3d.csv              2D-side → knap til 3D-model
 │   ├─ rordiagram-til-tur.csv komponent i rørdiagrammet → sted i turen
-│   └─ plantegning.csv        punkterne på plantegningen (navn og placering)
+│   ├─ plantegning.csv        punkterne på plantegningen (navn og placering)
+│   ├─ gaa-pile.csv           egne gå-pile i turen (fra punkt → til punkt, retning)
+│   └─ opgaver.csv            opgaveboksen: én linje pr. trin
 ├─ kilder/                ← det, siden bygges af, og som ikke laves her
 │   ├─ tur/                   kopi af 3DVista-turen (bygges fra – kræver ikke 3DVista)
 │   └─ plantegning-videncenter.jpg  plantegningen fra videncentrets tur
@@ -43,4 +45,5 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 - QR-koderne laves ud fra den adresse, arket åbnes fra. Lokalt peger de på 127.0.0.1 og kan ikke scannes fra telefon. Udskriv dem fra det rigtige domæne.
 - Højtryksventilen er ikke koblet til rørdiagrammet endnu: dens navn i rørdiagrammet er ikke sikkert. Tilføj en linje i `links/rordiagram-til-tur.csv`, når det er afklaret. Bypass-ventilen er koblet til V-630 og bør tjekkes.
 - **Plantegningen** kommer fra videncentrets 360-tur: kortet «DJHOversigt» på videnscenterhaandvaerk.dk/djhco2. Det er gemt i `kilder/plantegning-videncenter.jpg`. Her er maskinrumspunktet = anlaeg01a = testturens p01. De andre punkters placering er skønnet ud fra turens egne afstande og retninger mellem panoramaerne. Ret dem i `links/plantegning.csv`. Slet filen, så regnes de ud igen.
-
+- **Egne gå-pile** (`links/gaa-pile.csv`): en linje pr. pil: fra-panorama, til-panorama, yaw (vandret retning, -180…180) og pitch (lodret, negativ = ned mod gulvet) samt en tekst, der vises, når man peger på pilen. Pilene følger kameraet og ligger præcis, hvor 3DVistas egne pile ville ligge (testet oven på h002 og h004). Pilotturen har allerede 3DVista-pile mellem alle fem punkter, så der er kun én demo-pil (indgang → kompressorerne). Find yaw/pitch ved at stille dig, så det sted er midt i billedet, og tryk «u» i turen. Så kopierer 3DVista adressen med yaw og pitch.
+- **Opgaveboks** (`links/opgaver.csv`): magenta boks øverst til højre. Hvert trin er løst, når man står i det rigtige panorama og kigger mod stedet (inden for «margin» grader, standard 25). Står yaw tom, er det nok at stå i panoramaet. Efter hvert trin vises teksten fra «efter» (spørgsmål eller fakta). «Vis vej» flytter én derhen. En løst opgave gemmes i browseren under samme nøgle som «Dagens runde» (`djh360:co2-rack`). Første opgave: m01 «Find vej i maskinrummet» (5 trin).

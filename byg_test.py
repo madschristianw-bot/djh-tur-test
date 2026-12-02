@@ -129,6 +129,8 @@ def main():
     ix = dt / 'index.htm'
     ti = ix.read_text(encoding='utf8')
     ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)) + '</body>', 1)
+    pile, opg = gaa_pile(), opgaver()
+    ti = ti.replace('</body>', LAG_TUR.replace('__PILE__', json.dumps(pile, ensure_ascii=False)).replace('__OPG__', json.dumps(opg, ensure_ascii=False)) + '</body>', 1)
     ix.write_text(ti, encoding='utf8')
     nstub = 0
     for p in dt.glob('*.html'):
@@ -152,7 +154,7 @@ h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{m
     mb = sum(f.stat().st_size for f in SITE.rglob('*') if f.is_file()) / 1e6
     print(f'2D: {len(navne2d)} filer ({n3} med 3D-knap) · 3D: {len(navne3d)} filer · QR: {len(koder)} koder · rørdiagram til tur: {len(tur_map)} komponenter')
     print(f'tur: {sum(1 for _ in dt.rglob("*") if _.is_file())} filer, {nstub} 2D-sider henviser til 2D-mappen')
-    print(f'plantegning: {npl} punkter (links/plantegning.csv)')
+    print(f'plantegning: {npl} punkter (links/plantegning.csv) · gå-pile: {len(pile)} (links/gaa-pile.csv) · opgaver: {len(opg)} (links/opgaver.csv)')
     print(f'site i alt: {mb:.0f} MB -> {SITE}')
 
 # ── plantegningen: videncentrets kort (kilder/plantegning-videncenter.jpg) med turens panoramaer som punkter ──
@@ -290,6 +292,130 @@ function tegnPos(pos){ var m={djhPos:pos};
   kegle.setAttribute('d','M'+p.x+','+p.y+' L'+q(a-b)+' A'+L+','+L+' 0 0 1 '+q(a+b)+' Z');
 }
 </script></body></html>
+"""
+
+# ── egne gå-pile og opgaveboks oven på turen (links/gaa-pile.csv og links/opgaver.csv) ──
+def _tal(v, std=None):
+    v = (v or '').strip().replace(',', '.')
+    return float(v) if v else std
+
+def gaa_pile():
+    ud = []
+    for r in tabel('gaa-pile.csv'):
+        if not (r.get('fra') or '').strip() or not (r.get('til') or '').strip(): continue
+        ud.append({'fra': r['fra'].strip(), 'til': r['til'].strip(), 'yaw': _tal(r.get('yaw'), 0), 'pitch': _tal(r.get('pitch'), -30), 'tekst': (r.get('tekst') or '').strip()})
+    return ud
+
+def opgaver():
+    ud = {}
+    for r in tabel('opgaver.csv'):
+        oid = (r.get('opgave') or '').strip()
+        if not oid: continue
+        o = ud.setdefault(oid, {'id': oid, 'titel': (r.get('titel') or oid).strip(), 'trin': []})
+        o['trin'].append({'tekst': r['tekst'].strip(), 'p': r['panorama'].strip(), 'yaw': _tal(r.get('yaw')), 'pitch': _tal(r.get('pitch'), 0),
+                          'margin': _tal(r.get('margin'), 25), 'efter': (r.get('efter') or '').strip()})
+    return list(ud.values())
+
+LAG_TUR = """
+<style id="djh-lag">
+#djhPile{position:fixed;inset:0;pointer-events:none;z-index:30;overflow:hidden}
+.djhPil{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;
+  background:none;border:0;padding:0;font:600 13px/1.25 "Segoe UI",system-ui,sans-serif;color:#fff}
+.djhPil .ring{width:52px;height:52px;border-radius:50%;border:3px solid #fff;background:#14202B80;display:grid;place-items:center;box-shadow:0 2px 10px #0006}
+.djhPil:hover .ring,.djhPil:focus-visible .ring{background:#215E99;outline:none}
+.djhPil .t{max-width:190px;text-align:center;background:#14202BD9;padding:3px 8px;border-radius:4px;opacity:0;transition:opacity .15s}
+.djhPil:hover .t,.djhPil:focus-visible .t{opacity:1}
+#djhOpg{position:fixed;right:12px;top:12px;z-index:41;width:310px;max-width:calc(100vw - 24px);background:#fff;border:2px solid #C8287A;border-radius:6px;
+  box-shadow:0 6px 20px #0005;font:14px/1.4 "Segoe UI",system-ui,sans-serif;color:#14202B;overflow:hidden}
+#djhOpg .hd{display:flex;align-items:center;gap:6px;background:#C8287A;color:#fff;padding:0 4px 0 10px;height:36px}
+#djhOpg .hd b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#djhOpg button{appearance:none;border:0;background:transparent;color:inherit;font:inherit;cursor:pointer;border-radius:4px}
+#djhOpg .hd button{font-size:18px;min-width:34px;height:34px;color:#fff} #djhOpg .hd button:hover{background:#ffffff33}
+#djhOpg .bd{padding:10px 12px 12px}
+#djhOpg .trin{font-size:12.5px;color:#5C6E7E;margin-bottom:2px}
+#djhOpg .opg{font-size:16px;font-weight:700;margin:0 0 8px}
+#djhOpg .efter{background:#FCE7F3;border-left:3px solid #C8287A;padding:6px 9px;margin:0 0 8px;font-size:13.5px}
+#djhOpg .rk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+#djhOpg .rk button,#djhOpg .rk a{font-size:13px;font-weight:600;padding:6px 11px;border:1px solid #14202B;background:#fff;color:#14202B;text-decoration:none}
+#djhOpg .rk button.prim{background:#C8287A;border-color:#C8287A;color:#fff}
+#djhOpg .rk button:hover,#djhOpg .rk a:hover{background:#14202B;color:#fff}
+#djhOpg .bar{height:5px;background:#F3D3E4;border-radius:3px;margin:0 0 8px;overflow:hidden} #djhOpg .bar i{display:block;height:100%;background:#C8287A;transition:width .3s}
+#djhOpg.lille{width:auto} #djhOpg.lille .bd{display:none}
+#djhOpg .ok{color:#12A67C;font-weight:700}
+</style>
+<div id="djhPile" aria-label="Gå-pile"></div>
+<div id="djhOpg" role="region" aria-label="Opgave" hidden>
+  <div class="hd"><b>Opgave</b><button type="button" class="min" title="Mindre / større" aria-label="Gør opgaveboksen mindre eller større">&#x2212;</button></div>
+  <div class="bd"></div>
+</div>
+<script id="djh-lag-js">
+(function(){
+  var PILE=__PILE__, OPG=__OPG__;   /* fra links/gaa-pile.csv og links/opgaver.csv */
+  function rod(){ try{ return window.tour && tour._getRootPlayer(); }catch(e){ return null; } }
+  function kamera(){ var f=rod(); if(!f) return null; try{ var v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
+    if(!md || !pl || pl.get('class')!=='PanoramaPlayer') return null;
+    return {pano:md.get('data')?md.get('data').label:null, yaw:+pl.get('yaw')||0, pitch:+pl.get('pitch')||0, hfov:+pl.get('hfov')||90}; }catch(e){ return null; } }
+  function gaaTil(pano){ location.hash='media-name='+encodeURIComponent(pano)+'&n='+Date.now(); }
+  var R=Math.PI/180;
+  function retning(yaw,pitch){ return [Math.cos(pitch*R)*Math.sin(yaw*R), Math.sin(pitch*R), Math.cos(pitch*R)*Math.cos(yaw*R)]; }
+
+  /* ── gå-pile: følger kameraet, klik = gå dertil ── */
+  var lag=document.getElementById('djhPile'), PEL=PILE.map(function(p){
+    var b=document.createElement('button'); b.type='button'; b.className='djhPil'; b.hidden=true; b.setAttribute('aria-label',p.tekst||('Gå til '+p.til));
+    b.innerHTML='<span class="ring"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l7 9h-4.5v7h-5v-7H5z" fill="#fff"/></svg></span>'+(p.tekst?'<span class="t"></span>':'');
+    if(p.tekst) b.querySelector('.t').textContent=p.tekst;
+    b.onclick=function(){ gaaTil(p.til); }; lag.appendChild(b); return b; });
+  /* 360-billedets lærred (det største canvas i turen) – dets størrelse og placering bruges til pilene */
+  var LR=null, LRt=0;
+  function lærred(){ var nu=Date.now(); if(!LR || nu-LRt>1000){ LRt=nu; var bedst=null, A=0;
+      Array.prototype.forEach.call(document.querySelectorAll('#viewer canvas'),function(c){ var r=c.getBoundingClientRect(); if(r.width*r.height>A){ A=r.width*r.height; bedst=r; } });
+      LR=bedst||document.body.getBoundingClientRect(); } return LR; }
+  function tegnPile(k){
+    var vr=lærred(), W=vr.width, Hh=vr.height, fo=(W/2)/Math.tan((k?k.hfov:90)*R/2);   /* 360-visningens egen størrelse */
+    PILE.forEach(function(p,i){ var b=PEL[i]; if(!k || p.fra!==k.pano){ b.hidden=true; return; }
+      var a=(p.yaw-k.yaw)*R, x1=Math.cos(p.pitch*R)*Math.sin(a), y1=Math.sin(p.pitch*R), z1=Math.cos(p.pitch*R)*Math.cos(a);
+      var cp=Math.cos(k.pitch*R), sp=Math.sin(k.pitch*R), y2=y1*cp-z1*sp, z2=y1*sp+z1*cp;
+      if(z2<0.05){ b.hidden=true; return; }
+      var sx=W/2+fo*x1/z2, sy=Hh/2-fo*y2/z2;
+      if(sx<-80||sx>W+80||sy<-80||sy>Hh+80){ b.hidden=true; return; }
+      b.hidden=false; b.style.left=(vr.left+sx)+'px'; b.style.top=(vr.top+sy)+'px'; });
+  }
+
+  /* ── opgaveboks: et trin ad gangen; trinnet er løst, når man står det rigtige sted og kigger den rigtige vej ── */
+  var boks=document.getElementById('djhOpg'), bd=boks.querySelector('.bd'), NOGLE='djh360:co2-rack', opg=null, trin=0, fundet=false;
+  function laes(){ try{ return JSON.parse(localStorage.getItem(NOGLE)||'{}')||{}; }catch(e){ return {}; } }
+  function gem(d){ try{ localStorage.setItem(NOGLE,JSON.stringify(d)); }catch(e){} }
+  function status(){ var d=laes(); return (d.opgaveTrin||{}); }
+  function gemTrin(){ var d=laes(); d.opgaveTrin=d.opgaveTrin||{}; d.opgaveTrin[opg.id]=trin; gem(d); }
+  function loest(){ var d=laes(); d.missioner=d.missioner||{}; d.missioner[opg.id]=new Date().toISOString().slice(0,10); gem(d); }
+  function esc(s){ var e=document.createElement('span'); e.textContent=s; return e.innerHTML; }
+  function vis(){
+    if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+'</button>'; }).join('')+'</div>';
+      Array.prototype.forEach.call(bd.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ start(OPG[+b.dataset.i]); }; }); boks.querySelector('.hd b').textContent='Opgave'; return; }
+    boks.querySelector('.hd b').textContent=opg.titel;
+    var n=opg.trin.length;
+    if(trin>=n){ bd.innerHTML='<div class="bar"><i style="width:100%"></i></div><p class="ok">✓ Opgaven er løst!</p><p style="margin:0 0 8px">Godt gået. Tal med din makker om svarene på spørgsmålene undervejs.</p>'+
+      '<div class="rk"><button type="button" class="igen">Start forfra</button><button type="button" class="andre">Andre opgaver</button></div>';
+      bd.querySelector('.igen').onclick=function(){ trin=0; fundet=false; gemTrin(); vis(); }; bd.querySelector('.andre').onclick=function(){ opg=null; vis(); }; return; }
+    var s=opg.trin[trin];
+    bd.innerHTML='<div class="bar"><i style="width:'+Math.round(100*trin/n)+'%"></i></div><div class="trin">Trin '+(trin+1)+' af '+n+'</div><p class="opg">'+esc(s.tekst)+'</p>'+
+      (fundet?'<p class="ok">✓ Fundet!</p>'+(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':''):'<p class="trin" style="margin:0 0 8px">Brug pilene, plantegningen eller rørdiagrammet nederst til venstre.</p>')+
+      '<div class="rk">'+(fundet?'<button type="button" class="prim videre">Næste trin →</button>':'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
+    var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
+    var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ var x='media-name='+encodeURIComponent(s.p)+(s.yaw!=null?'&yaw='+s.yaw+'&pitch='+s.pitch:''); location.hash=x+'&n='+Date.now(); };
+    bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };
+  }
+  function start(o){ opg=o; trin=Math.min(status()[o.id]||0,o.trin.length); fundet=false; vis(); }
+  function tjek(k){ if(!opg || fundet || trin>=opg.trin.length || !k) return; var s=opg.trin[trin]; if(k.pano!==s.p) return;
+    if(s.yaw!=null){ var a=retning(k.yaw,k.pitch), b=retning(s.yaw,s.pitch), c=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])); if(Math.acos(c)/R>s.margin) return; }
+    fundet=true; vis(); }
+  boks.querySelector('.min').onclick=function(){ var l=boks.classList.toggle('lille'); this.innerHTML=l?'&#x25A2;':'&#x2212;'; };
+
+  /* én løkke til begge: læser kameraet hver skærmopdatering */
+  function loop(){ var k=kamera(); tegnPile(k); tjek(k); requestAnimationFrame(loop); }
+  window.addEventListener('load',function(){ setTimeout(function(){ if(OPG.length){ boks.hidden=false; if(OPG.length===1) start(OPG[0]); else vis(); } requestAnimationFrame(loop); },1500); });
+})();
+</script>
 """
 
 # ── rørdiagrammet som plantegning: ?plan=1 viser kun diagrammet; klik på en komponent med sted i turen sender koden til turen ──

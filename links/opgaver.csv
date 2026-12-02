@@ -1,0 +1,6 @@
+﻿opgave;titel;tekst;panorama;yaw;pitch;margin;efter
+m01;Find vej i maskinrummet;Gå hen til kompressorerne.;p05_anlaeg05;;;;Her står racket med alle kompressorerne: MT, IT (parallel) og LT.
+m01;Find vej i maskinrummet;Kig på MT-kompressorerne.;p05_anlaeg05;21,78;-37,35;25;Hvor mange MT-kompressorer er der? Tjek dig selv i rørdiagrammet (E-111 til E-141).
+m01;Find vej i maskinrummet;Find receiveren.;p03_anlaeg03a;-1,54;5,82;25;Receiveren samler væske og flashgas. Hvilket trykniveau er der i den? (Se farven i rørdiagrammet.)
+m01;Find vej i maskinrummet;Find højtryksventilen.;p04_anlaeg04a;0,38;26,03;25;Højtryksventilen styrer trykket i gaskøleren. Hvad sker der med trykket efter ventilen?
+m01;Find vej i maskinrummet;Find ULS-modulet.;p02_anlaeg02a;-18,46;-0,17;25;ULS-modulet har en væskeejektor (E-0101). Find den i rørdiagrammet.
