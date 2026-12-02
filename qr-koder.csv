@@ -1,0 +1,11 @@
+kode;titel;panorama;yaw;pitch;fov;hotspot
+rack;Køleracket – kompressorerne;p05_anlaeg05;;;;
+mt-kompressor;MT-kompressorerne;p05_anlaeg05;21.78;-37.35;;
+mt-kompressor-model;MT-kompressor – åbn 3D-modellen;p05_anlaeg05;21.78;-37.35;;djh:h025 MT-kompressorer
+lt-kompressor;LT-kompressorerne;p05_anlaeg05;13.48;-0.4;;
+it-kompressor;IT-kompressorerne (parallel);p05_anlaeg05;-62.71;-33.26;;
+instrumentmanifold;Instrumentmanifolden;p05_anlaeg05;-22.92;39.17;;
+receiver;Receiveren;p03_anlaeg03a;-1.54;5.82;;
+hojtryksventil;Højtryksventilen;p04_anlaeg04a;0.38;26.03;;
+bypass;Bypass-ventil (flashgas);p04_anlaeg04a;-19.54;1.36;;
+uls;ULS-modulet;p02_anlaeg02a;-18.46;-0.17;;

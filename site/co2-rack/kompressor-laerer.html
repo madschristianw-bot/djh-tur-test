@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="da" data-anlaeg="co2-rack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lærervejledning – kompressoren i 3D</title>
+<style>
+body{margin:0;background:var(--ui-bg);color:var(--ui-ink);font:16px/1.55 "Segoe UI",Aptos,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:0 16px 32px}
+h2{font-size:22px;margin:22px 0 6px}
+h3{font-size:17px;margin:14px 0 4px}
+p,li{max-width:75ch}
+.muted{color:var(--ui-muted)}
+.kort{background:var(--ui-panel);border:1px solid var(--ui-rule);border-radius:var(--radius);padding:14px 18px;margin:10px 0}
+.knap{display:inline-block;background:var(--ui-chrome-solid);color:#fff;text-decoration:none;border-radius:var(--radius);padding:8px 14px;margin:4px 6px 4px 0;font-size:15px}
+.knap.lys{background:#fff;color:var(--ui-ink);border:1px solid var(--ui-rule)}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:6px 0}
+th,td{border-bottom:1px solid var(--ui-rule);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:#14202B0a}
+.tabel{overflow-x:auto}
+details{margin:6px 0}
+summary{cursor:pointer;font-weight:600}
+.skoen{font-size:13px;color:#9a5c00}
+table.obs td{height:46px}
+@media print{ .knap{display:none} details{display:block} details>*{display:block!important} h2#afproevning{page-break-before:always} }
+</style>
+<style id="djh-skal-css">
+/* DJH 360 · designtokens (Anlægsrunden, etape 1, 2026-11-26)
+   Fælles for 3DVista-skin og HTML-modeller. Ret kun her; byg_modeller.py lægger dem ind i hver model. */
+:root{
+  /* betjening (mørk ramme) */
+  --ui-chrome:#14202BE6; --ui-chrome-solid:#14202B; --ui-on-chrome:#FFFFFF; --ui-on-chrome-muted:#A9BBCB;
+  /* indhold (lyst) */
+  --ui-bg:#E9EEF3; --ui-panel:#FFFFFF; --ui-ink:#14202B; --ui-muted:#5C6E7E; --ui-rule:#C9D6E0; --ui-accent:#215E99;
+  /* signal */
+  --ui-mission:#C8287A; --ui-safety:#FFD100; --ui-done:#12A67C;
+  /* mål */
+  --size-bar:56px; --size-tap:44px; --radius:6px; --gap:8px;
+  --fs-body:16px; --fs-label:14px; --fs-h1:clamp(20px,2.6vw,30px);
+
+  /* RØR: farve = trykniveau (Mads' beslutning 26-11-2026). Nuancer inden for familien skelner strækninger. */
+  --tryk-hoej:#D62828;      /* højtryk: trykgas, gaskøler/kondensator, før HP-ventil */
+  --tryk-hoej-2:#EA6A5E;    /*   højtryk efter gaskøler */
+  --tryk-hoej-3:#9E1C1C;    /*   højtryk efter intern veksler */
+  --tryk-rec:#E58A00;       /* receivertryk: tofaset ind i receiveren */
+  --tryk-rec-2:#B86E00;     /*   væske fra receiveren */
+  --tryk-rec-3:#F5B342;     /*   flashgas / IT-sug */
+  --tryk-mel:#1F5FA8;       /* mellemtryk: MT-sug */
+  --tryk-mel-2:#5B8FD6;     /*   MT-fordamperindløb */
+  --tryk-lav:#16A6C9;       /* lavtryk: LT-sug og LT-fordamper */
+  --tryk-olie:#A87B1E;
+  --brine-frem:#0E7C86; --brine-retur:#7FB8BE; --vand:#5A8FD1;
+}
+
+/* DJH 360 · model-skal: mørk topbjælke over det lyse indhold, så en popup ligner en del af turen. */
+header{background:var(--ui-chrome-solid);color:var(--ui-on-chrome);border-radius:0 0 var(--radius) var(--radius);
+  padding:10px 16px !important;margin:0 0 12px !important;min-height:var(--size-bar);display:flex;align-items:center;
+  gap:12px;flex-wrap:wrap;border-bottom:0 !important;position:sticky;top:0;z-index:50}
+header h1{color:var(--ui-on-chrome) !important;font-size:var(--fs-h1) !important;margin:0 !important;line-height:1.15}
+header h1 span{color:var(--ui-on-chrome-muted) !important;display:block;font-size:.55em;font-weight:500;margin-top:2px}
+header .tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-left:auto}
+header .tools a.back,header .tools .btn,header .tools button,header .hjaelp button{
+  background:transparent !important;color:var(--ui-on-chrome) !important;border:1px solid #ffffff55 !important;
+  border-radius:var(--radius) !important;min-height:36px;padding:6px 12px !important;font-size:14px !important;text-decoration:none}
+header .tools a.back:hover,header .tools button:hover{background:#ffffff1f !important}
+header .hjaelp button.sik{border-color:var(--ui-safety) !important;color:var(--ui-safety) !important}
+header .brand{color:var(--ui-on-chrome-muted) !important;border-left-color:#ffffff33 !important}
+header .bygnr{color:var(--ui-on-chrome-muted) !important}
+header .djh-lyt[aria-pressed="true"]{background:var(--ui-accent) !important;border-color:var(--ui-accent) !important}
+html.indlejret header{margin:-8px -12px 10px !important;border-radius:0 !important}
+html.indlejret header .tools button[id^="png"]{display:none !important}
+#lukHint{display:none !important}            /* krydset er nu 44 px og tydeligt i turen */
+.djh-trykfarver{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--ui-muted);margin:4px 0 10px}
+.djh-trykfarver span{display:inline-flex;align-items:center;gap:6px}
+.djh-trykfarver i{display:inline-block;width:22px;height:5px;border-radius:2px}
+@media (max-width:700px){ header{position:static} header h1 span{display:block} }
+@media (prefers-reduced-motion:reduce){ *{scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Lærervejledning<span>Kompressoren i 3D · fejlfinding, mål og beregn, forudsig</span></h1>
+  <div class="tools"><a class="back" href="kompressor-3d.html">← Til modellen</a></div>
+</header>
+
+<div class="kort">
+  <p><b>Til hvem:</b> Køletekniker- og kølemontørelever (grundforløb 2 til hovedforløb). <b>Tid:</b> 45–90 min. <b>Materiel:</b> én computer eller tablet pr. 1–2 elever. Intet skal installeres, og elevernes svar gemmes kun lokalt i browseren.</p>
+  <p>Modellen viser en Bitzer CO₂-kompressor fra DJH's Advansor-anlæg i 3D. Panelet <b>«Lær med kompressoren»</b> øverst til højre har fem faner: Udforsk, Fejlfinding, Mål og beregn, Forudsig og Logbog. Niveauet <b>Begynder</b> giver hints, færre svarmuligheder og viser tabellen. <b>Viderekommen</b> har flere forkerte svarmuligheder og ekstra regneopgaver.</p>
+  <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>
+  <a class="knap" href="kompressor-3d.html#laer=beregn&amp;start=1">Mål og beregn</a>
+  <a class="knap" href="kompressor-3d.html#laer=fejl&amp;start=1">Fejlfinding (tilfældig fejl)</a>
+  <a class="knap lys" href="kompressor-3d.html#laer=fejl&amp;start=1&amp;niveau=viderekommen">Fejlfinding – viderekommen</a>
+  <a class="knap lys" href="#afproevning">Afprøvning og observationsark</a>
+</div>
+
+<h2>Læringsmål</h2>
+<ul>
+  <li>Eleven kan forklare, hvordan en semihermetisk stempelkompressor er bygget op: cylindre, ventilplade, excenteraksel, motor i sugegassen, oliesump, CRII.</li>
+  <li>Eleven kan omregne fra bar(g) til bar(a), slå fordampningstemperaturen op for R744 og beregne overhedningen ved kompressorens sugestuds.</li>
+  <li>Eleven kan vælge relevante målinger, tolke dem og begrunde en diagnose for de typiske fejl på en CO₂-kompressor.</li>
+  <li>Eleven kan skelne mellem at finde <i>symptomet</i> (på kompressoren) og <i>årsagen</i> (ofte et andet sted i anlægget).</li>
+</ul>
+
+<h2>Forslag til forløb</h2>
+<table>
+  <tr><th>Tid</th><th>Aktivitet</th><th>Lærerens rolle</th></tr>
+  <tr><td>10 min</td><td><b>Udforsk:</b> eleverne drejer modellen, bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.</td><td>Stil åbne spørgsmål: Hvor kommer sugegassen ind? Hvorfor sidder motoren i gassen?</td></tr>
+  <tr><td>10 min</td><td><b>Forudsig:</b> 5–6 spørgsmål. Eleven låser sit gæt, før modellen viser svaret.</td><td>Saml op i plenum på de spørgsmål, mange gættede forkert. Det er her, misforståelserne kommer frem.</td></tr>
+  <tr><td>15 min</td><td><b>Mål og beregn:</b> manometer og rørtermometer → bar(a) → te → overhedning.</td><td>Vis, at den blå skala på manometeret er den samme som tabellen. Lad eleverne tage 3 målinger hver.</td></tr>
+  <tr><td>20–40 min</td><td><b>Fejlfinding:</b> eleverne løser 2–4 tilfældige fejl, gerne to og to.</td><td>Bed eleverne sige deres diagnose højt, før de afleverer. Spørg: Hvilken måling overbeviste jer?</td></tr>
+  <tr><td>5 min</td><td><b>Logbog:</b> «Kopiér til læreren» – sæt ind i Teams eller en mail.</td><td>Brug logbogen til samtale, ikke til karakter. Pointene belønner få, velvalgte målinger.</td></tr>
+</table>
+
+<h2>Fejlfinding – de seks fejl og svarene</h2>
+<p class="muted">Modellen vælger en tilfældig fejl. Vil du styre det, kan du linke direkte til en bestemt fejl (knapperne i højre kolonne). Fejlen «CRII» findes kun på 6CTEU-50LK (E-111), som har CRII.</p>
+<div class="tabel"><table>
+  <tr><th>Fejl</th><th>Afgørende målinger</th><th>Rigtig handling</th><th>Link</th></tr>
+  <tr><td><b>For lav overhedning</b> (væske i sugegassen)</td><td>Pe normal, Ss næsten = te (ca. 2 K). Rim på motorenden og SL. Trykgassen er koldere end normalt.</td><td>Kontrollér fordampernes overhedning (AKV, S2-føler) og ULS-modulet.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=lavoh">åbn</a></td></tr>
+  <tr><td><b>For høj overhedning</b> (for lidt kølemiddel)</td><td>Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm.</td><td>Kontrollér fyldning, AKV-filtre og sugeledningens isolering.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=hojoh">åbn</a></td></tr>
+  <tr><td><b>For lidt olie</b></td><td>Tryk og temperaturer normale. Ingen olie i skueglasset, OLM-IQ-alarm, stop.</td><td>Find ud af, hvorfor olien ikke kommer retur (B-662, V-661, oliefilter). Ikke bare fylde på.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=olielav">åbn</a></td></tr>
+  <tr><td><b>Kold olie ved start</b></td><td>Olien ca. 6 °C og skummer. IQ: ingen strøm målt til krumtaphusvarmeren under stilstand.</td><td>Kontrollér krumtaphusvarmeren, og vent med start, til olien er varm.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=kold">åbn</a></td></tr>
+  <tr><td><b>Utæt trykventil</b></td><td>Trykgas ca. 20 K for varm, ét topstykke langt varmere (IR), hvæsende lyd, lidt lavere strøm og lidt højere Pe.</td><td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=ventil">åbn</a></td></tr>
+  <tr><td><b>CRII afkobler ved fuld last</b></td><td>IQ: styresignal 100 %, men CRII 1 aktiv. Topstykke 1 lunkent, lavere strøm, spolen er varm.</td><td>Kontrollér styresignalet til IQ-modulet og CRII-spolen.</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr>
+</table></div>
+<p><b>Point:</b> diagnose 50 + handling 30 + begrundelse op til 20 (rigtige målinger afkrydset, minus 4 pr. irrelevant måling, der er afkrydset). Minus 2 pr. måling ud over seks og minus 5 for hint. Forkerte svarmuligheder på viderekommen: «Viklingsfejl i motoren» og «For højt højtryk». Forkerte handlinger: «Fyld olie på med det samme», «Hæv højtrykket», «Skift kompressoren».</p>
+<p><b>Nye hjælpemidler i fejlfinding:</b> «Varmekamera (IR)» farver kompressoren efter temperatur, og «Lyt og se 🔊» spiller kompressorens lyd i 8 sekunder (sæt lyd på computeren – høretelefoner anbefales i klassen). Efter facit kan eleven trykke «Se fejlen inde i kompressoren» og se fejlen i 3D. Lyden er lavet i browseren og er kun en tilnærmelse – spørg gerne eleverne, om den minder om det, de har hørt ude på anlæg.</p>
+<p class="skoen">Måleværdierne er skønnede, men realistiske, og bygger på modellens driftspunkter (Pe og Pc fra 2D-modellen, trykgastemperatur fra Bitzer BEST, strøm ca. 70 % af max. driftsstrøm). IR-temperaturer og strømændringer ved fejl er skønnet.</p>
+
+<h2>Mål og beregn – facit</h2>
+<p>Hver opgave er tilfældig. Fordampningstemperaturen ligger omkring driftspunktet for den valgte kompressor (MT −10 °C, IT +7 °C, LT −35 °C) ±3 K, og overhedningen ligger mellem 3 og 18 K. Eleven får tallet godkendt inden for: bar(a) ±0,15 · te ±0,6 K · overhedning ±1 K · trykforhold ±0,15 (kun viderekommen).</p>
+<div class="kort">
+  <b>Eksempel (MT):</b> manometer 24,7 bar(g) → 25,7 bar(a) → te ≈ −11,0 °C (tabel) · rørtermometer ved SL +2,0 °C → overhedning = 2,0 − (−11,0) = 13,0 K → fin. Trykforhold 80,5 / 25,7 = 3,13.
+</div>
+<details><summary>CO₂ (R744) mætningstabel, som eleverne ser i modellen</summary>
+  <p class="muted">Beregnet med CoolProp. bar(g) = bar(a) − 1 (afrundet atmosfæretryk).</p>
+  <div class="tabel"><table id="tab"><tr><th>°C</th><th>bar(a)</th><th>bar(g)</th><th>°C</th><th>bar(a)</th><th>bar(g)</th></tr></table></div>
+</details>
+
+<h2>Forudsig – svar</h2>
+<ol>
+  <li>Trykgassen er ca. 2,2 gange tættere end sugegassen (MT: ca. 60 → 130 kg/m³).</li>
+  <li>Højere overhedning giver højere trykgastemperatur. Advarsel ved 140 °C, stop ved 150 °C.</li>
+  <li>Meget lav overhedning: motorenden bliver kold, og der kommer rim.</li>
+  <li>Kold olie ved start skummer, fordi CO₂ koger ud af olien.</li>
+  <li>(Kun 6CTEU) CRII: stemplerne kører, men gassen løber tilbage til sugesiden uden at blive komprimeret.</li>
+  <li>Excenterne vender 180°, så cylindrene ikke komprimerer samtidig. Det giver roligere gang.</li>
+</ol>
+
+<h2>Gode spørgsmål til samtalen</h2>
+<ul>
+  <li>Hvorfor er rim på kompressoren et tegn på en fejl ude ved fordamperne?</li>
+  <li>Hvorfor hjælper det ikke at fylde olie på, når olieniveauet er lavt? Hvor er olien blevet af?</li>
+  <li>Hvad er risikoen ved at starte en kompressor med kold olie, og hvad har krumtaphusvarmeren med det at gøre?</li>
+  <li>Hvordan kan en knækket trykventil have sammenhæng med for lav overhedning?</li>
+  <li>Hvilke målinger tager du altid først, og hvorfor?</li>
+</ul>
+
+<h2 id="afproevning">Afprøvning af betaversionen</h2>
+<div class="kort">
+  <p>Kompressoren er den første model med læringsopgaver. Den afprøves, før de andre komponenter får det samme. Afprøvningen skal svare på tre spørgsmål:</p>
+  <ol>
+    <li><b>Forstår eleverne opgaverne</b> uden hjælp fra læreren?</li>
+    <li><b>Lærer de det, vi vil</b> – især at vælge målinger og regne overhedning?</li>
+    <li><b>Virker det teknisk</b> på skolens computere og tablets?</li>
+    <li><b>Hjælper de nye værktøjer</b> – varmekamera, lyd og «Se fejlen inde i kompressoren» – eleverne til at forstå fejlene?</li>
+  </ol>
+  <p class="muted">Betaversion fra 30-11-2026. Siden første udgave er der kommet varmekamera, lyd i fejlene, «Se fejlen inde i kompressoren» og ny grafik (rør, ventiler, topstykker, motorende og fødder).</p>
+</div>
+
+<h3>Før timen (10 min)</h3>
+<ul>
+  <li>Åbn modellen på en elevcomputer <b>og en af skolens tablets</b>, og tjek, at den drejer jævnt. Modellen er kun testet med mus – prøv knapperne med fingeren.</li>
+  <li><b>Tjek lyden:</b> tryk «🔊 Lyd» under «Se ind i kompressoren». Der skal komme en brummende motorlyd. Lyt også til en fejl: åbn «Utæt trykventil» i fejltabellen ovenfor, og tryk «Lyt og se på kompressoren 🔊». Lydene er lavet i browseren og kun en tilnærmelse – vurdér selv, om de giver mening.</li>
+  <li>Sørg for høretelefoner, hvis flere elever arbejder i samme lokale – eller aftal, at lyden kun bruges i fejlfinding.</li>
+  <li>Tjek varmekameraet: knappen «Varmekamera» skal farve kompressoren lilla–gul.</li>
+  <li>Print observationsarket herunder (Ctrl+P – knapperne skjules på print).</li>
+  <li>Bed eleverne nulstille logbogen (fanen Logbog → «Nulstil logbog»), hvis computeren er brugt før.</li>
+</ul>
+
+<h3>I timen</h3>
+<ul>
+  <li>Følg forløbet ovenfor. Hjælp så lidt som muligt de første 5 minutter af hver aktivitet – det er dér, vi ser, hvad der er uklart.</li>
+  <li>Efter facit i fejlfinding: bed eleverne trykke «🔍 Se fejlen inde i kompressoren» og forklare for sidemanden, hvad de ser.</li>
+  <li>Efter hver opgave beder modellen eleven om en vurdering: for let / tilpas / for svær, «noget var uklart» og en kort kommentar. Bed eleverne bruge den.</li>
+</ul>
+
+<h3>Efter timen (5 min)</h3>
+<ul>
+  <li>Hver elev går til fanen Logbog, skriver navn eller hold og trykker «Kopiér til læreren». Saml teksterne i ét dokument (fx i Teams).</li>
+  <li>Logbogen indeholder pr. opgave: tidspunkt, opgave, rigtig/forkert, point, detaljer, niveau og elevens vurdering.</li>
+  <li>Send logbøgerne og dit observationsark til den, der udvikler modellerne.</li>
+</ul>
+
+<h3>Observationsark</h3>
+<p class="muted">Hold, dato: ______________________ &nbsp; Antal elever: ______ &nbsp; Udstyr: computer / tablet / begge</p>
+<div class="tabel"><table class="obs">
+  <tr><th style="width:34%">Hvad du holder øje med</th><th style="width:16%">Godt / OK / Dårligt</th><th>Notater</th></tr>
+  <tr><td>Fandt eleverne selv ud af at starte en opgave?</td><td></td><td></td></tr>
+  <tr><td>Fejlfinding: valgte de målinger med omtanke eller trykkede de på alt?</td><td></td><td></td></tr>
+  <tr><td>Fejlfinding: hvilke fejl var sværest?</td><td></td><td></td></tr>
+  <tr><td>Mål og beregn: kunne de aflæse manometeret og bruge tabellen?</td><td></td><td></td></tr>
+  <tr><td>Forudsig: gav spørgsmålene anledning til snak?</td><td></td><td></td></tr>
+  <tr><td>Varmekamera: brugte eleverne det, og forstod de farverne?</td><td></td><td></td></tr>
+  <tr><td>Lyd: kunne eleverne høre forskel på fejlene? Lød det realistisk? Forstyrrede lyden?</td><td></td><td></td></tr>
+  <tr><td>«Se fejlen inde i kompressoren»: hjalp det at se fejlen i 3D efter facit?</td><td></td><td></td></tr>
+  <tr><td>Grafikken: var det tydeligt, hvad delene var (rør, ventiler, snit)?</td><td></td><td></td></tr>
+  <tr><td>Hvor gik eleverne i stå eller spurgte om hjælp?</td><td></td><td></td></tr>
+  <tr><td>Tekniske problemer (langsom, frøs, knapper svære at ramme på tablet)</td><td></td><td></td></tr>
+  <tr><td>Tid brugt pr. aktivitet – passer forløbet?</td><td></td><td></td></tr>
+  <tr><td>Fagligt forkert eller misvisende i modellen?</td><td></td><td></td></tr>
+  <tr><td>Det bedste ved modellen / det, der skal ændres først</td><td></td><td></td></tr>
+</table></div>
+
+<h3>Spørgsmål til eleverne til sidst (mundtligt)</h3>
+<ul>
+  <li>Hvad lærte du, som du ikke vidste før?</li>
+  <li>Hvornår var du i tvivl om, hvad du skulle gøre?</li>
+  <li>Hvilket værktøj hjalp dig mest til at finde fejlen – målinger, varmekamera eller lyd?</li>
+  <li>Lød kompressoren som en rigtig kompressor? Hvad manglede?</li>
+  <li>Ville du bruge modellen igen, fx før du skal på et rigtigt anlæg?</li>
+</ul>
+
+<h2>Om logbogen og data</h2>
+<p>Logbogen gemmes i browserens lokale lager på den enkelte computer. Intet sendes nogen steder hen. Eleven kan skrive navn eller hold og kopiere logbogen som tekst («Kopiér til læreren»). Teksten er tabulatorsepareret, så den kan sættes direkte ind i Excel: tidspunkt, opgavetype, opgave, rigtig/forkert, point, detaljer, niveau og elevens vurdering. Hvis browseren rydder data, eller der bruges privat vindue, forsvinder logbogen.</p>
+<p class="muted">Kilder: Bitzer KB-130, KP-130-11, KT-101, BEST-software; Advansors komponentliste for DJH-anlægget. Mætningstabel: CoolProp.</p>
+</div>
+<script>
+(function(){ var T=[[-50,6.82],[-45,8.32],[-40,10.04],[-38,10.81],[-36,11.61],[-35,12.02],[-34,12.45],[-32,13.34],[-30,14.28],[-28,15.26],[-26,16.29],[-25,16.83],[-24,17.37],[-22,18.51],[-20,19.70],[-18,20.94],[-16,22.24],[-15,22.91],[-14,23.59],[-13,24.29],[-12,25.01],[-11,25.74],[-10,26.49],[-9,27.25],[-8,28.03],[-7,28.82],[-6,29.63],[-5,30.46],[-4,31.30],[-2,33.04],[0,34.85],[2,36.73],[4,38.69],[5,39.69],[6,40.72],[7,41.77],[8,42.83],[10,45.02],[12,47.30],[15,50.87],[20,57.29],[25,64.34],[30,72.14]];
+  var f=function(v,d){ return v.toFixed(d).replace('.',',').replace('-','−'); }, tab=document.getElementById('tab'), h=Math.ceil(T.length/2);
+  for(var i=0;i<h;i++){ var a=T[i], b=T[i+h], tr=document.createElement('tr');
+    tr.innerHTML='<td>'+f(a[0],0)+'</td><td>'+f(a[1],2)+'</td><td>'+f(a[1]-1,2)+'</td>'+(b?'<td>'+f(b[0],0)+'</td><td>'+f(b[1],2)+'</td><td>'+f(b[1]-1,2)+'</td>':'<td></td><td></td><td></td>'); tab.appendChild(tr); } })();
+</script>
+<script id="djh-skal-js">
+/* DJH 360 · model-skal og bro til turen (etape 1).
+   - «Lyt»-knap (Web Speech, da-DK) i topbjælken
+   - forklaring af rørfarverne (trykniveau)
+   - bro: ?mission=<id> husker hvilken mission der sendte eleven hertil; DJH360.loest(id) melder tilbage
+     til turen med postMessage og gemmer i localStorage («djh360:<anlæg>»). */
+(function(){
+  "use strict";
+  var Q=new URLSearchParams(location.search), H=document.documentElement;
+  var ANLAEG=H.getAttribute('data-anlaeg')||'co2-rack';
+  var NOGLE='djh360:'+ANLAEG;
+
+  function laes(){ try{ return JSON.parse(localStorage.getItem(NOGLE)||'{}')||{}; }catch(e){ return {}; } }
+  function gem(d){ try{ localStorage.setItem(NOGLE,JSON.stringify(d)); }catch(e){} }
+
+  /* besøgt-registrering */
+  var side=(location.pathname.split('/').pop()||'').replace('.html','');
+  var d=laes(); d.besoegt=d.besoegt||{}; d.besoegt[side]=new Date().toISOString().slice(0,10); gem(d);
+
+  function send(msg){
+    msg.djh=1; msg.anlaeg=ANLAEG;
+    try{ if(window.parent && window.parent!==window) window.parent.postMessage(msg,'*'); }catch(e){}
+  }
+  window.DJH360={
+    mission:Q.get('mission')||null,
+    loest:function(id){ var x=laes(); x.missioner=x.missioner||{}; x.missioner[id]=new Date().toISOString().slice(0,10); gem(x);
+      send({type:'mission-loest',id:id}); },
+    status:laes
+  };
+  send({type:'model-aabnet',side:side,mission:window.DJH360.mission});
+
+  /* Lyt */
+  var tools=document.querySelector('header .tools');
+  if(tools && 'speechSynthesis' in window){
+    var b=document.createElement('button'); b.type='button'; b.className='djh-lyt'; b.textContent='🔊 Lyt';
+    b.setAttribute('aria-pressed','false'); b.title='Læs teksten højt';
+    b.onclick=function(){
+      if(speechSynthesis.speaking){ speechSynthesis.cancel(); b.setAttribute('aria-pressed','false'); return; }
+      var dele=['rTitle','rText','rNote'].map(function(id){ var e=document.getElementById(id); return e?e.textContent:''; }).filter(Boolean);
+      if(!dele.length){ var h=document.querySelector('h1'); var p=document.querySelector('main p, .wrap p'); dele=[h?h.textContent:'',p?p.textContent:'']; }
+      var u=new SpeechSynthesisUtterance(dele.join('. ').replace(/bar\(a\)/g,'bar absolut').replace(/bar\(g\)/g,'bar overtryk'));
+      u.lang='da-DK'; u.rate=0.95; u.onend=function(){ b.setAttribute('aria-pressed','false'); };
+      b.setAttribute('aria-pressed','true'); speechSynthesis.speak(u);
+    };
+    var hj=tools.querySelector('.hjaelp'); tools.insertBefore(b, hj?hj.nextSibling:tools.firstChild);
+  }
+
+  /* forklaring af rørfarverne lige under sidehovedet */
+  var hd=document.querySelector('header');
+  if(hd && !document.querySelector('.djh-trykfarver')){
+    var f=document.createElement('div'); f.className='djh-trykfarver'; f.setAttribute('aria-label','Rørfarver efter trykniveau');
+    f.innerHTML='<span><i style="background:var(--tryk-hoej)"></i>Højtryk</span><span><i style="background:var(--tryk-rec)"></i>Receivertryk</span>'+
+      '<span><i style="background:var(--tryk-mel)"></i>Mellemtryk (MT)</span><span><i style="background:var(--tryk-lav)"></i>Lavtryk (LT)</span>';
+    hd.parentNode.insertBefore(f,hd.nextSibling);
+  }
+})();
+</script>
+</body>
+</html>
