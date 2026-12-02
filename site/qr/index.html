@@ -17,7 +17,7 @@ h1{font-size:22px;margin:0 0 4px} .hjaelp{color:#5C6E7E;margin:0 0 16px}
 var KODER=[{"kode": "rack", "titel": "Køleracket – kompressorerne"}, {"kode": "mt-kompressor", "titel": "MT-kompressorerne"}, {"kode": "mt-kompressor-model", "titel": "MT-kompressor – åbn 3D-modellen"}, {"kode": "lt-kompressor", "titel": "LT-kompressorerne"}, {"kode": "it-kompressor", "titel": "IT-kompressorerne (parallel)"}, {"kode": "instrumentmanifold", "titel": "Instrumentmanifolden"}, {"kode": "receiver", "titel": "Receiveren"}, {"kode": "hojtryksventil", "titel": "Højtryksventilen"}, {"kode": "bypass", "titel": "Bypass-ventil (flashgas)"}, {"kode": "uls", "titel": "ULS-modulet"}];
 var ark=document.getElementById('ark');
 KODER.forEach(function(k){
-  var url=location.origin+'/qr/'+k.kode+'/', d=document.createElement('div'), svg='';
+  var url=location.href.replace(/[^\/]*([?#].*)?$/,'')+k.kode+'/', d=document.createElement('div'), svg='';
   d.className='kort';
   try{ var q=qrcode(0,'M'); q.addData(url); q.make(); svg=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){ svg='<p>QR-biblioteket kunne ikke indlæses.</p>'; }
   d.innerHTML=svg+'<b></b><small></small>'; d.querySelector('b').textContent=k.titel; d.querySelector('small').textContent=url; ark.appendChild(d);

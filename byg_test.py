@@ -91,7 +91,7 @@ def main():
         if (r.get('hotspot') or '').strip():
             dele.append('trigger-overlay-name=' + urllib.parse.quote(r['hotspot'].strip()))
         (dq / kode).mkdir()
-        (dq / kode / 'index.html').write_text(omdiriger('/tur/index.htm#' + '&'.join(dele), r.get('titel', kode)), encoding='utf8')
+        (dq / kode / 'index.html').write_text(omdiriger('../../tur/index.htm#' + '&'.join(dele), r.get('titel', kode)), encoding='utf8')
         koder.append({'kode': kode, 'titel': (r.get('titel') or kode).strip()})
     (dq / 'index.html').write_text(QR_ARK.replace('__KODER__', json.dumps(koder, ensure_ascii=False)), encoding='utf8')
 
@@ -156,7 +156,7 @@ h1{font-size:22px;margin:0 0 4px} .hjaelp{color:#5C6E7E;margin:0 0 16px}
 var KODER=__KODER__;
 var ark=document.getElementById('ark');
 KODER.forEach(function(k){
-  var url=location.origin+'/qr/'+k.kode+'/', d=document.createElement('div'), svg='';
+  var url=location.href.replace(/[^\/]*([?#].*)?$/,'')+k.kode+'/', d=document.createElement('div'), svg='';
   d.className='kort';
   try{ var q=qrcode(0,'M'); q.addData(url); q.make(); svg=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){ svg='<p>QR-biblioteket kunne ikke indlæses.</p>'; }
   d.innerHTML=svg+'<b></b><small></small>'; d.querySelector('b').textContent=k.titel; d.querySelector('small').textContent=url; ark.appendChild(d);

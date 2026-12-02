@@ -16,14 +16,15 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 │   ├─ qr/                    QR-adresser (qr/<kode>/) og udskriftsark (qr/index.html)
 │   └─ index.html             forside
 ├─ byg_test.py            ← bygger site/ ud fra modellerne, turen og links/
-└─ .github/workflows/     ← udrulning til Azure
+├─ azure/                ← opsætning til Azure (bruges senere med login)
+└─ .github/workflows/     ← udrulning til GitHub Pages (pages.yml)
 ```
 
 ## Sådan bruges det
 1. Ret en tabel i `links/` (eller modellerne i `360-ture/…/kilde/`).
 2. Kør `python -I byg_test.py` (eller `python -I byg_test.py "<mappe med publiceret tur>"`).
 3. Test lokalt: `cd site` og `python -m http.server 8820`, åbn http://127.0.0.1:8820/
-4. Læg op: commit og push til `beta` (test) eller `main` (live).
+4. Læg op: commit og push til `main` – GitHub Pages opdateres efter et par minutter.
 
 ## Testet lokalt (02-12-2026)
 - QR `qr/mt-kompressor/` åbner p05 og kigger ned på MT-kompressorerne. `qr/receiver/` åbner p03 med receiveren centreret.
