@@ -1,0 +1,16 @@
+komponent;qr-kode;note
+E-111;mt-kompressor;MT-kompressor
+E-121;mt-kompressor;MT-kompressor
+E-131;mt-kompressor;MT-kompressor
+E-141;mt-kompressor;MT-kompressor
+E-211;it-kompressor;IT-kompressor (parallel)
+E-221;it-kompressor;IT-kompressor (parallel)
+E-311;lt-kompressor;LT-kompressor
+E-321;lt-kompressor;LT-kompressor
+E-331;lt-kompressor;LT-kompressor
+E-341;lt-kompressor;LT-kompressor
+B-612A;receiver;Receiver
+V-630;bypass;Motorventil ved receiveren – tjek at det er bypass-ventilen
+ULSM S3;uls;ULS-modulet
+ULSM S4;uls;ULS-modulet
+E-0101;uls;Væskeejektor i ULS-modulet

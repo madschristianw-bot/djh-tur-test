@@ -1,44 +1,168 @@
-"""Bygger testsiden: 3DVista-turen + modellerne + QR-adresser + udskriftsark i én mappe (site/).
+"""Bygger testsiden i site/ med en mappe pr. slags indhold:
 
-Kør:  python -I byg_test.py  [sti til publiceret 3DVista-tur]
+  site/tur/   3DVista-turen (pilot «DJH CO2 – Maskinrum»)
+  site/2D/    2D-modellerne og rørdiagrammet
+  site/3D/    3D-modellerne og lærervejledningen
+  site/qr/    korte QR-adresser (qr/<kode>/) og udskriftsarket (qr/index.html)
 
-Uden sti bruges 3DVista's seneste preview-eksport af pilot-turen «DJH CO2 - Maskinrum (pilot)».
-Når turen publiceres rigtigt fra 3DVista (Publish -> Web), så angiv den mappe i stedet.
+Alle henvisninger styres af tabellerne i links/ (se «links/LÆS MIG.txt»).
+
+Kør:  python -I byg_test.py  [mappe med publiceret 3DVista-tur]
+Uden mappe bruges 3DVista's seneste preview-eksport af pilot-turen.
 """
-import importlib.util, os, pathlib, shutil, sys
+import sys as _s; _s.stdout.reconfigure(encoding='utf-8', errors='replace')
+import csv, html, json, os, pathlib, re, shutil, subprocess, sys, urllib.parse, datetime
 
 HER = pathlib.Path(__file__).resolve().parent
 ROD = HER.parent / '360-ture'
+MODELLER = ROD / 'co2-rack' / 'modeller'
+LINKS = HER / 'links'
+SITE = HER / 'site'
 STD_TUR = pathlib.Path(os.environ.get('APPDATA', '')) / 'tdv.show' / 'Local Store' / '1F1FF2F0-16B9-C2B4-41B1-5EFEDFF073C0' / 'export'
 
-spec = importlib.util.spec_from_file_location('byg_site', ROD / '_scripts' / 'byg_site.py')
-bs = importlib.util.module_from_spec(spec); spec.loader.exec_module(bs)
+def tabel(navn):
+    f = LINKS / navn
+    return list(csv.DictReader(f.read_text(encoding='utf-8-sig').splitlines(), delimiter=';')) if f.exists() else []
+
+def titel(f):
+    m = re.search(r'<title>(.*?)</title>', f.read_text(encoding='utf8', errors='ignore'), re.S)
+    return html.unescape(m.group(1).strip()) if m else f.stem
+
+def ny(mappe):
+    d = SITE / mappe
+    if d.exists():
+        shutil.rmtree(d)
+    d.mkdir(parents=True)
+    return d
+
+def omdiriger(til, tekst):
+    return (f'<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">'
+            f'<title>{html.escape(tekst)}</title><meta http-equiv="refresh" content="0; url={html.escape(til)}">'
+            f'<script>location.replace({json.dumps(til)}+location.search+location.hash);</script></head>'
+            f'<body style="font:16px system-ui,sans-serif;padding:24px">Åbner … <a href="{html.escape(til)}">{html.escape(tekst)}</a></body></html>\n')
 
 def main():
     tur = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else STD_TUR
     if not (tur / 'index.htm').exists():
         sys.exit(f'Fandt ingen 3DVista-tur (index.htm) i {tur}')
-    site = HER / 'site'
-    bs.SITE = site
-    bs.main.__globals__['SITE'] = site
-    cfg = site / 'staticwebapp.config.json'
-    gem = cfg.read_text(encoding='utf8') if cfg.exists() else None
-    bs.main()                                   # modeller, forside (og QR fra anlæggenes egne tabeller)
-    bs.qr_sider([HER / 'qr-koder.csv'])         # testens QR-tabel (overskriver q/ og qr.html)
-    if gem: cfg.write_text(gem, encoding='utf8')
-    ud = site / 'tur'
-    if ud.exists():
-        shutil.rmtree(ud)
-    shutil.copytree(tur, ud)
-    # forsiden får et link til turen og QR-arket øverst
-    idx = site / 'index.html'
-    t = idx.read_text(encoding='utf8')
-    t = t.replace('<h1>DJH 3D-modeller</h1>', '<h1>DJH 3D-modeller</h1><p><b><a href="tur/index.htm">▶ Start 360-turen</a></b> · <a href="qr.html">QR-koder til udskrift</a></p>', 1)
-    idx.write_text(t, encoding='utf8')
-    n = sum(1 for _ in ud.rglob('*') if _.is_file())
-    mb = sum(f.stat().st_size for f in site.rglob('*') if f.is_file()) / 1e6
-    print(f'tur: {n} filer fra {tur}')
-    print(f'site i alt: {mb:.0f} MB -> {site}')
+    subprocess.run([sys.executable, '-I', str(ROD / '_scripts' / 'byg_modeller.py')], check=True, stdout=subprocess.DEVNULL)
+    SITE.mkdir(exist_ok=True)
+    for gammel in ('co2-rack', 'q'):                      # mapper fra den første udgave
+        if (SITE / gammel).exists(): shutil.rmtree(SITE / gammel)
+    if (SITE / 'qr.html').exists(): (SITE / 'qr.html').unlink()
+
+    # ── 2D og 3D ──
+    d2, d3 = ny('2D'), ny('3D')
+    filer = [p for p in MODELLER.iterdir() if p.suffix.lower() in ('.html', '.jpg', '.png')]
+    er3d = lambda p: p.name.endswith('-3d.html') or p.name.endswith('-laerer.html')
+    for p in filer:
+        shutil.copy2(p, (d3 if er3d(p) else d2) / p.name)
+    navne2d = {p.name for p in d2.iterdir()}
+    navne3d = {p.name for p in d3.iterdir()}
+    # 3D-sidernes links til 2D-sider peger nu ind i 2D-mappen
+    for p in d3.glob('*.html'):
+        t = p.read_text(encoding='utf8')
+        t = re.sub(r'href="([\w\-]+\.html)"', lambda m: f'href="../2D/{m.group(1)}"' if m.group(1) in navne2d else m.group(0), t)
+        p.write_text(t, encoding='utf8')
+    # 2D-siderne får en knap til deres 3D-model (links/2d-3d.csv)
+    n3 = 0
+    for r in tabel('2d-3d.csv'):
+        f2, f3 = d2 / r['2d-side'].strip(), r['3d-model'].strip()
+        if not f2.exists() or f3 not in navne3d:
+            print(f'  2d-3d: springer over {r}'); continue
+        t = f2.read_text(encoding='utf8')
+        knap = f'<a class="tred" href="../3D/{f3}" style="display:inline-flex;align-items:center;min-height:40px;padding:6px 12px;border-radius:8px;background:#E58A00;color:#14202B;font-weight:700;text-decoration:none">{html.escape(r.get("knaptekst") or "Åbn i 3D")} →</a>'
+        t2 = re.sub(r'(<div class="tools">\s*<a class="back"[^>]*>[^<]*</a>)', lambda m: m.group(1) + '\n    ' + knap, t, count=1)
+        if t2 == t:
+            print(f'  2d-3d: fandt ingen knaplinje i {f2.name}'); continue
+        f2.write_text(t2, encoding='utf8'); n3 += 1
+
+    # ── QR-koder ──
+    dq = ny('qr')
+    koder = []
+    for r in tabel('qr-koder.csv'):
+        kode = (r.get('kode') or '').strip()
+        if not re.fullmatch(r'[a-z0-9\-]+', kode):
+            print(f'  qr: ugyldig kode {kode!r}'); continue
+        dele = ['media-name=' + urllib.parse.quote(r['panorama'].strip())]
+        for k in ('yaw', 'pitch', 'fov'):
+            if (r.get(k) or '').strip():
+                dele.append(f'{k}={float(r[k].replace(",", ".")):g}')
+        if (r.get('hotspot') or '').strip():
+            dele.append('trigger-overlay-name=' + urllib.parse.quote(r['hotspot'].strip()))
+        (dq / kode).mkdir()
+        (dq / kode / 'index.html').write_text(omdiriger('/tur/index.htm#' + '&'.join(dele), r.get('titel', kode)), encoding='utf8')
+        koder.append({'kode': kode, 'titel': (r.get('titel') or kode).strip()})
+    (dq / 'index.html').write_text(QR_ARK.replace('__KODER__', json.dumps(koder, ensure_ascii=False)), encoding='utf8')
+
+    # ── rørdiagrammet: «Se i 360-turen»-knap pr. komponent (links/rordiagram-til-tur.csv) ──
+    gyldige = {k['kode'] for k in koder}
+    tur_map = {r['komponent'].strip(): r['qr-kode'].strip() for r in tabel('rordiagram-til-tur.csv') if r.get('qr-kode', '').strip() in gyldige}
+    rd = d2 / 'roerdiagram.html'
+    if rd.exists():
+        t = rd.read_text(encoding='utf8')
+        a = "(c.k?'<a class=\"open\" href=\"'+MODEL[c.k][1]+'\">Åbn '+MODEL[c.k][0].toLowerCase()+' →</a>':'');"
+        if a in t:
+            t = t.replace(a, a[:-1] + "+(TURLINK[c.id]?'<a class=\"open\" target=\"_top\" href=\"../qr/'+TURLINK[c.id]+'/\">Se den i 360-turen →</a>':'');")
+            t = t.replace('var MODEL={', 'var TURLINK=' + json.dumps(tur_map, ensure_ascii=False) + ';   /* fra links/rordiagram-til-tur.csv */\nvar MODEL={', 1)
+            rd.write_text(t, encoding='utf8')
+        else:
+            print('  rørdiagram: fandt ikke stedet til tur-knappen')
+
+    # ── turen: dens egne kopier af 2D-siderne erstattes af henvisninger til 2D-mappen (så turen altid viser nyeste udgave) ──
+    dt = SITE / 'tur'
+    if dt.exists(): shutil.rmtree(dt)
+    shutil.copytree(tur, dt)
+    nstub = 0
+    for p in dt.glob('*.html'):
+        if p.name in navne2d:
+            p.write_text(omdiriger('../2D/' + p.name, titel(d2 / p.name)), encoding='utf8'); nstub += 1
+
+    # ── forside ──
+    def liste(mappe, ps):
+        return ''.join(f'<li><a href="{mappe}/{p.name}">{html.escape(titel(p))}</a></li>' for p in sorted(ps) if p.suffix == '.html')
+    (SITE / 'index.html').write_text(f'''<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DJH 360-tur og modeller</title>
+<style>body{{margin:0;font:16px/1.5 "Segoe UI",system-ui,sans-serif;color:#14202B;background:#f4f7f9}} main{{max-width:860px;margin:0 auto;padding:24px 16px 40px}}
+h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{margin:0;padding-left:20px}} a{{color:#1F5FA8}} .stor{{font-size:18px;font-weight:600}} .kilde{{font-size:13px;color:#5C6E7E;margin-top:28px}}</style></head>
+<body><main><h1>DJH 360-tur og modeller</h1><p>Test af maskinstuen ved køleracket.</p>
+<p class="stor"><a href="tur/index.htm">▶ Start 360-turen</a> · <a href="2D/roerdiagram.html">Rørdiagrammet</a> · <a href="qr/">QR-koder til udskrift</a></p>
+<h2>3D-modeller</h2><ul>{liste("3D", d3.iterdir())}</ul>
+<h2>2D-modeller</h2><ul>{liste("2D", d2.iterdir())}</ul>
+<p class="kilde">Bygget {datetime.date.today().strftime("%d-%m-%Y")}.</p></main></body></html>
+''', encoding='utf8')
+
+    mb = sum(f.stat().st_size for f in SITE.rglob('*') if f.is_file()) / 1e6
+    print(f'2D: {len(navne2d)} filer ({n3} med 3D-knap) · 3D: {len(navne3d)} filer · QR: {len(koder)} koder · rørdiagram til tur: {len(tur_map)} komponenter')
+    print(f'tur: {sum(1 for _ in dt.rglob("*") if _.is_file())} filer, {nstub} 2D-sider henviser til 2D-mappen')
+    print(f'site i alt: {mb:.0f} MB -> {SITE}')
+
+QR_ARK = '''<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-koder til 360-turen</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+body{margin:0;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:#14202B;background:#fff}
+main{max-width:960px;margin:0 auto;padding:20px 16px}
+h1{font-size:22px;margin:0 0 4px} .hjaelp{color:#5C6E7E;margin:0 0 16px}
+.ark{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.kort{border:1px dashed #b8c4cf;border-radius:8px;padding:12px;text-align:center;break-inside:avoid}
+.kort svg{width:160px;height:160px} .kort b{display:block;margin-top:6px} .kort small{color:#5C6E7E;word-break:break-all}
+@media print{ .hjaelp{display:none} main{padding:0} .kort{border-color:#999} }
+</style></head><body><main>
+<h1>QR-koder til 360-turen</h1>
+<p class="hjaelp">Scan en kode for at starte turen ved komponenten. Udskriv med Ctrl+P. Koderne laves ud fra adressen, siden er åbnet fra – åbn den fra den rigtige adresse før udskrift.</p>
+<div class="ark" id="ark"></div>
+</main><script>
+var KODER=__KODER__;
+var ark=document.getElementById('ark');
+KODER.forEach(function(k){
+  var url=location.origin+'/qr/'+k.kode+'/', d=document.createElement('div'), svg='';
+  d.className='kort';
+  try{ var q=qrcode(0,'M'); q.addData(url); q.make(); svg=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){ svg='<p>QR-biblioteket kunne ikke indlæses.</p>'; }
+  d.innerHTML=svg+'<b></b><small></small>'; d.querySelector('b').textContent=k.titel; d.querySelector('small').textContent=url; ark.appendChild(d);
+});
+</script></body></html>
+'''
 
 if __name__ == '__main__':
     main()

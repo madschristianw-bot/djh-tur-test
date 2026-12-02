@@ -1,0 +1,29 @@
+LINKS – alle henvisninger mellem tur, 2D, 3D, QR-koder og rørdiagram
+======================================================================
+
+Alle tabeller kan åbnes i Excel. Kolonnerne er adskilt med semikolon (;).
+Når en tabel er rettet: kør  python -I byg_test.py  i mappen ovenover.
+
+qr-koder.csv
+  Én række = én QR-kode, der åbner 360-turen et bestemt sted.
+  kode       kort navn, kun små bogstaver, tal og bindestreg (bliver adressen .../qr/<kode>/)
+  titel      teksten under QR-koden på udskriftsarket
+  panorama   panoramaets navn i 3DVista (fx p05_anlaeg05)
+  yaw/pitch  hvilken vej man kigger (grader) – tom = panoramaets start
+  fov        zoom – normalt tom
+  hotspot    hotspottets navn i 3DVista – udfyldes, hvis hotspottet skal åbne med det samme
+
+2d-3d.csv
+  Hvilken 3D-model hver 2D-side har en knap til.
+
+rordiagram-til-tur.csv
+  Hvilken QR-kode (sted i turen) en komponent i rørdiagrammet fører til.
+  komponent  navnet i rørdiagrammet (fx E-111, B-612A)
+  qr-kode    en kode fra qr-koder.csv
+  Komponenter, der ikke står her, får ingen tur-knap.
+
+Mapper på hjemmesiden (site/)
+  tur/   3DVista-turen
+  2D/    2D-modellerne og rørdiagrammet
+  3D/    3D-modellerne og lærervejledningen
+  qr/    QR-adresserne og udskriftsarket (qr/index.html)

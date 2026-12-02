@@ -1,0 +1,25 @@
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QR-koder til 360-turen</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<style>
+body{margin:0;font:15px/1.4 "Segoe UI",system-ui,sans-serif;color:#14202B;background:#fff}
+main{max-width:960px;margin:0 auto;padding:20px 16px}
+h1{font-size:22px;margin:0 0 4px} .hjaelp{color:#5C6E7E;margin:0 0 16px}
+.ark{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.kort{border:1px dashed #b8c4cf;border-radius:8px;padding:12px;text-align:center;break-inside:avoid}
+.kort svg{width:160px;height:160px} .kort b{display:block;margin-top:6px} .kort small{color:#5C6E7E;word-break:break-all}
+@media print{ .hjaelp{display:none} main{padding:0} .kort{border-color:#999} }
+</style></head><body><main>
+<h1>QR-koder til 360-turen</h1>
+<p class="hjaelp">Scan en kode for at starte turen ved komponenten. Udskriv med Ctrl+P. Koderne laves ud fra adressen, siden er åbnet fra – åbn den fra den rigtige adresse før udskrift.</p>
+<div class="ark" id="ark"></div>
+</main><script>
+var KODER=[{"kode": "rack", "titel": "Køleracket – kompressorerne"}, {"kode": "mt-kompressor", "titel": "MT-kompressorerne"}, {"kode": "mt-kompressor-model", "titel": "MT-kompressor – åbn 3D-modellen"}, {"kode": "lt-kompressor", "titel": "LT-kompressorerne"}, {"kode": "it-kompressor", "titel": "IT-kompressorerne (parallel)"}, {"kode": "instrumentmanifold", "titel": "Instrumentmanifolden"}, {"kode": "receiver", "titel": "Receiveren"}, {"kode": "hojtryksventil", "titel": "Højtryksventilen"}, {"kode": "bypass", "titel": "Bypass-ventil (flashgas)"}, {"kode": "uls", "titel": "ULS-modulet"}];
+var ark=document.getElementById('ark');
+KODER.forEach(function(k){
+  var url=location.origin+'/qr/'+k.kode+'/', d=document.createElement('div'), svg='';
+  d.className='kort';
+  try{ var q=qrcode(0,'M'); q.addData(url); q.make(); svg=q.createSvgTag({cellSize:4,margin:2,scalable:true}); }catch(e){ svg='<p>QR-biblioteket kunne ikke indlæses.</p>'; }
+  d.innerHTML=svg+'<b></b><small></small>'; d.querySelector('b').textContent=k.titel; d.querySelector('small').textContent=url; ark.appendChild(d);
+});
+</script></body></html>
