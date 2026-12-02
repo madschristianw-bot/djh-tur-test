@@ -8,7 +8,9 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 ├─ links/                 ← ALLE HENVISNINGER (tabeller, åbnes i Excel) – se «LÆS MIG.txt»
 │   ├─ qr-koder.csv           QR-kode → sted i turen
 │   ├─ 2d-3d.csv              2D-side → knap til 3D-model
-│   └─ rordiagram-til-tur.csv komponent i rørdiagrammet → sted i turen
+│   ├─ rordiagram-til-tur.csv komponent i rørdiagrammet → sted i turen
+│   └─ plantegning.csv        punkterne på plantegningen (navn og placering)
+├─ kilder/                ← billeder hentet udefra (plantegningen fra videncentrets tur)
 ├─ site/                  ← det, der lægges online (bygges – ret ikke her)
 │   ├─ tur/                   3DVista-turen
 │   ├─ 2D/                    2D-modellerne og rørdiagrammet
@@ -31,9 +33,11 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 - QR `qr/mt-kompressor-model/` åbner hotspottet. Turen viser den **nyeste** 2D-side (fra `2D/`) med en orange knap «Åbn kompressoren i 3D →», og 3D-modellen åbner i turen med en knap tilbage til 2D.
 - I rørdiagrammet giver B-612A knappen «Se den i 360-turen →», der åbner turen ved receiveren.
 - `qr/index.html` laver alle 10 QR-koder.
-- **Rørdiagrammet som plantegning i turen** (02-12-2026): nederst til venstre i turen ligger rørdiagrammet som et lille kort. Klik på kortet, så bliver det stort. Klik på en komponent, så flytter turen dig derhen uden at genindlæse. Testet: E-121 åbner MT-kompressorerne (p05), og B-612A åbner receiveren (p03). Komponenter med et sted i turen lyser lyserødt, og de komponenter, du står ved, lyser kraftigere. «−» gør kortet til en lille knap. Hvilke komponenter der fører hvorhen, står i `links/rordiagram-til-tur.csv`, og stederne står i `links/qr-koder.csv`.
+- **Plantegning og rørdiagram i turen** (02-12-2026): nederst til venstre i turen ligger et lille kort med to faner, «Plantegning» og «Rørdiagram». På plantegningen er turens fem punkter i maskinrummet. Klik på et punkt, så flytter turen dig derhen. Punktet, hvor du står, er lyserødt, og en kegle viser, hvilken vej du kigger. I rørdiagrammet ligger rørdiagrammet. Klik på kortet, så bliver det stort. Klik på en komponent, så flytter turen dig derhen uden at genindlæse. Testet: E-121 åbner MT-kompressorerne (p05), og B-612A åbner receiveren (p03). Komponenter med et sted i turen lyser lyserødt, og de komponenter, du står ved, lyser kraftigere. «−» gør kortet til en lille knap. Hvilke komponenter der fører hvorhen, står i `links/rordiagram-til-tur.csv`, og stederne står i `links/qr-koder.csv`.
 
 ## Kendte begrænsninger
 - Turen er fra 3DVistas **prøveversion** (vandmærke).
 - QR-koderne laves ud fra den adresse, arket åbnes fra. Lokalt peger de på 127.0.0.1 og kan ikke scannes fra telefon. Udskriv dem fra det rigtige domæne.
 - Højtryksventilen er ikke koblet til rørdiagrammet endnu: dens navn i rørdiagrammet er ikke sikkert. Tilføj en linje i `links/rordiagram-til-tur.csv`, når det er afklaret. Bypass-ventilen er koblet til V-630 og bør tjekkes.
+- **Plantegningen** kommer fra videncentrets 360-tur: kortet «DJHOversigt» på videnscenterhaandvaerk.dk/djhco2. Det er gemt i `kilder/plantegning-videncenter.jpg`. Her er maskinrumspunktet = anlaeg01a = testturens p01. De andre punkters placering er skønnet ud fra turens egne afstande og retninger mellem panoramaerne. Ret dem i `links/plantegning.csv`. Slet filen, så regnes de ud igen.
+

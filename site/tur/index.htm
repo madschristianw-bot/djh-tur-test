@@ -33,48 +33,69 @@
     <div id="viewer" class="fill-viewport"></div>
 
 <style id="djh-plan">
-#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:280px;height:200px;background:#fff;border:2px solid #14202B;border-radius:6px;
+#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:300px;height:220px;background:#fff;border:2px solid #14202B;border-radius:6px;
   box-shadow:0 6px 20px #0005;overflow:hidden;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:#14202B;transition:all .25s ease}
-#djhPlan .hd{position:absolute;left:0;right:0;top:0;height:34px;display:flex;align-items:center;gap:6px;padding:0 4px 0 10px;background:#14202BE6;color:#fff;z-index:2}
-#djhPlan .hd b{flex:1;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#djhPlan .hd small{color:#A9BBCB;font-size:12.5px;display:none}
+#djhPlan .hd{position:absolute;left:0;right:0;top:0;height:36px;display:flex;align-items:center;gap:4px;padding:0 4px 0 4px;background:#14202BE6;color:#fff;z-index:2}
+#djhPlan .faner{display:flex;gap:2px;flex:1;min-width:0}
+#djhPlan .faner button{font-size:13.5px;font-weight:600;padding:0 10px;color:#A9BBCB;border-radius:4px 4px 0 0;white-space:nowrap}
+#djhPlan .faner button[aria-selected="true"]{color:#14202B;background:#fff}
+#djhPlan .hd small{color:#A9BBCB;font-size:12.5px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
 #djhPlan button{appearance:none;border:0;background:transparent;color:#fff;font:inherit;font-size:18px;min-width:34px;height:34px;cursor:pointer;border-radius:4px}
-#djhPlan button:hover,#djhPlan button:focus-visible{background:#ffffff26;outline:none}
-#djhPlan iframe{position:absolute;left:0;top:34px;width:100%;height:calc(100% - 34px);border:0;background:#fff}
-#djhPlan .fang{position:absolute;left:0;right:0;top:34px;bottom:0;cursor:zoom-in;z-index:1}
+#djhPlan .hd > button:hover,#djhPlan .hd > button:focus-visible,#djhPlan .faner button:not([aria-selected="true"]):hover{background:#ffffff26;outline:none}
+#djhPlan iframe{position:absolute;left:0;top:36px;width:100%;height:calc(100% - 36px);border:0;background:#fff}
+#djhPlan iframe[hidden]{display:none}
+#djhPlan .fang{position:absolute;left:0;right:0;top:36px;bottom:0;cursor:zoom-in;z-index:1}
 #djhPlan.stor{left:4vw;bottom:5vh;width:92vw;height:86vh}
 #djhPlan.stor .fang{display:none} #djhPlan.stor .hd small{display:inline}
-#djhPlan.skjult{width:170px;height:34px;cursor:pointer} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
+#djhPlan.skjult{width:250px;height:36px} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
-@media (max-width:640px){ #djhPlan:not(.stor):not(.skjult){width:170px;height:120px} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
+@media (max-width:640px){ #djhPlan:not(.stor):not(.skjult){width:200px;height:140px} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
-<div id="djhPlan" class="skjult" role="region" aria-label="Rørdiagram som plantegning">
-  <div class="hd"><b>Rørdiagram</b><small>Klik på en komponent for at gå derhen</small>
+<div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">
+  <div class="hd"><div class="faner" role="tablist">
+      <button type="button" role="tab" data-fane="plan" aria-selected="true">Plantegning</button>
+      <button type="button" role="tab" data-fane="rd" aria-selected="false">Rørdiagram</button></div>
+    <small></small>
     <button type="button" class="stoer" title="Større / mindre" aria-label="Større eller mindre">&#x2922;</button>
-    <button type="button" class="vis" title="Skjul / vis" aria-label="Skjul eller vis rørdiagrammet">&#x2212;</button></div>
-  <div class="fang" title="Klik for at åbne rørdiagrammet"></div>
+    <button type="button" class="vis" title="Skjul / vis" aria-label="Skjul eller vis kortet">&#x2212;</button></div>
+  <div class="fang" title="Klik for at åbne"></div>
 </div>
 <div id="djhPlanBag"></div>
 <script id="djh-plan-js">
 (function(){
   var HASH={"rack": "#media-name=p05_anlaeg05", "mt-kompressor": "#media-name=p05_anlaeg05&yaw=21.78&pitch=-37.35", "mt-kompressor-model": "#media-name=p05_anlaeg05&yaw=21.78&pitch=-37.35", "lt-kompressor": "#media-name=p05_anlaeg05&yaw=13.48&pitch=-0.4", "it-kompressor": "#media-name=p05_anlaeg05&yaw=-62.71&pitch=-33.26", "instrumentmanifold": "#media-name=p05_anlaeg05&yaw=-22.92&pitch=39.17", "receiver": "#media-name=p03_anlaeg03a&yaw=-1.54&pitch=5.82", "hojtryksventil": "#media-name=p04_anlaeg04a&yaw=0.38&pitch=26.03", "bypass": "#media-name=p04_anlaeg04a&yaw=-19.54&pitch=1.36", "uls": "#media-name=p02_anlaeg02a&yaw=-18.46&pitch=-0.17"};   /* fra links/qr-koder.csv */
-  var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), fr=null, her=[], komp=null;
-  function ramme(){ if(fr) return; fr=document.createElement('iframe'); fr.title='Rørdiagram'; fr.src='../2D/roerdiagram.html?plan=1&mini=1';
-    fr.onload=function(){ meld(); }; p.appendChild(fr); }
-  function meld(){ if(fr && fr.contentWindow) fr.contentWindow.postMessage({djhHer:her,komp:komp},'*'); }
-  function mini(m){ if(fr) try{ fr.contentWindow.document.documentElement.classList.toggle('mini',m); fr.contentWindow.fitAll(); }catch(e){} }
-  function stor(ja){ p.classList.toggle('stor',ja); p.classList.remove('skjult'); ramme(); mini(!ja); p.querySelector('.vis').innerHTML=ja?'&#x2715;':'&#x2212;'; }
+  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1'};
+  var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen'};
+  var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), FR={}, fane='plan', komp=null, pos={pano:null,yaw:null};
+  try{ if(localStorage.getItem('djhPlanFane')==='rd') fane='rd'; }catch(e){}
+  function medie(h){ return decodeURIComponent((h.match(/media-name=([^&]*)/)||[])[1]||''); }
+  function ramme(f){ if(FR[f]) return FR[f]; var r=document.createElement('iframe'); r.title=f==='plan'?'Plantegning':'Rørdiagram'; r.src=SRC[f];
+    r.onload=function(){ mini(f,!p.classList.contains('stor')); meld(true); }; p.appendChild(r); return FR[f]=r; }
+  function meld(alt){ var her=Object.keys(HASH).filter(function(k){ return medie(HASH[k])===pos.pano; });
+    if(FR.rd && FR.rd.contentWindow) FR.rd.contentWindow.postMessage({djhHer:her,komp:komp},'*');
+    if(FR.plan && FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); }
+  function mini(f,m){ var r=FR[f]; if(r) try{ r.contentWindow.document.documentElement.classList.toggle('mini',m); r.contentWindow.fitAll(); }catch(e){} }
+  function visFane(f){ fane=f; try{ localStorage.setItem('djhPlanFane',f); }catch(e){}
+    ramme(f); Object.keys(FR).forEach(function(k){ FR[k].hidden=k!==f; });
+    Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.setAttribute('aria-selected',String(b.dataset.fane===f)); });
+    p.querySelector('.hd small').textContent=HJ[f]; }
+  function stor(ja){ p.classList.toggle('stor',ja); p.classList.remove('skjult'); visFane(fane); Object.keys(FR).forEach(function(k){ mini(k,!ja); });
+    p.querySelector('.vis').innerHTML=ja?'&#x2715;':'&#x2212;'; }
   function skjul(){ p.classList.remove('stor'); p.classList.add('skjult'); p.querySelector('.vis').innerHTML='&#x25A2;'; }
+  Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.onclick=function(){ visFane(b.dataset.fane); if(p.classList.contains('skjult')) stor(false); }; });
   p.querySelector('.fang').onclick=function(){ stor(true); };
   p.querySelector('.stoer').onclick=function(){ stor(!p.classList.contains('stor')); };
-  p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')){ stor(false); } else skjul(); };
+  p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')) stor(false); else skjul(); };
   bag.onclick=function(){ stor(false); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && p.classList.contains('stor')) stor(false); });
-  window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhTur || !HASH[m.djhTur]) return;
-    var mn=(HASH[m.djhTur].match(/media-name=([^&]*)/)||[])[1];
-    her=Object.keys(HASH).filter(function(k){ return (HASH[k].match(/media-name=([^&]*)/)||[])[1]===mn; }); komp=m.komp;
-    location.hash=HASH[m.djhTur].slice(1)+'&n='+Date.now();   /* turen skifter sted ved hashchange; n gør hver adresse ny */
-    stor(false); meld(); });
+  function gaa(h){ location.hash=h.replace(/^#/,'')+'&n='+Date.now(); stor(false); }   /* turen skifter sted ved hashchange; n gør hver adresse ny */
+  window.addEventListener('message',function(e){ var m=e.data; if(!m) return;
+    if(m.djhTur && HASH[m.djhTur]){ komp=m.komp; gaa(HASH[m.djhTur]); }
+    else if(m.djhPano){ komp=null; gaa('#media-name='+encodeURIComponent(m.djhPano)); } });
+  /* hvor står man, og hvilken vej kigger man? (spørger turen fire gange i sekundet) */
+  setInterval(function(){ try{ var f=window.tour&&tour._getRootPlayer(); if(!f) return; var v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
+    var n={pano:md&&md.get('data')?md.get('data').label:null, yaw:pl&&pl.get('class')==='PanoramaPlayer'?Math.round(pl.get('yaw')):null};
+    if(n.pano!==pos.pano){ if(pos.pano!==null) komp=null; pos=n; meld(); } else if(n.yaw!==pos.yaw){ pos=n; if(FR.plan&&FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); } }catch(e){} },250);
   /* vis kortet, når turen er indlæst (skjult på små skærme, indtil man åbner det) */
   window.addEventListener('load',function(){ setTimeout(function(){ if(innerWidth>640) stor(false); else skjul(); },1500); });
 })();

@@ -1,0 +1,71 @@
+<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantegning – maskinrummet</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#fff;font:14px/1.35 "Segoe UI",system-ui,sans-serif;color:#14202B}
+svg{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none;user-select:none} svg.flyt{cursor:grabbing}
+.pkt{cursor:pointer} .pkt circle.ring{fill:#fff;stroke:#14202B;stroke-width:2.5} .pkt text{font-weight:700;font-size:13px;fill:#14202B;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pkt:hover circle.ring,.pkt:focus circle.ring{fill:#FCE7F3;stroke:#C8287A} .pkt.her circle.ring{fill:#C8287A;stroke:#fff} .pkt.her text{fill:#fff}
+#kegle{fill:#C8287A;opacity:.35;pointer-events:none}
+#rum{fill:none;stroke:#C8287A;stroke-width:3;stroke-dasharray:7 5;pointer-events:none}
+.tip{position:fixed;display:none;pointer-events:none;max-width:260px;background:#0f172ae8;color:#f8fafc;padding:7px 10px;border-radius:7px;font-size:12.5px;box-shadow:0 6px 18px #0006}
+.tip b{color:#FCD34D} .tip .k{color:#F9A8D4;font-weight:600;margin-top:3px}
+.knap{position:fixed;right:10px;top:10px;display:flex;gap:6px} .knap button{font:inherit;font-size:16px;min-width:36px;height:36px;border:1px solid #14202B;background:#fff;border-radius:4px;cursor:pointer}
+.kilde{position:fixed;left:8px;bottom:6px;font-size:11.5px;color:#5C6E7E;background:#fffc;padding:2px 6px;border-radius:3px}
+html.mini .knap,html.mini .kilde,html.mini .tip{display:none!important}
+</style></head><body>
+<svg id="s" role="img" aria-label="Plantegning med turens punkter i maskinrummet"><image href="plantegning.jpg" x="0" y="0" width="2048" height="953"/>
+<rect id="rum" x="525" y="108" width="111" height="118" rx="4"/><g id="g"></g><path id="kegle" d=""/></svg>
+<div class="knap"><button id="ind" title="Zoom ind">+</button><button id="ud" title="Zoom ud">−</button><button id="alt" title="Hele kortet">⤢</button></div>
+<div class="kilde">Kort: videncentrets 360-tur (DJHOversigt). Punkternes placering er skønnet ud fra turen.</div>
+<div class="tip" id="tip"></div>
+<script>
+var PUNKTER=[{"p": "p01_anlaeg01a", "navn": "Indgangen", "x": 602.1, "y": 200.0, "r": 0.0, "ser": []}, {"p": "p02_anlaeg02a", "navn": "Ved ULS-modulet", "x": 561.9, "y": 208.1, "r": 281.1, "ser": ["ULS-modulet"]}, {"p": "p03_anlaeg03a", "navn": "Ved receiveren", "x": 561.1, "y": 174.2, "r": 268.7, "ser": ["Receiveren"]}, {"p": "p04_anlaeg04a", "navn": "Ved højtryksventilen", "x": 562.4, "y": 146.0, "r": 270.2, "ser": ["Højtryksventilen", "Bypass-ventil (flashgas)"]}, {"p": "p05_anlaeg05", "navn": "Ved kompressorerne", "x": 564.8, "y": 116.0, "r": 273.0, "ser": ["Køleracket – kompressorerne", "MT-kompressorerne", "LT-kompressorerne", "IT-kompressorerne (parallel)", "Instrumentmanifolden"]}];
+var Q=new URLSearchParams(location.search); if(Q.get('mini')==='1') document.documentElement.classList.add('mini');
+var svg=document.getElementById('s'), g=document.getElementById('g'), tip=document.getElementById('tip'), kegle=document.getElementById('kegle'), NS='http://www.w3.org/2000/svg';
+/* visning: start i maskinrummet, «hele kortet» viser alt */
+var RUM={x:480,y:80,w:210,h:170}, LOFT={x:0,y:10,w:690,h:590}, ALT={x:0,y:0,w:2048,h:953}, VB=null;
+var K=1, sidstePos=null;
+function setVB(v){ VB={x:v.x,y:v.y,w:v.w,h:v.h}; svg.setAttribute('viewBox',[VB.x,VB.y,VB.w,VB.h].join(' ')); skaler(); }
+/* punkterne holder samme størrelse på skærmen, uanset zoom */
+function skaler(){ var r=svg.getBoundingClientRect(); K=Math.max(VB.w/(r.width||1),VB.h/(r.height||1));
+  Array.prototype.forEach.call(svg.querySelectorAll('.pkt'),function(a){ a.querySelector('circle').setAttribute('r',(11*K).toFixed(2)); a.querySelector('circle').style.strokeWidth=(2.5*K)+'px'; a.querySelector('text').style.fontSize=(13*K)+'px'; });
+  document.getElementById('rum').style.strokeWidth=(3*K)+'px'; document.getElementById('rum').style.strokeDasharray=(7*K)+' '+(5*K); if(sidstePos) tegnPos(sidstePos); }
+function zoom(f,cx,cy){ var nw=Math.max(80,Math.min(2400,VB.w*f)), k=nw/VB.w; setVB({x:cx-(cx-VB.x)*k,y:cy-(cy-VB.y)*k,w:nw,h:VB.h*k}); }
+function pt(e){ var r=svg.getBoundingClientRect(), s=Math.max(VB.w/r.width,VB.h/r.height), ox=(r.width*s-VB.w)/2, oy=(r.height*s-VB.h)/2; return [VB.x-ox+(e.clientX-r.left)*s, VB.y-oy+(e.clientY-r.top)*s]; }
+window.fitAll=function(){ setVB(document.documentElement.classList.contains('mini')?RUM:LOFT); };
+fitAll();
+document.getElementById('ind').onclick=function(){ zoom(1/1.4,VB.x+VB.w/2,VB.y+VB.h/2); };
+document.getElementById('ud').onclick=function(){ zoom(1.4,VB.x+VB.w/2,VB.y+VB.h/2); };
+document.getElementById('alt').onclick=function(){ setVB(VB.w<1000?ALT:LOFT); };
+svg.addEventListener('wheel',function(e){ e.preventDefault(); var p=pt(e); zoom(e.deltaY>0?1.18:1/1.18,p[0],p[1]); },{passive:false});
+var drag=null;
+svg.addEventListener('pointerdown',function(e){ if(e.button!==0) return; drag={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y,moved:false}; });
+window.addEventListener('pointermove',function(e){ if(!drag) return; var r=svg.getBoundingClientRect(), s=Math.max(VB.w/r.width,VB.h/r.height), dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+  if(Math.abs(dx)+Math.abs(dy)>4){ drag.moved=true; svg.classList.add('flyt'); tip.style.display='none'; } if(drag.moved) setVB({x:drag.vx-dx*s,y:drag.vy-dy*s,w:VB.w,h:VB.h}); });
+window.addEventListener('pointerup',function(){ setTimeout(function(){ drag=null; svg.classList.remove('flyt'); },0); });
+/* punkterne */
+var EL={};
+PUNKTER.forEach(function(p,i){
+  var a=document.createElementNS(NS,'g'); a.setAttribute('class','pkt'); a.setAttribute('tabindex','0'); a.setAttribute('role','button');
+  a.setAttribute('aria-label',p.navn+(p.ser.length?': '+p.ser.join(', '):''));
+  a.innerHTML='<circle class="ring" cx="'+p.x+'" cy="'+p.y+'" r="8"/><text x="'+p.x+'" y="'+p.y+'">'+(i+1)+'</text>';
+  function gaa(){ if(drag&&drag.moved) return; if(parent!==window) parent.postMessage({djhPano:p.p},'*'); }
+  a.addEventListener('click',gaa); a.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); gaa(); } });
+  a.addEventListener('pointermove',function(e){ if(drag&&drag.moved) return;
+    tip.innerHTML='<b>'+p.navn+'</b>'+(p.ser.length?'<div>Her ser du: '+p.ser.join(', ')+'</div>':'')+'<div class="k">Klik: gå hertil i 360-turen</div>';
+    tip.style.display='block'; var x=e.clientX+14, y=e.clientY+12; if(x+tip.offsetWidth>innerWidth-4) x=e.clientX-tip.offsetWidth-12; if(y+tip.offsetHeight>innerHeight-4) y=e.clientY-tip.offsetHeight-10;
+    tip.style.left=x+'px'; tip.style.top=y+'px'; });
+  a.addEventListener('pointerleave',function(){ tip.style.display='none'; });
+  g.appendChild(a); EL[p.p]=[a,p];
+});
+skaler(); window.addEventListener('resize',skaler);
+/* turen melder, hvor man står og hvilken vej man kigger: punktet lyser, og en kegle viser synsretningen */
+window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhPos) return; sidstePos=m.djhPos; tegnPos(m.djhPos); });
+function tegnPos(pos){ var m={djhPos:pos};
+  Object.keys(EL).forEach(function(k){ EL[k][0].classList.toggle('her',k===m.djhPos.pano); });
+  var h=EL[m.djhPos.pano]; if(!h){ kegle.setAttribute('d',''); return; }
+  var p=h[1], a=(p.r+(m.djhPos.yaw||0))*Math.PI/180, b=35*Math.PI/180, L=46*K;
+  function q(v){ return (p.x+L*Math.sin(v)).toFixed(1)+','+(p.y-L*Math.cos(v)).toFixed(1); }
+  kegle.setAttribute('d','M'+p.x+','+p.y+' L'+q(a-b)+' A'+L+','+L+' 0 0 1 '+q(a+b)+' Z');
+}
+</script></body></html>
