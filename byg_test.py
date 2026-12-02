@@ -225,7 +225,7 @@ html.mini .knap,html.mini .kilde,html.mini .tip{display:none!important}
 </style></head><body>
 <svg id="s" role="img" aria-label="Plantegning med turens punkter i maskinrummet"><image href="plantegning.jpg" x="0" y="0" width="2048" height="953"/>
 <rect id="rum" x="525" y="108" width="111" height="118" rx="4"/><g id="g"></g><path id="kegle" d=""/></svg>
-<div class="knap"><button id="ind" title="Zoom ind">+</button><button id="ud" title="Zoom ud">−</button><button id="alt" title="Hele kortet">⤢</button></div>
+<div class="knap"><button id="ind" title="Zoom ind">+</button><button id="ud" title="Zoom ud">−</button><button id="alt" title="Maskinrummet / hele kortet">⤢</button></div>
 <div class="kilde">Kort: videncentrets 360-tur (DJHOversigt). Punkternes placering er skønnet ud fra turen.</div>
 <div class="tip" id="tip"></div>
 <script>
@@ -234,19 +234,22 @@ var Q=new URLSearchParams(location.search); if(Q.get('mini')==='1') document.doc
 var svg=document.getElementById('s'), g=document.getElementById('g'), tip=document.getElementById('tip'), kegle=document.getElementById('kegle'), NS='http://www.w3.org/2000/svg';
 /* visning: start i maskinrummet, «hele kortet» viser alt */
 var RUM={x:480,y:80,w:210,h:170}, LOFT={x:0,y:10,w:690,h:590}, ALT={x:0,y:0,w:2048,h:953}, VB=null;
-var K=1, sidstePos=null;
+var K=1, R=11, sidstePos=null;
 function setVB(v){ VB={x:v.x,y:v.y,w:v.w,h:v.h}; svg.setAttribute('viewBox',[VB.x,VB.y,VB.w,VB.h].join(' ')); skaler(); }
 /* punkterne holder samme størrelse på skærmen, uanset zoom */
 function skaler(){ var r=svg.getBoundingClientRect(); K=Math.max(VB.w/(r.width||1),VB.h/(r.height||1));
-  Array.prototype.forEach.call(svg.querySelectorAll('.pkt'),function(a){ a.querySelector('circle').setAttribute('r',(11*K).toFixed(2)); a.querySelector('circle').style.strokeWidth=(2.5*K)+'px'; a.querySelector('text').style.fontSize=(13*K)+'px'; });
+  /* på hele kortet er punkterne tæt: de gøres mindre, så de ikke overlapper; meget små punkter får intet tal */
+  R=Math.min(11,0.45*28/K); var rr=Math.max(R,2.5);
+  Array.prototype.forEach.call(svg.querySelectorAll('.pkt'),function(a){ a.querySelector('circle').setAttribute('r',(rr*K).toFixed(2)); a.querySelector('circle').style.strokeWidth=(Math.min(2.5,rr/3)*K)+'px';
+    var t=a.querySelector('text'); t.style.fontSize=(rr*1.18*K)+'px'; t.style.display=R<5.5?'none':''; });
   document.getElementById('rum').style.strokeWidth=(3*K)+'px'; document.getElementById('rum').style.strokeDasharray=(7*K)+' '+(5*K); if(sidstePos) tegnPos(sidstePos); }
 function zoom(f,cx,cy){ var nw=Math.max(80,Math.min(2400,VB.w*f)), k=nw/VB.w; setVB({x:cx-(cx-VB.x)*k,y:cy-(cy-VB.y)*k,w:nw,h:VB.h*k}); }
 function pt(e){ var r=svg.getBoundingClientRect(), s=Math.max(VB.w/r.width,VB.h/r.height), ox=(r.width*s-VB.w)/2, oy=(r.height*s-VB.h)/2; return [VB.x-ox+(e.clientX-r.left)*s, VB.y-oy+(e.clientY-r.top)*s]; }
-window.fitAll=function(){ setVB(document.documentElement.classList.contains('mini')?RUM:LOFT); };
+window.fitAll=function(){ setVB(ALT); };   /* hele plantegningen; ⤢ zoomer ind på maskinrummet */
 fitAll();
 document.getElementById('ind').onclick=function(){ zoom(1/1.4,VB.x+VB.w/2,VB.y+VB.h/2); };
 document.getElementById('ud').onclick=function(){ zoom(1.4,VB.x+VB.w/2,VB.y+VB.h/2); };
-document.getElementById('alt').onclick=function(){ setVB(VB.w<1000?ALT:LOFT); };
+document.getElementById('alt').onclick=function(){ setVB(VB.w<1000?ALT:RUM); };
 svg.addEventListener('wheel',function(e){ e.preventDefault(); var p=pt(e); zoom(e.deltaY>0?1.18:1/1.18,p[0],p[1]); },{passive:false});
 var drag=null;
 svg.addEventListener('pointerdown',function(e){ if(e.button!==0) return; drag={x:e.clientX,y:e.clientY,vx:VB.x,vy:VB.y,moved:false}; });
@@ -274,7 +277,7 @@ window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhPos)
 function tegnPos(pos){ var m={djhPos:pos};
   Object.keys(EL).forEach(function(k){ EL[k][0].classList.toggle('her',k===m.djhPos.pano); });
   var h=EL[m.djhPos.pano]; if(!h){ kegle.setAttribute('d',''); return; }
-  var p=h[1], a=(p.r+(m.djhPos.yaw||0))*Math.PI/180, b=35*Math.PI/180, L=46*K;
+  var p=h[1], a=(p.r+(m.djhPos.yaw||0))*Math.PI/180, b=35*Math.PI/180, L=(Math.max(R,2.5)*3+14)*K;
   function q(v){ return (p.x+L*Math.sin(v)).toFixed(1)+','+(p.y-L*Math.cos(v)).toFixed(1); }
   kegle.setAttribute('d','M'+p.x+','+p.y+' L'+q(a-b)+' A'+L+','+L+' 0 0 1 '+q(a+b)+' Z');
 }
