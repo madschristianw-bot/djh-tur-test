@@ -1,11 +1,15 @@
-/* DJH 360 – login med skolens Microsoft-konto og gemning af forløbet i skyen (Azure Static Web Apps).
-   Uden Azure (fx på GitHub Pages) findes /.auth/me ikke: så gør scriptet ingenting, og alt gemmes kun i browseren som før.
+/* DJH 360 – login med skolens Microsoft-konto og gemning af forløbet i skyen.
+   To mulige «backends»:
+     · Azure Static Web Apps (standard): /.auth og /api/forloeb – se AZURE_OPSAETNING.md
+     · Firebase: konto-firebase.js indlæses før denne fil og sætter window.DJHKontoBackend – se FIREBASE_OPSAETNING.md
+   Findes ingen af dem (fx GitHub Pages uden Firebase), gør scriptet ingenting, og alt gemmes kun i browseren som før.
    Forløbet ligger i localStorage «djh360:co2-rack». Ved login hentes skyens udgave, de to flettes, og ændringer sendes op. */
 (function(){
   "use strict";
-  var NOGLE='djh360:co2-rack', ANLAEG='co2-rack', API='/api/forloeb?anlaeg='+ANLAEG, KONTO='djh360:konto';
+  var NOGLE='djh360:co2-rack', ANLAEG='co2-rack', KONTO='djh360:konto';
   var LOKALE=[NOGLE,'djh360:navn','djh360:hold',KONTO];   /* det, der hører til én elev */
-  var bruger=null, sidst=null, sender=false, igen=false, boks=null, info={}, stop=false;
+  var SCRIPT=document.currentScript, BASE=SCRIPT && SCRIPT.src ? SCRIPT.src.replace(/konto\.js(\?.*)?$/,'') : '/';
+  var bruger=null, sidst=null, sender=false, igen=false, boks=null, info={}, stop=false, klarFn, klar=new Promise(function(r){ klarFn=r; });
   function laes(){ try{ return JSON.parse(localStorage.getItem(NOGLE)||'{}')||{}; }catch(e){ return {}; } }
   function raa(){ try{ return localStorage.getItem(NOGLE)||'{}'; }catch(e){ return '{}'; } }
   function gemLokalt(d){ try{ localStorage.setItem(NOGLE,JSON.stringify(d)); }catch(e){} }
@@ -28,6 +32,28 @@
     [['opgaveTrin',t],['missioner',m],['quiz',q],['svar',s]].forEach(function(p){ if(Object.keys(p[1]).length) ud[p[0]]=p[1]; else delete ud[p[0]]; });
     return ud; }
 
+  /* ── Azure Static Web Apps ── */
+  function json(r){ var ct=r.headers.get('content-type')||''; if(ct.indexOf('json')<0) throw new Error('HTTP '+r.status);
+    return r.json().then(function(j){ if(!r.ok) throw new Error(j.fejl||('HTTP '+r.status)); return j; }); }
+  var API='/api/forloeb?anlaeg='+ANLAEG;
+  var AZURE={
+    navn:'azure',
+    naer:function(){ return fetch('/.auth/me',{credentials:'same-origin'}).then(function(r){
+        var ct=r.headers.get('content-type')||''; if(!r.ok || ct.indexOf('json')<0) throw new Error('ingen'); return r.json(); })
+      .then(function(j){ var p=j && j.clientPrincipal; if(!p) return null; var n='';
+        (p.claims||[]).forEach(function(c){ if(c && (c.typ==='name'||/\/name$/.test(c.typ||'')) && c.val) n=c.val; });
+        return {id:p.userId, email:p.userDetails, navn:n}; }); },
+    hent:function(){ return fetch(API,{credentials:'same-origin'}).then(json); },
+    gem:function(krop,keepalive){ return fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(krop),credentials:'same-origin',keepalive:!!keepalive}).then(json); },
+    slet:function(){ return fetch(API,{method:'DELETE',credentials:'same-origin'}); },
+    login:function(){ location.href='/.auth/login/aad?post_login_redirect_uri='+encodeURIComponent(location.pathname+location.search+location.hash); return new Promise(function(){}); },
+    logud:function(){ location.href='/.auth/logout?post_logout_redirect_uri='+encodeURIComponent(location.pathname+location.search+location.hash); return new Promise(function(){}); },
+    hold:function(){ return fetch('/api/hold?anlaeg='+ANLAEG,{credentials:'same-origin'}).then(function(r){
+        if(r.status===401||r.status===403) return r.json().catch(function(){ return {}; }).then(function(j){ var e=new Error(j.fejl||'Kun for lærere'); e.status=r.status; throw e; });
+        return json(r); }); }
+  };
+  var B=window.DJHKontoBackend||AZURE;
+
   function status(t,fejl){ if(!boks) return; var s=boks.querySelector('.st'); if(s){ s.textContent=t; s.style.color=fejl?'#B42318':''; } }
   function send(keepalive){
     if(!bruger || stop) return Promise.resolve();
@@ -35,45 +61,46 @@
     if(sender){ igen=true; return Promise.resolve(); }
     sender=true; igen=false;
     var krop={data:laes(), navn:hent('djh360:navn')||info.navn||'', hold:hent('djh360:hold')};
-    return fetch(API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(krop),credentials:'same-origin',keepalive:!!keepalive})
-      .then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.fejl||('HTTP '+r.status)); return j; }); })
-      .then(function(j){ /* serveren kan have mere (fra en anden computer): flet ind lokalt */
+    return Promise.resolve().then(function(){ return B.gem(krop,keepalive); })
+      .then(function(j){ /* skyen kan have mere (fra en anden computer): flet ind lokalt */
         if(stop) return;   /* logget ud eller slettet imens: skriv intet tilbage i browseren */
         var lok=laes(), ny=flet(j.data,lok); gemLokalt(ny); sidst=raa(); status('Gemt i skyen ✓'); })
       .catch(function(e){ status('Ikke gemt: '+e.message,true); })
       .then(function(){ sender=false; if(igen) send(); }); }
 
+  function link(tekst,fed){ var a=document.createElement('a'); a.href='#'; a.textContent=tekst; a.style.color='#215E99'; if(fed) a.style.fontWeight='700'; return a; }
   function tegn(){
     if(boks) boks.remove();
     boks=document.createElement('div'); boks.id='djhKonto';
     var tur=/\/tur\//.test(location.pathname);
     boks.style.cssText='position:fixed;'+(tur?'left:10px;top:10px':'right:10px;top:10px')+';z-index:58;background:#fff;color:#14202B;border:1px solid #C9D6E0;border-radius:6px;padding:5px 9px;font:13px "Segoe UI",system-ui,sans-serif;box-shadow:0 2px 8px #0002;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 20px)';
-    var tilbage=encodeURIComponent(location.pathname+location.search+location.hash);
     if(!bruger){
-      boks.innerHTML='<span>Gem dit forløb på tværs af computere:</span> <a style="color:#215E99;font-weight:700" href="/.auth/login/aad?post_login_redirect_uri='+tilbage+'">Log ind med skolekonto</a>';
+      var s=document.createElement('span'); s.textContent='Gem dit forløb på tværs af computere:'; boks.appendChild(s);
+      var ind=link('Log ind med skolekonto',true);
+      ind.onclick=function(e){ e.preventDefault(); status(''); Promise.resolve().then(function(){ return B.login(); }).then(function(){ start(); },function(err){ visFejl('Login mislykkedes: '+(err&&err.message||err)); }); };
+      boks.appendChild(ind);
+      var st=document.createElement('span'); st.className='st'; boks.appendChild(st);
     } else {
-      boks.innerHTML='<span>&#x1F464; <b class="nv"></b></span><span class="st" style="color:#5C6E7E"></span>'+
-        (info.laerer?'<a style="color:#215E99" href="/laerer/">Lærerside</a>':'')+
-        '<a style="color:#215E99" href="/.auth/logout?post_logout_redirect_uri='+tilbage+'">Log ud</a>';
-      boks.querySelector('.nv').textContent=info.navn||bruger.userDetails;
+      boks.innerHTML='<span>&#x1F464; <b class="nv"></b></span><span class="st" style="color:#5C6E7E"></span>';
+      boks.querySelector('.nv').textContent=info.navn||bruger.email;
+      if(info.laerer){ var l=link('Lærerside'); l.href=BASE+'laerer/'; boks.appendChild(l); }
       /* log ud: gem det sidste, og ryd browseren, så den næste elev starter blankt */
-      var ud=boks.querySelector('a[href^="/.auth/logout"]');
-      ud.onclick=function(e){ e.preventDefault(); var href=ud.href; igen=true; status('Gemmer …');
-        send().then(function(){ stop=true; ryd(); location.href=href; }); };
+      var ud=link('Log ud'); boks.appendChild(ud);
+      ud.onclick=function(e){ e.preventDefault(); igen=true; status('Gemmer …');
+        send().then(function(){ stop=true; ryd(); return B.logud(); }).then(function(){ location.reload(); }); };
     }
     document.body.appendChild(boks); }
+  function visFejl(t){ if(!boks) tegn(); var s=boks.querySelector('.st'); if(s){ s.textContent=t; s.style.color='#B42318'; } }
 
   function start(){
-    fetch('/.auth/me',{credentials:'same-origin'}).then(function(r){
-      var ct=r.headers.get('content-type')||''; if(!r.ok || ct.indexOf('json')<0) throw 0; return r.json(); })
-    .then(function(j){
-      bruger=j && j.clientPrincipal; if(!bruger){ tegn(); return; }
+    return Promise.resolve().then(function(){ return B.naer(); }).then(function(u){
+      bruger=u; if(!bruger){ tegn(); klarFn({logget:false}); return; }
       /* fælles computer: hører forløbet i browseren til en anden konto, startes der fra denne kontos egne data */
-      var ejer=hent(KONTO); if(ejer && ejer!==bruger.userId) ryd();
-      saet(KONTO,bruger.userId);
-      (bruger.claims||[]).forEach(function(c){ if(c && (c.typ==='name'||/\/name$/.test(c.typ||'')) && c.val) info.kontonavn=c.val; });
+      var ejer=hent(KONTO); if(ejer && ejer!==bruger.id) ryd();
+      saet(KONTO,bruger.id); stop=false;
+      info.kontonavn=bruger.navn||'';
       info.navn=hent('djh360:navn')||info.kontonavn||''; tegn(); status('Henter …');
-      return fetch(API,{credentials:'same-origin'}).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j.fejl||('HTTP '+r.status)); return j; }); })
+      return Promise.resolve().then(function(){ return B.hent(); })
         .then(function(s){
           info.laerer=!!s.laerer;
           var foer=raa()+hent('djh360:navn')+hent('djh360:hold');
@@ -83,11 +110,12 @@
           info.navn=hent('djh360:navn')||s.navn||'';
           gemLokalt(flet(s.data,laes())); sidst=null; tegn();
           if(raa()+hent('djh360:navn')+hent('djh360:hold')!==foer){ try{ window.dispatchEvent(new Event('djh360:hentet')); }catch(e){} }   /* siden kan tegne sig selv igen */
+          klarFn({logget:true, laerer:info.laerer});
           return send();
         })
-        .catch(function(e){ tegn(); status('Kan ikke hente: '+e.message,true); });
+        .catch(function(e){ tegn(); status('Kan ikke hente: '+e.message,true); klarFn({logget:true, fejl:e.message}); });
     })
-    .catch(function(){ /* ingen Azure-login her (GitHub Pages eller lokal fil): gør ingenting */ });
+    .catch(function(){ klarFn({logget:false, ingen:true}); /* ingen login her (GitHub Pages uden Firebase eller lokal fil): gør ingenting */ });
   }
 
   /* ændringer sendes op: tjek hvert 5. sekund, når siden skjules, og når en anden fane ændrer forløbet */
@@ -96,10 +124,14 @@
   window.addEventListener('storage',function(e){ if(e.key===NOGLE||e.key==='djh360:navn'||e.key==='djh360:hold'){ igen=true; send(); } });
 
   window.DJHKonto={
+    backend:B.navn,
+    klar:klar,
     logget:function(){ return !!bruger; },
+    login:function(){ return Promise.resolve().then(function(){ return B.login(); }).then(start); },
     synk:function(){ igen=true; return send(); },
     slet:function(){ if(!bruger) return Promise.resolve(); stop=true;   /* send intet op, mens der slettes (siden genindlæses bagefter) */
-      return fetch(API,{method:'DELETE',credentials:'same-origin'}); },
+      return Promise.resolve().then(function(){ return B.slet(); }); },
+    hold:function(){ return Promise.resolve().then(function(){ return B.hold(); }); },
     flet:flet };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();

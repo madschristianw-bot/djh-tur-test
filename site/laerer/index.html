@@ -48,7 +48,7 @@ td.tom{color:#A9B6C2}
 </div>
 <div class="kort ruller" id="tabelKort" hidden><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 <p class="kilde">Kun elever, der har logget ind med skolekontoen, er med. ✓ = løst (dato i værktøjstip), «3/7» = nået til trin 3 af 7, quiz = rigtige/klik.
-Data ligger i skolens Azure-lager. Eleven kan selv slette sit forløb under «Mit forløb».</p>
+Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette sit forløb under «Mit forløb».</p>
 </div>
 <script>
 (function(){
@@ -94,22 +94,29 @@ Data ligger i skolens Azure-lager. Eleven kan selv slette sit forløb under «Mi
     var txt='﻿'+rk.map(function(r){ return r.map(function(v){ v=String(v==null?'':v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';'); }).join('\r\n');
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
     a.download='holdets-forloeb-'+($('hold').value||'alle')+'-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+  function login(){ return ' <a href="#" onclick="DJHKonto.login().then(function(){ location.reload(); });return false">Log ind med skolekonto</a>'; }
   function hent(){
+    if(!window.DJHKonto){ besked('Login-scriptet mangler.',true); return; }
     besked('Henter …');
-    fetch('/api/hold?anlaeg=co2-rack',{credentials:'same-origin'}).then(function(r){ return r.json().catch(function(){ return {fejl:'HTTP '+r.status}; }).then(function(j){ j.__s=r.status; return j; }); })
-    .then(function(j){
-      if(j.__s===401){ besked('Du skal logge ind. <a href="/.auth/login/aad?post_login_redirect_uri=/laerer/">Log ind med skolekonto</a>'); return; }
-      if(j.__s===403){ besked(j.fejl+'. Bed den ansvarlige om at give din konto lærerrettigheder (se AZURE_OPSAETNING.md).',true); return; }
-      if(j.__s!==200){ besked('Kunne ikke hente holdet: '+(j.fejl||j.__s),true); return; }
-      besked(''); elever=j.elever||[];
-      var valgt=$('hold').value, hs={}; elever.forEach(function(e){ if(e.hold) hs[e.hold]=1; });
-      $('hold').innerHTML='<option value="">Alle hold</option>'; Object.keys(hs).sort().forEach(function(h){ var o=document.createElement('option'); o.value=o.textContent=h; $('hold').appendChild(o); });
-      $('hold').value=hs[valgt]?valgt:'';
-      $('top').hidden=$('tabelKort').hidden=false; $('hentet').textContent='Hentet '+new Date().toLocaleTimeString('da-DK'); tegn(); })
-    .catch(function(e){ besked('Lærersiden virker kun på skolens Azure-udgave af turen (ikke på GitHub Pages). '+e.message,true); }); }
+    DJHKonto.klar.then(function(k){
+      if(k.ingen){ besked('Lærersiden kræver login. Den virker på skolens Azure- eller Firebase-udgave af turen.',true); return; }
+      if(!k.logget){ besked('Du skal logge ind.'+login()); return; }
+      return DJHKonto.hold().then(function(j){
+        besked(''); elever=j.elever||[];
+        var valgt=$('hold').value, hs={}; elever.forEach(function(e){ if(e.hold) hs[e.hold]=1; });
+        $('hold').innerHTML='<option value="">Alle hold</option>'; Object.keys(hs).sort().forEach(function(h){ var o=document.createElement('option'); o.value=o.textContent=h; $('hold').appendChild(o); });
+        $('hold').value=hs[valgt]?valgt:'';
+        $('top').hidden=$('tabelKort').hidden=false; $('hentet').textContent='Hentet '+new Date().toLocaleTimeString('da-DK'); tegn(); },
+      function(e){
+        if(e.status===401){ besked('Du skal logge ind.'+login()); return; }
+        if(e.status===403){ besked('Kun for lærere. Bed den ansvarlige om at give din konto lærerrettigheder (se AZURE_OPSAETNING.md eller FIREBASE_OPSAETNING.md).',true); return; }
+        besked('Kunne ikke hente holdet: '+e.message,true); });
+    }); }
   $('hold').onchange=tegn; $('soeg').oninput=tegn; $('opdater').onclick=hent; $('csv').onclick=csv;
-  hent();
+  document.addEventListener('DOMContentLoaded',hent);
 })();
 </script>
-<script src="/konto.js" defer></script>
+<script src="../konto-firebase.js" defer></script>
+<script src="../konto.js" defer></script>
+
 </body></html>

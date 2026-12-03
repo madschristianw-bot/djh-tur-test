@@ -1,0 +1,32 @@
+rules_version = '2';
+// Firestore-regler til DJH 360 (indsættes i Firebase-konsollen: Firestore Database → Rules → Publish).
+// En elev kan kun læse og skrive sit eget forløb. Lærere (dokumenter i «laerere» med e-mailen som id) kan læse alle.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function logget() { return request.auth != null && request.auth.token.email is string; }
+    function mail() { return request.auth.token.email.lower(); }
+    function laerer() { return logget() && exists(/databases/$(database)/documents/laerere/$(mail())); }
+    // Kun skolekonti må gemme. Til konceptet: alle, der er logget ind.
+    // Til elever: ret til fx   return logget() && mail().matches('.*@djh[.]dk$');
+    function skole() { return logget(); }
+
+    match /forloeb/{uid} {
+      allow get: if logget() && (request.auth.uid == uid || laerer());
+      allow list: if laerer();
+      allow create, update: if skole() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['anlaeg', 'email', 'navn', 'hold', 'data', 'opdateret'])
+        && request.resource.data.email == mail()
+        && request.resource.data.anlaeg is string
+        && request.resource.data.navn is string && request.resource.data.navn.size() <= 80
+        && request.resource.data.hold is string && request.resource.data.hold.size() <= 40
+        && request.resource.data.data is map
+        && request.resource.data.opdateret == request.time;
+      allow delete: if logget() && request.auth.uid == uid;
+    }
+
+    match /laerere/{email} {
+      allow read: if logget() && (mail() == email || laerer());
+      allow write: if false;   // lærere tilføjes i konsollen: et dokument med lærerens e-mail (små bogstaver) som id
+    }
+  }
+}

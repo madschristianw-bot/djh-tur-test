@@ -137,19 +137,27 @@ def main():
     mf = d2 / 'mit-forloeb.html'                          # «Mit forløb» får opgavernes titler og antal trin
     if mf.exists():
         mf.write_text(mf.read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson), encoding='utf8')
-    # ── login via Azure Static Web Apps (azure/): opsætning, login-script og lærerside. Uden Azure gør konto.js ingenting ──
-    AZ = HER / 'azure'
+    # ── login med skolekonto (azure/ og firebase/): login-script og lærerside. Uden Azure eller Firebase gør konto.js ingenting ──
+    AZ, FB = HER / 'azure', HER / 'firebase'
     shutil.copy2(AZ / 'staticwebapp.config.json', SITE / 'staticwebapp.config.json')
     shutil.copy2(AZ / 'konto.js', SITE / 'konto.js')
+    fbcfg = FB / 'config.json'                            # Firebase-projektets web-opsætning (ikke hemmelig). Findes den, bruges Firebase
+    if fbcfg.exists():
+        cfg = json.loads(fbcfg.read_text(encoding='utf8'))
+        (SITE / 'konto-firebase.js').write_text((FB / 'konto-firebase.js').read_text(encoding='utf8').replace('__FIREBASE_CONFIG__', json.dumps(cfg, ensure_ascii=False)), encoding='utf8')
+    elif (SITE / 'konto-firebase.js').exists():
+        (SITE / 'konto-firebase.js').unlink()
+    def konto_scripts(op):                                # relative stier, så det virker både på GitHub Pages og Azure
+        return (f'<script src="{op}konto-firebase.js" defer></script>\n' if fbcfg.exists() else '') + f'<script src="{op}konto.js" defer></script>\n'
     (SITE / 'laerer').mkdir(exist_ok=True)
-    (SITE / 'laerer' / 'index.html').write_text((AZ / 'laerer.html').read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson), encoding='utf8')
+    (SITE / 'laerer' / 'index.html').write_text((AZ / 'laerer.html').read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson).replace('<!--KONTO-->', konto_scripts('../')), encoding='utf8')
     for side in ('mit-forloeb.html', 'fotoquiz.html', 'mission.html'):
         f = d2 / side
-        if f.exists() and '/konto.js' not in (s := f.read_text(encoding='utf8')):
-            f.write_text(s.replace('</body>', '<script src="/konto.js" defer></script>\n</body>', 1), encoding='utf8')
+        if f.exists() and 'konto.js" defer' not in (s := f.read_text(encoding='utf8')):
+            f.write_text(s.replace('</body>', konto_scripts('../') + '</body>', 1), encoding='utf8')
     pilbillede = find_pilbillede(tur)
     ti = ti.replace('</body>', LAG_TUR.replace('__PILE__', json.dumps(pile, ensure_ascii=False)).replace('__OPG__', json.dumps(opg, ensure_ascii=False)).replace('__PILBILLEDE__', json.dumps(pilbillede, ensure_ascii=False)) + '</body>', 1)
-    ti = ti.replace('</body>', '<script src="/konto.js" defer></script>\n</body>', 1)
+    ti = ti.replace('</body>', konto_scripts('../') + '</body>', 1)
     ix.write_text(ti, encoding='utf8')
     nstub = 0
     for p in dt.glob('*.html'):
