@@ -38,45 +38,45 @@ dialog button{font:inherit;background:#ffffff1f;color:#fff;border:0;border-radiu
 <div class="filter" role="group" aria-label="Vis kun"></div>
 <div class="gitter" id="g"></div>
 <p class="kilde">Fotos: DJH, Canon EOS R, mappen «Advansor CO2 360 tour/100EOS_R» (IMG_1011–1042). De er gjort mindre til nettet.
-Billedteksterne er DJH's egne. Tekster i <span class="sk">kursiv</span> er skønnet ud fra billedet og bør tjekkes af Frederik.</p>
+Billedteksterne er DJH's egne. De er krydstjekket mod videncentrets 360-tur (panoramaerne) og Frederiks hotspot-tekster; kilden står under hvert billede. Videncentrets fotoalbum har kun filnavne, ingen tekster. Tekster i <span class="sk">kursiv</span> er stadig skønnet og bør tjekkes af Frederik.</p>
 </div>
 <dialog id="d" aria-label="Foto i stor størrelse"><img alt=""><div class="bund"><button type="button" data-g="-1" aria-label="Forrige">&#x2190;</button><p></p><button type="button" data-g="1" aria-label="Næste">&#x2192;</button><button type="button" data-g="0" aria-label="Luk">Luk</button></div></dialog>
 <script>
 (function(){
-  /* [nr, gruppe, tekst, skønnet?] */
+  /* [nr, gruppe, tekst, skønnet?, kilde] – krydstjekket 03-12 mod videncentrets tur (panoramaer) og Frederiks hotspot-tekster */
   var F=[
-  [1011,'Overblik','Hele racket set fra maskinrummets gulv',0],
-  [1017,'Tryk og målere','Instrumentmanifolden: manometre for LT, MT, receiver (Rec) og højtryk (HP) over Advansors typeskilt',0],
-  [1018,'Tryk og målere','Instrumentmanifolden set lidt fra siden',0],
-  [1021,'Tryk og målere','Tryktransmitter på et isoleret rør',1],
-  [1012,'Tryk og målere','Skueglas med fugtindikator (grøn = tør, gul = våd)',1],
-  [1013,'Tryk og målere','Skueglas tæt på',1],
-  [1014,'Tryk og målere','Skiltet ved skueglasset: sådan aflæses væskestanden',0],
-  [1019,'Kompressorer','Kompressor med elektronisk oliestandsregulator på krumtaphuset',1],
-  [1020,'Kompressorer','Oliestandsregulatoren tæt på',1],
-  [1025,'Kompressorer','To isolerede beholdere med advarselsskilte – olieudskiller eller oliebeholder',1],
-  [1016,'Ventiler','Isoleret ventilhus med advarselsskilt og CO₂ (R744)-mærkning',1],
-  [1022,'Ventiler','Belimo-motor på en ventil',1],
-  [1026,'Ventiler','Belimo-motor med stillingsviser',1],
-  [1024,'Ventiler','Afspærringsventil (kugleventil) i messing',1],
-  [1027,'Ventiler','Ventilhus i messing på rør med CO₂-tape og farvemærkning',1],
-  [1028,'Ventiler','Samme ventilhus set fra den anden side',1],
-  [1015,'Sikkerhed','Dobbelte sikkerhedsventiler på en omskifterventil, så den ene kan skiftes, mens den anden beskytter',1],
-  [1023,'Sikkerhed','Dobbelte sikkerhedsventiler set ovenfra',1],
-  [1029,'Sikkerhed','Sikkerhedsventiler med afblæsningsslange',1],
-  [1038,'Sikkerhed','CO₂-alarm med blitzlampe ved døren',0],
-  [1039,'Sikkerhed','Brandslukkere på vogn',0],
-  [1034,'Sikkerhed','Belimo-motor på ventilationsspjæld – nødventilation af maskinrummet',1],
-  [1035,'Sikkerhed','Ventilationsspjældet set indefra',1],
-  [1030,'Styring og el','Betjeningspanel (Danfoss) i tavlelågen',0],
-  [1031,'Styring og el','Den åbne el-tavle',0],
-  [1032,'Styring og el','Danfoss-regulator i tavlen',0],
-  [1033,'Styring og el','Flere Danfoss-moduler med ledningsføring',0],
-  [1036,'Tegninger','P&I-diagrammet i ramme på væggen',0],
-  [1037,'Tegninger','Plantegning over butikken med kølemøbler og rum',0],
-  [1040,'Rørføring','Mærkede rør med rørbærere',1],
-  [1041,'Rørføring','Mærkede rør gennem rørbærere',1],
-  [1042,'Rørføring','Rørføring med samledåse – loft eller tag',1]];
+  [1011,'Overblik','Hele racket set fra maskinrummets gulv',0,''],
+  [1017,'Tryk og målere','Instrumentmanifolden: manometre for LT, MT, receiver (Rec) og højtryk (HP) over Advansors typeskilt',0,'Frederiks tekst 11'],
+  [1018,'Tryk og målere','Instrumentmanifolden set lidt fra siden',0,'Frederiks tekst 11'],
+  [1021,'Tryk og målere','Tryktransmitter på et isoleret rør',1,''],
+  [1012,'Beholdere','Skueglas med fugtindikator på ULS-modulets beholder (grøn = tør, gul = våd)',1,'placering ud fra panorama anlaeg02a'],
+  [1013,'Beholdere','Skueglasset tæt på',1,'placering ud fra panorama anlaeg02a'],
+  [1014,'Beholdere','Skiltet ved skueglasset: sådan aflæses væskestanden',0,''],
+  [1019,'Kompressorer','Olieniveauregulator (olieventil) på kompressoren – den kalder selv på olie ved lav oliestand',0,'Frederiks tekst 12'],
+  [1020,'Kompressorer','Olieniveauregulatoren tæt på',0,'Frederiks tekst 12'],
+  [1025,'Beholdere','Olieseparatorerne (B661): to beholdere koblet parallelt',0,'Frederiks tekst 04 · panorama anlaeg07'],
+  [1016,'Beholdere','ULS-modulet (B640): skiltet henviser til ULS-manualen før trykprøvning. Rørene er mærket CO₂ (R744) med flowretning',0,'skiltets tekst · Frederiks tekst 01'],
+  [1022,'Ventiler','Belimo-motor på en ventil ved varmegenindvindingens pladeveksler (B610B)',1,'panorama anlaeg07 · Frederiks tekst 07'],
+  [1026,'Ventiler','Belimo-motor med stillingsviser',1,''],
+  [1024,'Ventiler','Afspærringsventil (kugleventil) i messing',1,''],
+  [1027,'Ventiler','Ventilhus i messing på rør med CO₂-tape og farvemærkning',1,''],
+  [1028,'Ventiler','Samme ventilhus set fra den anden side',1,''],
+  [1015,'Sikkerhed','Dobbelte sikkerhedsventiler (PRV) på receiveren, så den ene kan serviceres, mens den anden beskytter',1,'Frederiks tekst 19 · panorama anlaeg03a'],
+  [1023,'Sikkerhed','Dobbelte sikkerhedsventiler (PRV) set ovenfra',1,'Frederiks tekst 19'],
+  [1029,'Sikkerhed','Sikkerhedsventiler med slange til den fælles PRV-manifold, der leder udblæsning op over taget',0,'Frederiks tekst 19 · panorama anlaeg12'],
+  [1038,'Sikkerhed','CO₂-alarm med blitzlampe',0,''],
+  [1039,'Sikkerhed','To brandslukkere på vogn ved væggen i maskinrummet',0,'panorama anlaeg03a'],
+  [1034,'Sikkerhed','Belimo-motor på spjældet i maskinrummets ventilationskanal',0,'panorama anlaeg07'],
+  [1035,'Sikkerhed','Ventilationsspjældet set ind i kanalen',0,'panorama anlaeg07'],
+  [1030,'Styring og el','Betjeningspanel (Danfoss) i tavlelågen fra Ørbæk Køleteknik',0,'panorama anlaeg07'],
+  [1031,'Styring og el','Den åbne el-tavle',0,''],
+  [1032,'Styring og el','Danfoss-regulator i tavlen',0,''],
+  [1033,'Styring og el','Flere Danfoss-moduler med ledningsføring',0,''],
+  [1036,'Tegninger','P&I-diagrammet i ramme på væggen i maskinrummet',0,'panorama anlaeg07'],
+  [1037,'Tegninger','Plantegning over butikken i ramme ved siden af P&I-diagrammet',0,'panorama anlaeg07'],
+  [1040,'Rørføring','Rør mærket «Kuglehaner til pos 27» og «pos 53» med en Danfoss-tryktransmitter imellem',0,'mærkaterne på rørene'],
+  [1041,'Rørføring','Mærkede rør gennem rørbærere',1,''],
+  [1042,'Rørføring','Rørføring med samledåse – loft eller tag',1,'']];
   var GR=['Alle'], g=document.getElementById('g'), d=document.getElementById('d'), vist=[], i=0;
   F.forEach(function(f){ if(GR.indexOf(f[1])<0) GR.push(f[1]); });
   var fl=document.querySelector('.filter');
@@ -87,10 +87,10 @@ Billedteksterne er DJH's egne. Tekster i <span class="sk">kursiv</span> er skøn
     vist.forEach(function(f,k){ var b=document.createElement('button'); b.type='button';
       b.innerHTML='<img loading="lazy" alt=""><span></span>'; b.querySelector('img').src=src(f[0],1); b.querySelector('img').alt=f[2];
       var s=b.querySelector('span'); s.textContent=f[2]; if(f[3]) s.className='sk';
-      var sm=document.createElement('small'); sm.textContent=f[1]+' · IMG_'+f[0]; s.appendChild(sm);
+      var sm=document.createElement('small'); sm.textContent=f[1]+' · IMG_'+f[0]+(f[4]?' · kilde: '+f[4]:''); s.appendChild(sm);
       b.onclick=function(){ vis(k); }; g.appendChild(b); }); }
   function vis(k){ i=(k+vist.length)%vist.length; var f=vist[i]; d.querySelector('img').src=src(f[0]); d.querySelector('img').alt=f[2];
-    var p=d.querySelector('p'); p.textContent=f[2]+(f[3]?' (skønnet)':'')+' '; var sm=document.createElement('small'); sm.textContent=(i+1)+'/'+vist.length+' · IMG_'+f[0]; p.appendChild(sm);
+    var p=d.querySelector('p'); p.textContent=f[2]+(f[3]?' (skønnet)':'')+' '; var sm=document.createElement('small'); sm.textContent=(i+1)+'/'+vist.length+' · IMG_'+f[0]+(f[4]?' · kilde: '+f[4]:''); p.appendChild(sm);
     if(!d.open) d.showModal(); }
   d.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ var n=+b.dataset.g; if(n) vis(i+n); else d.close(); }; });
   d.addEventListener('click',function(e){ if(e.target===d) d.close(); });
