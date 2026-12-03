@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRll Kompressor (Parallel) – info</title>
+<style>
+:root{--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 20px 34px}
+header{padding-bottom:10px;margin-bottom:14px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:5px;letter-spacing:.01em}
+.kort{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:6px 22px 14px}
+h2{font-size:17px;margin:16px 0 4px;color:var(--teal)}
+p{margin:8px 0}ul{margin:6px 0 6px 22px;padding:0}li{margin:3px 0}
+figure{margin:16px 0 4px}figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff}
+figcaption{font-size:13px;color:var(--muted)}
+.kilde{font-size:12.5px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>CRll Kompressor (Parallel)<span>Hotspot 10 · E221</span></h1></header>
+<div class="kort">
+<h2>Info</h2>
+<p>Formålet med IT/parallel-kompressorerne er at optimere systemets effektivitet ved at udnytte flash-gassen fra receiveren, hvilket bidrager til en højere COP. IT-kompressorerne suger direkte fra receiverens flash-gas, og skal dermed lave en mindre trykforøgelse end MT-kompressorerne for at nå trykket på HP-strengen.</p>
+<p>COP besparelsen kommer rent teknisk da IT-kompressorerne arbejder med et højere trykudgangspunkt (ca. 42 bar) i forhold til MT-kompressorerne, som opererer med et lavere sugetryk på omkring 24 bar, bruger de mindre energi for at flytte det samme masseflow. Dette resulterer i en mere energieffektiv drift og dermed en højere COP-værdi for hele systemet.</p>
+<p>Mellem IT-kompressoren og receiveren sidder en varmeveksler, der sikrer at flashgassen overhedes inden den når kompressoren. Her veksler flashgassen med den relativt varmere HP-gas fra gaskøleren. Denne varmeveksling er altså med til at beskytte IT-kompressorerne for væskeslag.</p>
+<figure><img src="info-10-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
+<p>Da IT-kompressoren på sugesiden har receiver tryk, opstår der en udfordring ifm. ssmøringen, da olien fra oliemanifolden drives af samme tryk. For at løse dette åbnes ventilerne V-661 og V-661B, for at skabe et drivtryk svarende til HP-gastrykket. Når IT-kompressorerne ikke længere kræver olie, lukker ventilerne automatisk igen.</p>
+<h2>P&amp;I Diagram</h2>
+</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «10 - CRII Kompressor (Parallel).docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+</div></body></html>

@@ -137,6 +137,11 @@ def main():
     for p in dt.glob('*.html'):
         if p.name in navne2d:
             p.write_text(omdiriger('../2D/' + p.name, titel(d2 / p.name)), encoding='utf8'); nstub += 1
+    # 2D-sider, som turen henviser til, men som 3DVista ikke kopierede med (fx info-NN.html): også henvisninger
+    lok = ' '.join(f.read_text(encoding='utf8', errors='ignore') for f in (dt / 'locale').glob('*.txt'))
+    for navn in sorted(set(re.findall(r'([A-Za-z0-9_-]+\.html)', lok))):
+        if navn in navne2d and not (dt / navn).exists():
+            (dt / navn).write_text(omdiriger('../2D/' + navn, titel(d2 / navn)), encoding='utf8'); nstub += 1
 
     # ── forside ──
     def liste(mappe, ps):

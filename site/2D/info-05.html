@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HP-ventil – info</title>
+<style>
+:root{--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding:18px 20px 34px}
+header{padding-bottom:10px;margin-bottom:14px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:clamp(22px,3vw,30px);font-weight:700;letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:5px;letter-spacing:.01em}
+.kort{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:6px 22px 14px}
+h2{font-size:17px;margin:16px 0 4px;color:var(--teal)}
+p{margin:8px 0}ul{margin:6px 0 6px 22px;padding:0}li{margin:3px 0}
+figure{margin:16px 0 4px}figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff}
+figcaption{font-size:13px;color:var(--muted)}
+.kilde{font-size:12.5px;color:var(--muted);margin-top:14px}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>HP-ventil<span>Hotspot 05 · V622</span></h1></header>
+<div class="kort">
+<h2>INFO</h2>
+<p>HP-ventilen er teknisk set en ekspansionsventil der har til formål at adskille trykket i gaskøleren fra trykket i receiveren. I transkritisk drift spiller ventilen en vigtig rolle ved at skabe et trykfald på kølemediet, som resulterer i et faseskift, hvor kølemidlet går fra gas til væske form. Det er dog ikke en fuldstændig kondensering, da der stadig løber overskydende gas gennem ventilen og derfra følger med ind i receiveren, hvor den senere håndteres.</p>
+<p>Ventilens trykregulering har et flydende setpunkt (altså hvor meget kølemidlet ekspanderes i ventilen), der afhænger af temperaturen på fluidet efter gaskøleren. Denne temperatur måles af Sc3 og Sgc. Ved at justere trykket i forhold til disse temperaturer sikrer HP-ventilen en optimal drift og effektivitet i kølesystemet.</p>
+<h2>P&amp;I Diagram</h2>
+<figure><img src="info-05-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
+<h2>Nøgleord</h2>
+<ul>
+<li>Er teknisk set en ekspansionsventil</li>
+<li>Har til formål at trykadskille trykket i gaskøleren og trykket i receiveren</li>
+<li>Ved transkritisk-drift er det HP-ventilen, der sørger for at skabe et trykfald på fluidet og på den måde skaber forudsætningerne for at fluidet kondenserer - et såkaldt faseskift.</li>
+<li>Der er ikke tale om en fuldstændig kondensering, noget overskudsgas vil følge med ind i receiveren, hvor det bliver taget hånd om.</li>
+<li>HP-ventilen forsøger at regulere trykket efter temperaturen på fluidet efter gaskøleren + 2K. Den har altså et flydende setpunkt, afhængig af sgc og sc3.</li>
+</ul>
+<h2>Opmærksomheder</h2>
+</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «05 - Højtryksventil.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+</div></body></html>

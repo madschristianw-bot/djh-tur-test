@@ -6,18 +6,18 @@
     <meta name="viewport" id="metaViewport" content="user-scalable=no, initial-scale=1, width=device-width, viewport-fit=cover" data-tdv-general-scale="0.5"/>
     <meta name="apple-mobile-web-app-capable" content="yes"/>
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-    <script src="lib/tdvplayer.js?v=1795679357475"></script>
-    <link rel="preload" href="locale/da.txt?v=1795679357475" as="fetch" crossorigin="anonymous"/>
-	<link rel="preload" href="script.js?v=1795679357475" as="script"/>
-	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/r/3/0_0.webp?v=1795679357475" as="image"/>
-	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/l/3/0_0.webp?v=1795679357475" as="image"/>
-	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/u/3/0_0.webp?v=1795679357475" as="image"/>
-	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/d/3/0_0.webp?v=1795679357475" as="image"/>
-	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/f/3/0_0.webp?v=1795679357475" as="image"/>
-	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/b/3/0_0.webp?v=1795679357475" as="image"/>
+    <script src="lib/tdvplayer.js?v=1796333150027"></script>
+    <link rel="preload" href="locale/da.txt?v=1796333150027" as="fetch" crossorigin="anonymous"/>
+	<link rel="preload" href="script.js?v=1796333150027" as="script"/>
+	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/r/3/0_0.webp?v=1796333150027" as="image"/>
+	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/l/3/0_0.webp?v=1796333150027" as="image"/>
+	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/u/3/0_0.webp?v=1796333150027" as="image"/>
+	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/d/3/0_0.webp?v=1796333150027" as="image"/>
+	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/f/3/0_0.webp?v=1796333150027" as="image"/>
+	<link rel="preload" href="media/panorama_1AF50C82_16B8_C554_419C_98FFAE3E7EA3_0/b/3/0_0.webp?v=1796333150027" as="image"/>
 	<meta name="description" content="Virtual Tour"/>
 	<meta name="theme-color" content="#FFFFFF"/>
-    <script src="script.js?v=1795679357475"></script>
+    <script src="script.js?v=1796333150027"></script>
     <style type="text/css">
         html, body { height:100%; width:100%; height:100vh; width:100vw; margin:0; padding:0; overflow:hidden; }
         .fill-viewport { position:fixed; top:0; left:0; right:0; bottom:0; padding:0; margin:0; overflow: hidden; }
@@ -142,7 +142,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function retning(yaw,pitch){ return [Math.cos(pitch*R)*Math.sin(yaw*R), Math.sin(pitch*R), Math.cos(pitch*R)*Math.cos(yaw*R)]; }
 
   /* ── gå-pile: samme billede og størrelse som 3DVistas egne pile; ligger fladt på kuglen og projiceres som i 3DVista ── */
-  var PB={"url": "media/res_1AE606F7_16C7_C32E_41A2_F0EABEE231EE_0.webp", "hfov": 9.0, "vfov": 9.0}||{url:null,hfov:9,vfov:9}, PS=256;
+  var PB=null||{url:null,hfov:9,vfov:9}, PS=256;
   var lag=document.getElementById('djhPile'), tip=document.createElement('div'); tip.className='djhPilT'; lag.appendChild(tip);
   var PEL=PILE.map(function(p){
     var b=document.createElement(PB.url?'img':'div'); b.className='djhPil'; b.hidden=true; b.setAttribute('role','button'); b.setAttribute('tabindex','0');
