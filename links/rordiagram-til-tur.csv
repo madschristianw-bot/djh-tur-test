@@ -15,3 +15,5 @@ ULSM S3;uls;ULS-modulet
 ULSM S4;uls;ULS-modulet
 E-0101;uls;Væskeejektor i ULS-modulet
 V-622;hojtryksventil;Højtryksventil (bekræftet i Frederiks hotspot-tekst 05)
+E-611;gaskoeler;Gaskøler på taget (Frederiks hotspot-tekst 16)
+E-750;de-superheater;De-superheater på taget (Frederiks hotspot-tekst 20)

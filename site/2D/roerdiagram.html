@@ -817,7 +817,7 @@ function beskriv(c){
   if(/^V-[123]\d1$/.test(c.id)) return 'Ventil ved kompressoren E-'+c.id.slice(2,5)+'.';
   return TYPE[t]+'.';
 }
-var TURLINK={"E-111": "mt-kompressor", "E-121": "mt-kompressor", "E-131": "mt-kompressor", "E-141": "mt-kompressor", "E-211": "it-kompressor", "E-221": "it-kompressor", "E-311": "lt-kompressor", "E-321": "lt-kompressor", "E-331": "lt-kompressor", "E-341": "lt-kompressor", "B-612A": "receiver", "V-630": "bypass", "ULSM S3": "uls", "ULSM S4": "uls", "E-0101": "uls", "V-622": "hojtryksventil"};   /* fra links/rordiagram-til-tur.csv */
+var TURLINK={"E-111": "mt-kompressor", "E-121": "mt-kompressor", "E-131": "mt-kompressor", "E-141": "mt-kompressor", "E-211": "it-kompressor", "E-221": "it-kompressor", "E-311": "lt-kompressor", "E-321": "lt-kompressor", "E-331": "lt-kompressor", "E-341": "lt-kompressor", "B-612A": "receiver", "V-630": "bypass", "ULSM S3": "uls", "ULSM S4": "uls", "E-0101": "uls", "V-622": "hojtryksventil", "E-611": "gaskoeler", "E-750": "de-superheater"};   /* fra links/rordiagram-til-tur.csv */
 var MODEL={komp:['Kompressoren','kompressor.html'], gk:['Gaskøler og HP-ventil','gaskoeler-hpventil.html'],
   ihx620:['Intern veksler B-620','veksler-b620.html'], ejektor:['Ejektoren','ejektor.html'],
   rec:['Receiveren','receiver.html'], ihx611:['Intern veksler B-611B','veksler-b611b.html'],
