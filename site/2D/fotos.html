@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="da" data-anlaeg="co2-rack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nærbilleder fra maskinrummet</title>
+<style>
+:root{--hp:#D62828;--rec:#E58A00;--mt:#1F5FA8;--lt:#16A6C9;--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1100px;margin:0 auto;padding:16px 18px 30px}
+header{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:4px}
+h2{font-size:17px;margin:20px 0 8px}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.filter button{font:inherit;font-size:13.5px;border:1px solid var(--rule);background:var(--panel);border-radius:14px;padding:4px 12px;cursor:pointer;color:var(--ink)}
+.filter button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.gitter{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.gitter button{all:unset;cursor:pointer;background:var(--panel);border:1px solid var(--rule);border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.gitter button:focus-visible{outline:3px solid var(--teal)}
+.gitter img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#dde4ea}
+.gitter span{padding:6px 9px 8px;font-size:13.5px;line-height:1.3}
+.gitter small{display:block;color:var(--muted);font-size:12px}
+.sk{color:var(--muted);font-style:italic}
+dialog{border:0;padding:0;max-width:min(96vw,1300px);max-height:96vh;background:#14202B;color:#fff;border-radius:8px}
+dialog::backdrop{background:#000b}
+dialog img{display:block;max-width:100%;max-height:calc(96vh - 90px);margin:0 auto}
+dialog .bund{display:flex;align-items:center;gap:10px;padding:10px 14px}
+dialog .bund p{flex:1;margin:0;font-size:14.5px}
+dialog .bund small{color:#B9C6D2}
+dialog button{font:inherit;background:#ffffff1f;color:#fff;border:0;border-radius:4px;padding:6px 12px;cursor:pointer}
+.kilde{font-size:12.5px;color:var(--muted);margin-top:22px}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>Nærbilleder<span>32 fotos af detaljer, du ikke kan se skarpt i 360-billederne</span></h1></header>
+<div class="filter" role="group" aria-label="Vis kun"></div>
+<div class="gitter" id="g"></div>
+<p class="kilde">Fotos: DJH, Canon EOS R, mappen «Advansor CO2 360 tour/100EOS_R» (IMG_1011–1042). De er gjort mindre til nettet.
+Billedteksterne er DJH's egne. Tekster i <span class="sk">kursiv</span> er skønnet ud fra billedet og bør tjekkes af Frederik.</p>
+</div>
+<dialog id="d" aria-label="Foto i stor størrelse"><img alt=""><div class="bund"><button type="button" data-g="-1" aria-label="Forrige">&#x2190;</button><p></p><button type="button" data-g="1" aria-label="Næste">&#x2192;</button><button type="button" data-g="0" aria-label="Luk">Luk</button></div></dialog>
+<script>
+(function(){
+  /* [nr, gruppe, tekst, skønnet?] */
+  var F=[
+  [1011,'Overblik','Hele racket set fra maskinrummets gulv',0],
+  [1017,'Tryk og målere','Instrumentmanifolden: manometre for LT, MT, receiver (Rec) og højtryk (HP) over Advansors typeskilt',0],
+  [1018,'Tryk og målere','Instrumentmanifolden set lidt fra siden',0],
+  [1021,'Tryk og målere','Tryktransmitter på et isoleret rør',1],
+  [1012,'Tryk og målere','Skueglas med fugtindikator (grøn = tør, gul = våd)',1],
+  [1013,'Tryk og målere','Skueglas tæt på',1],
+  [1014,'Tryk og målere','Skiltet ved skueglasset: sådan aflæses væskestanden',0],
+  [1019,'Kompressorer','Kompressor med elektronisk oliestandsregulator på krumtaphuset',1],
+  [1020,'Kompressorer','Oliestandsregulatoren tæt på',1],
+  [1025,'Kompressorer','To isolerede beholdere med advarselsskilte – olieudskiller eller oliebeholder',1],
+  [1016,'Ventiler','Isoleret ventilhus med advarselsskilt og CO₂ (R744)-mærkning',1],
+  [1022,'Ventiler','Belimo-motor på en ventil',1],
+  [1026,'Ventiler','Belimo-motor med stillingsviser',1],
+  [1024,'Ventiler','Afspærringsventil (kugleventil) i messing',1],
+  [1027,'Ventiler','Ventilhus i messing på rør med CO₂-tape og farvemærkning',1],
+  [1028,'Ventiler','Samme ventilhus set fra den anden side',1],
+  [1015,'Sikkerhed','Dobbelte sikkerhedsventiler på en omskifterventil, så den ene kan skiftes, mens den anden beskytter',1],
+  [1023,'Sikkerhed','Dobbelte sikkerhedsventiler set ovenfra',1],
+  [1029,'Sikkerhed','Sikkerhedsventiler med afblæsningsslange',1],
+  [1038,'Sikkerhed','CO₂-alarm med blitzlampe ved døren',0],
+  [1039,'Sikkerhed','Brandslukkere på vogn',0],
+  [1034,'Sikkerhed','Belimo-motor på ventilationsspjæld – nødventilation af maskinrummet',1],
+  [1035,'Sikkerhed','Ventilationsspjældet set indefra',1],
+  [1030,'Styring og el','Betjeningspanel (Danfoss) i tavlelågen',0],
+  [1031,'Styring og el','Den åbne el-tavle',0],
+  [1032,'Styring og el','Danfoss-regulator i tavlen',0],
+  [1033,'Styring og el','Flere Danfoss-moduler med ledningsføring',0],
+  [1036,'Tegninger','P&I-diagrammet i ramme på væggen',0],
+  [1037,'Tegninger','Plantegning over butikken med kølemøbler og rum',0],
+  [1040,'Rørføring','Mærkede rør med rørbærere',1],
+  [1041,'Rørføring','Mærkede rør gennem rørbærere',1],
+  [1042,'Rørføring','Rørføring med samledåse – loft eller tag',1]];
+  var GR=['Alle'], g=document.getElementById('g'), d=document.getElementById('d'), vist=[], i=0;
+  F.forEach(function(f){ if(GR.indexOf(f[1])<0) GR.push(f[1]); });
+  var fl=document.querySelector('.filter');
+  GR.forEach(function(n,k){ var b=document.createElement('button'); b.type='button'; b.textContent=n; b.setAttribute('aria-pressed',String(k===0));
+    b.onclick=function(){ fl.querySelectorAll('button').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); tegn(n); }; fl.appendChild(b); });
+  function src(n,lille){ return 'fotos/img_'+n+(lille?'-lille':'')+'.jpg'; }
+  function tegn(gr){ g.innerHTML=''; vist=F.filter(function(f){ return gr==='Alle'||f[1]===gr; });
+    vist.forEach(function(f,k){ var b=document.createElement('button'); b.type='button';
+      b.innerHTML='<img loading="lazy" alt=""><span></span>'; b.querySelector('img').src=src(f[0],1); b.querySelector('img').alt=f[2];
+      var s=b.querySelector('span'); s.textContent=f[2]; if(f[3]) s.className='sk';
+      var sm=document.createElement('small'); sm.textContent=f[1]+' · IMG_'+f[0]; s.appendChild(sm);
+      b.onclick=function(){ vis(k); }; g.appendChild(b); }); }
+  function vis(k){ i=(k+vist.length)%vist.length; var f=vist[i]; d.querySelector('img').src=src(f[0]); d.querySelector('img').alt=f[2];
+    var p=d.querySelector('p'); p.textContent=f[2]+(f[3]?' (skønnet)':'')+' '; var sm=document.createElement('small'); sm.textContent=(i+1)+'/'+vist.length+' · IMG_'+f[0]; p.appendChild(sm);
+    if(!d.open) d.showModal(); }
+  d.querySelectorAll('button').forEach(function(b){ b.onclick=function(){ var n=+b.dataset.g; if(n) vis(i+n); else d.close(); }; });
+  d.addEventListener('click',function(e){ if(e.target===d) d.close(); });
+  document.addEventListener('keydown',function(e){ if(!d.open) return; if(e.key==='ArrowRight') vis(i+1); if(e.key==='ArrowLeft') vis(i-1); });
+  window.fitAll=function(){};
+  tegn('Alle');
+})();
+</script>
+</body></html>

@@ -22,21 +22,22 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
 .laeser{background:#FFF3B0;border-radius:3px}
+abbr[title]{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
 </style>
 </head>
 <body><div class="wrap">
 <header><h1>LT Fordamper<span>Hotspot 17</span></h1><button type="button" class="laes" hidden aria-pressed="false">&#x1F50A; Læs op</button></header>
 <div class="kort">
 <h2>Overordnet info</h2>
-<p>Ekspansionsventilen, også kaldet et &quot;metering device&quot;, er placeret foran fordamperen og styrer tilførslen af kølemiddel baseret på behovet i fordamperen. I dette anlæg fungerer fordamperne som varmevekslere i fryserum og frysediske. Ekspansionsventilens opgave er at regulere kølemiddelmængden, så fordamperen arbejder optimalt uden at sende væske tilbage til kompressoren.</p>
-<p>Når kølemidlet passerer gennem fordamperen, optager det varme fra de omgivelser, det skal køle, hvilket får kølemidlet til at fordampe og skifte fase til gas. Denne gas suges derefter væk af kompressorerne. Ventilens styring, som kan være termisk eller elektronisk, sikrer en kontrolleret overhedning på kølemidlet, hvilket beskytter kompressorerne mod væskeslag og optimerer anlæggets effektivitet (COP).</p>
+<p><abbr title="Ventil, der drøvler væsken ned på fordampningstrykket og doserer kølemidlet til fordamperen.">Ekspansionsventilen</abbr>, også kaldet et &quot;metering device&quot;, er placeret foran fordamperen og styrer tilførslen af kølemiddel baseret på behovet i fordamperen. I dette anlæg fungerer fordamperne som varmevekslere i fryserum og frysediske. Ekspansionsventilens opgave er at regulere kølemiddelmængden, så fordamperen arbejder optimalt uden at sende væske tilbage til kompressoren.</p>
+<p>Når kølemidlet passerer gennem fordamperen, optager det varme fra de omgivelser, det skal køle, hvilket får kølemidlet til at fordampe og skifte fase til gas. Denne gas suges derefter væk af kompressorerne. Ventilens styring, som kan være termisk eller elektronisk, sikrer en kontrolleret <abbr title="Hvor mange grader gassen er varmere end fordampningstemperaturen.">overhedning</abbr> på kølemidlet, hvilket beskytter kompressorerne mod væskeslag og optimerer anlæggets effektivitet (<abbr title="Coefficient of Performance: køleydelse divideret med tilført elektrisk effekt.">COP</abbr>).</p>
 <p>I systemer med ULS-modul (Ultra Low Superheat) tillades en fuldt oversvømmet fordamper med 0K overhedning, hvilket øger varmeoptagelsen. I anlæg uden ULS-modul sikres en kontrolleret overhedning typisk mellem 6 og 12K, for at sikre, at kun gas – og ikke væske – når frem til kompressorerne.</p>
 <p>Det er vigtigt at bemærke, at det ikke er mængden af kølemiddel gennem fordamperen, der bestemmer, hvor lav temperaturen kan blive, men derimod sugetrykket på fordamperens afgangsside. Jo lavere tryk, desto lavere fordampningstemperatur, hvilket muliggør de ønskede lave temperaturer i fryseapplikationerne.</p>
 <p>I CO₂-systemer, hvor driftstrykket er højt, og arbejdsområdet er snævert, er præcis styring af ekspansionsventilen ekstra vigtig. Nogle avancerede anlæg anvender adaptiv styring, hvor ventilens åbning løbende justeres efter både belastning, tryk og temperatur, hvilket yderligere forbedrer driftssikkerheden og energiforbruget.</p>
 <h2>P&amp;I Diagram</h2>
 <figure><img src="info-17-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
 </div>
-<div class="kilde">Tekst: Frederiks hotspot-tekst «17 - LT Fordamper.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «17 - LT Fordamper.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer. Prikket understregning = forklaring fra <a href="ordliste.html">ordlisten</a> (vores).</div>
 </div>
 <script>
 /* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */

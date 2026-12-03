@@ -22,19 +22,20 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
 .laeser{background:#FFF3B0;border-radius:3px}
+abbr[title]{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
 </style>
 </head>
 <body><div class="wrap">
 <header><h1>Gaskøler (Kondensator)<span>Hotspot 16 · E-611</span></h1><button type="button" class="laes" hidden aria-pressed="false">&#x1F50A; Læs op</button></header>
 <div class="kort">
 <h2>Info</h2>
-<p>Gaskøleren i anlægget har til opgave at aflevere energien fra højtrykssiden (HP-strengen) ud til fri luft, typisk via en placering på taget, som også er tilfældet her. Gaskøleren har to funktioner: Ved subkritisk drift fungerer den som en traditionel kondensator, hvor kølemidlet kondenserer. Ved transkritisk drift, hvor kølemidlet befinder sig over det kritiske punkt og ikke kan kondenseres, fungerer gaskøleren i stedet som en ren afkøler af gassen.</p>
+<p>Gaskøleren i anlægget har til opgave at aflevere energien fra højtrykssiden (HP-strengen) ud til fri luft, typisk via en placering på taget, som også er tilfældet her. Gaskøleren har to funktioner: Ved <abbr title="Drift under det kritiske punkt. CO₂ kondenserer til væske som i et almindeligt køleanlæg.">subkritisk</abbr> drift fungerer den som en traditionel kondensator, hvor kølemidlet kondenserer. Ved <abbr title="Drift over CO₂s kritiske punkt (31 °C / 73,8 bar). Gassen kan ikke kondensere, så gaskøleren køler den kun.">transkritisk</abbr> drift, hvor kølemidlet befinder sig over det <abbr title="For CO₂: 31,0 °C og 73,8 bar. Over det er der ingen forskel på væske og gas.">kritiske punkt</abbr> og ikke kan kondenseres, fungerer gaskøleren i stedet som en ren afkøler af gassen.</p>
 <p>Under normale danske forhold kører anlægget primært i subkritisk drift. Gaskøleren måler udetemperaturen og sætter automatisk et gastemperatur-setpunkt 2 K over denne temperatur. Dette setpunkt styrer ventilatorerne, som regulerer for at opnå den ønskede udløbstemperatur.</p>
 <p>Anlægget giver desuden mulighed for at øge gastemperaturen via en bypass-ventil efter gaskøleren. Ved at aktivere denne funktion kan man holde på en del af energien i systemet til formål som varmegenvinding, dog inden for en fastsat grænse over det optimale driftstryk.</p>
 <h2>P&amp;I Diagram</h2>
 <figure><img src="info-16-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
 </div>
-<div class="kilde">Tekst: Frederiks hotspot-tekst «16 - Gaskøler (Kondensator).docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «16 - Gaskøler (Kondensator).docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer. Prikket understregning = forklaring fra <a href="ordliste.html">ordlisten</a> (vores).</div>
 </div>
 <script>
 /* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */

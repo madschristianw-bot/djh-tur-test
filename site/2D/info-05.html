@@ -22,13 +22,14 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
 .laeser{background:#FFF3B0;border-radius:3px}
+abbr[title]{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
 </style>
 </head>
 <body><div class="wrap">
 <header><h1>HP-ventil<span>Hotspot 05 · V622</span></h1><button type="button" class="laes" hidden aria-pressed="false">&#x1F50A; Læs op</button></header>
 <div class="kort">
 <h2>INFO</h2>
-<p>HP-ventilen er teknisk set en ekspansionsventil der har til formål at adskille trykket i gaskøleren fra trykket i receiveren. I transkritisk drift spiller ventilen en vigtig rolle ved at skabe et trykfald på kølemediet, som resulterer i et faseskift, hvor kølemidlet går fra gas til væske form. Det er dog ikke en fuldstændig kondensering, da der stadig løber overskydende gas gennem ventilen og derfra følger med ind i receiveren, hvor den senere håndteres.</p>
+<p>HP-ventilen er teknisk set en <abbr title="Ventil, der drøvler væsken ned på fordampningstrykket og doserer kølemidlet til fordamperen.">ekspansionsventil</abbr> der har til formål at adskille trykket i gaskøleren fra trykket i receiveren. I <abbr title="Drift over CO₂s kritiske punkt (31 °C / 73,8 bar). Gassen kan ikke kondensere, så gaskøleren køler den kun.">transkritisk</abbr> drift spiller ventilen en vigtig rolle ved at skabe et trykfald på kølemediet, som resulterer i et faseskift, hvor kølemidlet går fra gas til væske form. Det er dog ikke en fuldstændig kondensering, da der stadig løber overskydende gas gennem ventilen og derfra følger med ind i receiveren, hvor den senere håndteres.</p>
 <p>Ventilens trykregulering har et flydende setpunkt (altså hvor meget kølemidlet ekspanderes i ventilen), der afhænger af temperaturen på fluidet efter gaskøleren. Denne temperatur måles af Sc3 og Sgc. Ved at justere trykket i forhold til disse temperaturer sikrer HP-ventilen en optimal drift og effektivitet i kølesystemet.</p>
 <h2>P&amp;I Diagram</h2>
 <figure><img src="info-05-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
@@ -42,7 +43,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 </ul>
 <h2>Opmærksomheder</h2>
 </div>
-<div class="kilde">Tekst: Frederiks hotspot-tekst «05 - Højtryksventil.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «05 - Højtryksventil.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer. Prikket understregning = forklaring fra <a href="ordliste.html">ordlisten</a> (vores).</div>
 </div>
 <script>
 /* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */

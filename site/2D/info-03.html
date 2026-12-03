@@ -22,19 +22,20 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
 .laeser{background:#FFF3B0;border-radius:3px}
+abbr[title]{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
 </style>
 </head>
 <body><div class="wrap">
 <header><h1>Receiver<span>Hotspot 03 · B612A</span></h1><button type="button" class="laes" hidden aria-pressed="false">&#x1F50A; Læs op</button></header>
 <div class="kort">
 <h2>INFO</h2>
-<p>Receiverens primære formål er at adskille gas og væske og fungerer som opsamlingspunkt for kondenseret kølemiddel samt flashgas (ikke-fuldt kondenseret kølemiddel). Derfra sendes kølemidlet videre ud i systemet.</p>
-<p>Receiveren har to hovedudgange: i bunden liquid-line, der forsyner LT- og MT-fordamperene med kondenseret kølemiddel, og øverst en flashgas-ventil til håndtering af overskydende gas. For at sikre, at kølemidlet kan strømme frem til ekspansionsventilerne, holdes receivertrykket på ca. 42 bar. Det er gaslommen over væsken, som skaber dette drivtryk og sørger for fremføringen af kølemidlet til fordamperne.</p>
-<p>Derudover er der monteret en coil (sprial) i receiveren, som fungerer som intern varmeveksler mellem LT-fordamperens udgang og LT-kompressorens sugeside. Spiralen er under idelle driftforhold placeret halvt i væsken og halvt i gaslommen, hvilket både underkøler det kondenserede kølemidel og kondenserer flashgassen. På dette anlæg anvendes coilen dog ikke, da samme funktion håndteres af varmeveksleren ved ULS-modulet. Den omtalte coil er ikke koblet på netop dette anlæg, men er en funktion man finder på mange andre anlæg.</p>
+<p>Receiverens primære formål er at adskille gas og væske og fungerer som opsamlingspunkt for kondenseret kølemiddel samt <abbr title="Damp, der dannes, når væske drøvles ned til et lavere tryk, fx efter højtryksventilen.">flashgas</abbr> (ikke-fuldt kondenseret kølemiddel). Derfra sendes kølemidlet videre ud i systemet.</p>
+<p>Receiveren har to hovedudgange: i bunden liquid-line, der forsyner LT- og MT-fordamperene med kondenseret kølemiddel, og øverst en flashgas-ventil til håndtering af overskydende gas. For at sikre, at kølemidlet kan strømme frem til <abbr title="Ventil, der drøvler væsken ned på fordampningstrykket og doserer kølemidlet til fordamperen.">ekspansionsventilerne</abbr>, holdes receivertrykket på ca. 42 bar. Det er gaslommen over væsken, som skaber dette drivtryk og sørger for fremføringen af kølemidlet til fordamperne.</p>
+<p>Derudover er der monteret en coil (sprial) i receiveren, som fungerer som intern varmeveksler mellem LT-fordamperens udgang og LT-kompressorens <abbr title="Kompressorens lavtryksside, hvor gassen suges ind.">sugeside</abbr>. Spiralen er under idelle driftforhold placeret halvt i væsken og halvt i gaslommen, hvilket både underkøler det kondenserede kølemidel og kondenserer flashgassen. På dette anlæg anvendes coilen dog ikke, da samme funktion håndteres af varmeveksleren ved ULS-modulet. Den omtalte coil er ikke koblet på netop dette anlæg, men er en funktion man finder på mange andre anlæg.</p>
 <h2>P&amp;I Diagram</h2>
 <figure><img src="info-03-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
 </div>
-<div class="kilde">Tekst: Frederiks hotspot-tekst «03 - Receiver.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «03 - Receiver.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer. Prikket understregning = forklaring fra <a href="ordliste.html">ordlisten</a> (vores).</div>
 </div>
 <script>
 /* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */

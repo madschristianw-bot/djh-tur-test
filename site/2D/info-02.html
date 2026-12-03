@@ -22,19 +22,20 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
 .laeser{background:#FFF3B0;border-radius:3px}
+abbr[title]{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
 </style>
 </head>
 <body><div class="wrap">
 <header><h1>Ejektor<span>Hotspot 02 · E010</span></h1><button type="button" class="laes" hidden aria-pressed="false">&#x1F50A; Læs op</button></header>
 <div class="kort">
 <h2>Info</h2>
-<p>Formålet med ejektoren er at pumpe væske fra ULS-modulet til receiveren uden at belaste kompressoren, og samtidig udnytte energien fra højtryksgassen. Ejektoren fungerer ved at skabe et undertryk via højtryksgas fra gaskøleren, hvilket tvinger væsken op i receiveren.</p>
+<p>Formålet med <abbr title="Dyse, der bruger energien i højtryksgassen til at suge og løfte kølemiddel uden ekstra kompressorarbejde.">ejektoren</abbr> er at pumpe væske fra ULS-modulet til receiveren uden at belaste kompressoren, og samtidig udnytte energien fra højtryksgassen. Ejektoren fungerer ved at skabe et undertryk via højtryksgas fra gaskøleren, hvilket tvinger væsken op i receiveren.</p>
 <p>Ejektoren er monteret parallelt med HP-ventilen og er den primære løsning. HP-ventilen fungerer som backup, hvis ejektoren ikke kan anvendes. Når HP-gassen passerer gennem en forsnævring i ejektoren, accelererer den, hvilket skaber et undertryk ved åbningen til ULS-modulet. Dette undertryk suger væske op i ejektoren, hvor væsken og gassen blandes og udledes gennem en større åbning for at sænke hastigheden og energiindholdet, inden blandingen føres videre til receiveren.</p>
-<p>Ved at fungere som en slags kompressor kan ejektoren aflaste det egentlige kompressorarbejde, fordi den udnytter en del af den energi fra HP-siden, som alligevel skulle drøvles til receivertrykket.</p>
+<p>Ved at fungere som en slags kompressor kan ejektoren aflaste det egentlige kompressorarbejde, fordi den udnytter en del af den energi fra HP-siden, som alligevel skulle <abbr title="Trykfald gennem en ventil eller dyse uden arbejde. Noget af væsken fordamper.">drøvles</abbr> til receivertrykket.</p>
 <h2>P&amp;I Diagram</h2>
 <figure><img src="info-02-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
 </div>
-<div class="kilde">Tekst: Frederiks hotspot-tekst «02 - Ejektor.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «02 - Ejektor.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer. Prikket understregning = forklaring fra <a href="ordliste.html">ordlisten</a> (vores).</div>
 </div>
 <script>
 /* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */

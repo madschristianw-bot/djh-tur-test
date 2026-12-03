@@ -66,6 +66,8 @@ def main():
     er3d = lambda p: p.name.endswith('-3d.html') or p.name.endswith('-laerer.html')
     for p in filer:
         shutil.copy2(p, (d3 if er3d(p) else d2) / p.name)
+    if (MODELLER / 'fotos').is_dir():                      # nærbilleder til fotos.html
+        shutil.copytree(MODELLER / 'fotos', d2 / 'fotos')
     navne2d = {p.name for p in d2.iterdir()}
     navne3d = {p.name for p in d3.iterdir()}
     # 3D-sidernes links til 2D-sider peger nu ind i 2D-mappen
@@ -131,6 +133,9 @@ def main():
     titler = {r['kode'].strip(): (r.get('titel') or r['kode']).strip() for r in tabel('qr-koder.csv') if r.get('kode', '').strip() in hashes}
     ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)).replace('__TITLER__', json.dumps(titler, ensure_ascii=False)) + '</body>', 1)
     pile, opg = gaa_pile(), opgaver()
+    mf = d2 / 'mit-forloeb.html'                          # «Mit forløb» får opgavernes titler og antal trin
+    if mf.exists():
+        mf.write_text(mf.read_text(encoding='utf8').replace('/*OPGAVER*/{}', json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin'])} for o in opg}, ensure_ascii=False)), encoding='utf8')
     pilbillede = find_pilbillede(tur)
     ti = ti.replace('</body>', LAG_TUR.replace('__PILE__', json.dumps(pile, ensure_ascii=False)).replace('__OPG__', json.dumps(opg, ensure_ascii=False)).replace('__PILBILLEDE__', json.dumps(pilbillede, ensure_ascii=False)) + '</body>', 1)
     ix.write_text(ti, encoding='utf8')
@@ -442,8 +447,12 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function loest(){ var d=laes(); d.missioner=d.missioner||{}; d.missioner[opg.id]=new Date().toISOString().slice(0,10); gem(d); }
   function esc(s){ var e=document.createElement('span'); e.textContent=s; return e.innerHTML; }
   function vis(){
-    if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+'</button>'; }).join('')+'</div>';
-      Array.prototype.forEach.call(bd.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ start(OPG[+b.dataset.i]); }; }); boks.querySelector('.hd b').textContent='Opgave'; return; }
+    if(guide){ visGuide(); return; }
+    if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+'</button>'; }).join('')+'</div>'+
+        '<p class="trin" style="margin:10px 0 4px">Eller se den som guidet rundtur med oplæsning:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-g="'+i+'">&#x25B6; '+esc(o.titel)+'</button>'; }).join('')+'</div>'+
+        '<p class="trin" style="margin:10px 0 0"><a href="../2D/mit-forloeb.html" target="_blank" rel="noopener">Se mit forløb og mine resultater</a> · <a href="../2D/fotos.html" target="_blank" rel="noopener">Nærbilleder</a> · <a href="../2D/ordliste.html" target="_blank" rel="noopener">Ordliste</a></p>';
+      Array.prototype.forEach.call(bd.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ start(OPG[+b.dataset.i]); }; });
+      Array.prototype.forEach.call(bd.querySelectorAll('[data-g]'),function(b){ b.onclick=function(){ startGuide(OPG[+b.dataset.g]); }; }); boks.querySelector('.hd b').textContent='Opgave'; return; }
     boks.querySelector('.hd b').textContent=opg.titel;
     var n=opg.trin.length;
     if(trin>=n){ bd.innerHTML='<div class="bar"><i style="width:100%"></i></div><p class="ok">✓ Opgaven er løst!</p><p style="margin:0 0 8px">Godt gået. Tal med din makker om svarene på spørgsmålene undervejs.</p>'+
@@ -468,8 +477,30 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function quizHtml(s){ return '<p class="spm"><b>Spørgsmål:</b> '+esc(s.spm)+'</p><div class="svarliste">'+
       bland([{t:s.svar,r:1}].concat(s.forkerte.map(function(f){ return {t:f,r:0}; }))).map(function(o){ return '<button type="button" class="svar" data-r="'+o.r+'">'+esc(o.t)+'</button>'; }).join('')+'</div>'; }
   function gemPoint(rigtig){ var d=laes(); d.quiz=d.quiz||{}; var q=d.quiz[opg.id]=d.quiz[opg.id]||{rigtige:0,forsoeg:0}; q.forsoeg++; if(rigtig) q.rigtige++; gem(d); }
+  /* guidet rundtur: turen flytter sig selv fra trin til trin og læser teksten op (browserens danske stemme) */
+  var guide=null, SS=window.speechSynthesis;
+  function stemme(){ if(!SS) return null; var v=SS.getVoices().filter(function(x){ return /^da/i.test(x.lang); }); return v[0]||null; }
+  function startGuide(o){ guide={o:o,i:0,pause:false,t:null}; boks.querySelector('.hd b').textContent='Guidet rundtur'; guideTrin(); }
+  function stopGuide(){ if(SS) SS.cancel(); if(guide) clearTimeout(guide.t); guide=null; opg=null; vis(); }
+  function guideTrin(){ var g=guide; if(!g) return; if(SS) SS.cancel(); clearTimeout(g.t);
+    if(g.i>=g.o.trin.length){ visGuide(true); return; }
+    var s=g.o.trin[g.i]; location.hash='media-name='+encodeURIComponent(s.p)+(s.yaw!=null?'&yaw='+s.yaw+'&pitch='+s.pitch:'')+'&n='+Date.now();
+    visGuide(); var tale=s.tekst.replace(/[.]$/,'')+'. '+(s.efter||'');
+    if(SS && window.SpeechSynthesisUtterance){ var u=new SpeechSynthesisUtterance(tale); u.lang='da-DK'; var v=stemme(); if(v) u.voice=v; u.rate=0.95;
+      u.onend=function(){ if(guide===g && !g.pause) g.t=setTimeout(function(){ g.i++; guideTrin(); },1800); }; setTimeout(function(){ if(guide===g) SS.speak(u); },900); }
+    else g.t=setTimeout(function(){ g.i++; guideTrin(); },9000); }
+  function visGuide(slut){ var g=guide; if(!g) return; var n=g.o.trin.length;
+    if(slut){ bd.innerHTML='<div class="bar"><i style="width:100%"></i></div><p class="ok">Rundturen er slut.</p><div class="rk"><button type="button" class="prim gopg">Løs den som opgave</button><button type="button" class="gstop">Luk</button></div>';
+      bd.querySelector('.gopg').onclick=function(){ var o=g.o; guide=null; start(o); }; bd.querySelector('.gstop').onclick=stopGuide; return; }
+    var s=g.o.trin[g.i];
+    bd.innerHTML='<div class="bar"><i style="width:'+Math.round(100*g.i/n)+'%"></i></div><div class="trin">'+esc(g.o.titel)+' · '+(g.i+1)+' af '+n+'</div><p class="opg">'+esc(s.tekst)+'</p>'+(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':'')+
+      '<div class="rk"><button type="button" class="gfor" '+(g.i?'':'disabled')+'>&#x23EE;</button><button type="button" class="prim gpause">'+(g.pause?'&#x25B6; Fortsæt':'&#x23F8; Pause')+'</button><button type="button" class="gnaeste">&#x23ED;</button><button type="button" class="gstop">Stop</button></div>';
+    bd.querySelector('.gfor').onclick=function(){ g.i=Math.max(0,g.i-1); g.pause=false; guideTrin(); };
+    bd.querySelector('.gnaeste').onclick=function(){ g.i++; g.pause=false; guideTrin(); };
+    bd.querySelector('.gstop').onclick=stopGuide;
+    bd.querySelector('.gpause').onclick=function(){ g.pause=!g.pause; if(g.pause){ if(SS) SS.cancel(); clearTimeout(g.t); visGuide(); } else { g.i++; guideTrin(); } }; }
   function start(o){ opg=o; trin=Math.min(status()[o.id]||0,o.trin.length); fundet=false; vis(); }
-  function tjek(k){ if(!opg || fundet || trin>=opg.trin.length || !k) return; var s=opg.trin[trin]; if(k.pano!==s.p) return;
+  function tjek(k){ if(guide || !opg || fundet || trin>=opg.trin.length || !k) return; var s=opg.trin[trin]; if(k.pano!==s.p) return;
     if(s.yaw!=null){ var a=retning(k.yaw,k.pitch), b=retning(s.yaw,s.pitch), c=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])); if(Math.acos(c)/R>s.margin) return; }
     fundet=true; vis(); }
   boks.querySelector('.min').onclick=function(){ var l=boks.classList.toggle('lille'); this.innerHTML=l?'&#x25A2;':'&#x2212;'; };

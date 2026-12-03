@@ -22,6 +22,7 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 .laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
 .laeser{background:#FFF3B0;border-radius:3px}
+abbr[title]{text-decoration:underline dotted var(--teal);text-underline-offset:3px;cursor:help}
 </style>
 </head>
 <body><div class="wrap">
@@ -29,13 +30,13 @@ header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
 <div class="kort">
 <h2>Info</h2>
 <p>ULSM er en forkortelse for ”Ultra Low Superheat Module”. Modulet er ikke standard for anlæg af denne karakter, men kan tilvælges for at opnå økonomiske og driftsmæssige fordele. Formålet med sugeakkumulatoren er at opnå et så højt sugetryk som muligt, så MT-kompressoren skal løfte trykket til højtrykssiden (HP) mindst muligt. Akkumulatoren fungerer som en stor sugebeholder.</p>
-<p>Akkumulatoren fungerer som en stor sugeakkumulator og håndterer kølemidlet fra MT-fordamperen, hvor der arbejdes med så lav overhedning som muligt. Sugestrengen fra fordamperen fører kølemidlet ind i akkumulatoren, hvor eventuelle væskerester adskilles fra gassen.</p>
-<p>Fra toppen af akkumulatoren suges flashgas ud gennem varmeveksleren B-650, hvor gassen overhedes let og samtidig underafkøler kølemidlet i liquid-line – typisk til ca. 1 °C i ULS-modulet og ca. 11 °C i liquid-line. Fra væskelommen i bunden af akkumulatoren trækkes væske via en streng forbundet til ejektoren ved ventil V-655. Helt nederst sidder en separat olieudtagssugning, der fjerner ophobet olie og returnerer den til systemet, men denne åbnes kun, når overhedningen i kompressoren er korrekt.</p>
+<p>Akkumulatoren fungerer som en stor sugeakkumulator og håndterer kølemidlet fra MT-fordamperen, hvor der arbejdes med så lav <abbr title="Hvor mange grader gassen er varmere end fordampningstemperaturen.">overhedning</abbr> som muligt. Sugestrengen fra fordamperen fører kølemidlet ind i akkumulatoren, hvor eventuelle væskerester adskilles fra gassen.</p>
+<p>Fra toppen af akkumulatoren suges <abbr title="Damp, der dannes, når væske drøvles ned til et lavere tryk, fx efter højtryksventilen.">flashgas</abbr> ud gennem varmeveksleren B-650, hvor gassen overhedes let og samtidig underafkøler kølemidlet i liquid-line – typisk til ca. 1 °C i ULS-modulet og ca. 11 °C i liquid-line. Fra væskelommen i bunden af akkumulatoren trækkes væske via en streng forbundet til <abbr title="Dyse, der bruger energien i højtryksgassen til at suge og løfte kølemiddel uden ekstra kompressorarbejde.">ejektoren</abbr> ved ventil V-655. Helt nederst sidder en separat olieudtagssugning, der fjerner ophobet olie og returnerer den til systemet, men denne åbnes kun, når overhedningen i kompressoren er korrekt.</p>
 <p>Den grundlæggende idé bag opsætningen er at skabe så højt et sugetryk som muligt på MT-siden, for at minimere det trykløft, som MT-kompressorerne skal udføre op til højtrykssiden (HP).</p>
 <h2>P&amp;I Diagram</h2>
 <figure><img src="info-01-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
 </div>
-<div class="kilde">Tekst: Frederiks hotspot-tekst «01 - ULSM.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
+<div class="kilde">Tekst: Frederiks hotspot-tekst «01 - ULSM.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer. Prikket understregning = forklaring fra <a href="ordliste.html">ordlisten</a> (vores).</div>
 </div>
 <script>
 /* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="da" data-anlaeg="co2-rack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mit forløb – CO₂-anlægget</title>
+<style>
+:root{--hp:#D62828;--rec:#E58A00;--mt:#1F5FA8;--lt:#16A6C9;--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99;--ok:#2E7D4F}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding:16px 18px 30px}
+header{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:4px}
+h2{font-size:17px;margin:0 0 8px}
+.kort{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.navn{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.navn input{flex:1;min-width:200px;font:inherit;padding:6px 8px;border:1px solid var(--rule);border-radius:4px}
+.tal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tal div{background:#F4F7FA;border-radius:6px;padding:10px;text-align:center}
+.tal b{display:block;font-size:26px}
+.tal small{color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:12.5px;color:var(--muted);font-weight:600}
+.bar{height:8px;background:#EEF2F6;border-radius:4px;overflow:hidden;margin-top:4px;min-width:80px}
+.bar i{display:block;height:100%;background:var(--teal)}
+.ok{color:var(--ok);font-weight:700}
+.tom{color:var(--muted)}
+dl{margin:0} dt{font-weight:700;margin-top:8px} dd{margin:2px 0 0;white-space:pre-wrap}
+.knapper{display:flex;gap:8px;flex-wrap:wrap}
+.knapper button,.knapper a{font:inherit;font-size:14px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:4px;padding:6px 14px;cursor:pointer;text-decoration:none}
+.knapper .sek{background:#fff;color:var(--teal)}
+.kilde{font-size:12.5px;color:var(--muted)}
+@media print{ body{background:#fff} .knapper,.ikkeprint{display:none} .kort{border:1px solid #999;break-inside:avoid} .navn input{border:0;border-bottom:1px solid #000;border-radius:0} }
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>Mit forløb<span>Det, du har lavet i 360-turen af CO₂-anlægget</span></h1></header>
+
+<div class="kort navn"><label for="n"><b>Navn</b></label><input id="n" autocomplete="name" placeholder="Skriv dit navn, før du printer"><span class="tom" id="dato"></span></div>
+
+<div class="kort"><div class="tal">
+  <div><b id="tLoest">0</b><small>opgaver løst</small></div>
+  <div><b id="tQuiz">–</b><small>rigtige svar pr. klik (quiz)</small></div>
+  <div><b id="tSvar">0</b><small>egne svar skrevet</small></div>
+</div></div>
+
+<div class="kort"><h2>Opgaver i turen</h2><table><thead><tr><th>Opgave</th><th>Fremskridt</th><th>Quiz</th><th>Løst</th></tr></thead><tbody id="opg"></tbody></table></div>
+
+<div class="kort" id="svarKort" hidden><h2>Mine svar</h2><dl id="svar"></dl></div>
+
+<div class="kort knapper ikkeprint">
+  <button type="button" onclick="print()">Print / gem som PDF</button>
+  <a class="sek" href="../tur/index.htm">Tilbage til turen</a>
+  <button type="button" class="sek" id="nulstil">Slet mit forløb</button>
+</div>
+<p class="kilde">Alt gemmes kun i denne browser på denne computer (localStorage «djh360:co2-rack»). Intet sendes nogen steder hen.
+Quiz-tallet tæller hvert klik på et svar som et forsøg.</p>
+</div>
+<script>
+(function(){
+  var OPG={"t01": {"titel": "Find vej i maskinrummet", "trin": 5}, "t02": {"titel": "Følg kølemidlet rundt", "trin": 7}, "t03": {"titel": "Fejlfinding: højt tryk i receiveren", "trin": 5}};   /* {id:{titel,trin}} – indsættes af byg_test.py fra links/opgaver.csv */
+  var NOGLE='djh360:co2-rack';
+  var MIS={m00:'Mission 0: Sikkerhedsrunden',m01:'Mission 1: Orientér',m02:'Mission 2: Genkend',m03:'Mission 3: Følg en dråbe CO₂',m04:'Mission 4: Fejlfind'};   /* mission.html */
+  function laes(){ try{ return JSON.parse(localStorage.getItem(NOGLE)||'{}')||{}; }catch(e){ return {}; } }
+  var d=laes(), $=function(i){ return document.getElementById(i); };
+  $('dato').textContent='Udskrevet '+new Date().toLocaleDateString('da-DK');
+  try{ $('n').value=localStorage.getItem('djh360:navn')||''; }catch(e){}
+  $('n').addEventListener('input',function(){ try{ localStorage.setItem('djh360:navn',this.value); }catch(e){} });
+  var mis=d.missioner||{}, trin=d.opgaveTrin||{}, quiz=d.quiz||{}, svar=d.svar||{};
+  var ider=Object.keys(OPG); Object.keys(mis).concat(Object.keys(trin),Object.keys(quiz)).forEach(function(k){ if(ider.indexOf(k)<0) ider.push(k); });
+  var tb=$('opg'), R=0, F=0;
+  if(!ider.length) tb.innerHTML='<tr><td colspan="4" class="tom">Du har ikke lavet nogen opgaver endnu.</td></tr>';
+  ider.forEach(function(id){ var o=OPG[id]||{titel:MIS[id]||id,trin:0}, tr=document.createElement('tr');
+    var n=mis[id]?o.trin:Math.min(trin[id]||0,o.trin), pct=o.trin?Math.round(100*n/o.trin):(mis[id]?100:0), q=quiz[id];
+    if(q){ R+=q.rigtige; F+=q.forsoeg; }
+    var c=[o.titel, '', q?q.rigtige+' af '+q.forsoeg+' klik':'–', mis[id]?'✓ '+mis[id]:''];
+    c.forEach(function(t,k){ var td=document.createElement('td'); td.textContent=t; if(k===3&&mis[id]) td.className='ok'; if(k===2&&!q) td.className='tom'; tr.appendChild(td); });
+    tr.children[1].innerHTML=(o.trin?n+' af '+o.trin+' trin':(mis[id]?'færdig':'–'))+'<div class="bar"><i style="width:'+pct+'%"></i></div>';
+    tb.appendChild(tr); });
+  $('tLoest').textContent=Object.keys(mis).length;
+  $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–';
+  var sk=Object.keys(svar).filter(function(k){ return typeof svar[k]==='string' && svar[k].trim(); });
+  $('tSvar').textContent=sk.length;
+  if(sk.length){ $('svarKort').hidden=false; sk.forEach(function(k){ var dt=document.createElement('dt'), dd=document.createElement('dd');
+    dt.textContent=k.replace(/^st_/,'').replace(/_/g,' '); dd.textContent=svar[k]; $('svar').appendChild(dt); $('svar').appendChild(dd); }); }
+  $('nulstil').onclick=function(){ if(confirm('Slet alt, du har lavet i turen? Det kan ikke fortrydes.')){ try{ localStorage.removeItem(NOGLE); }catch(e){} location.reload(); } };
+  window.fitAll=function(){};
+})();
+</script>
+</body></html>
