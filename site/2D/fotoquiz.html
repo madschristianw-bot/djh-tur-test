@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="da" data-anlaeg="co2-rack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotoquiz – se efter på anlægget</title>
+<style>
+:root{--hp:#D62828;--rec:#E58A00;--mt:#1F5FA8;--lt:#16A6C9;--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99;--ok:#2E7D4F}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:16px 18px 30px}
+header{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--ink);display:flex;align-items:end;gap:12px}
+header div{flex:1}
+h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:4px}
+.trin{font-weight:700;color:var(--muted);white-space:nowrap}
+.prik{display:flex;gap:4px;margin:0 0 12px}
+.prik i{flex:1;height:6px;border-radius:3px;background:#D5DEE6}
+.prik i.ok{background:var(--ok)} .prik i.nu{background:var(--teal)}
+.kort{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.billeder{display:flex;gap:8px}
+.billeder img{flex:1;min-width:0;width:100%;max-height:380px;object-fit:contain;background:#14202B;border-radius:6px;cursor:zoom-in}
+h2{font-size:18px;margin:12px 0 10px;line-height:1.3}
+.svar{display:grid;gap:8px}
+.svar button{font:inherit;text-align:left;padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;cursor:pointer;color:var(--ink)}
+.svar button:hover:not(:disabled){border-color:var(--teal);background:#F4F7FA}
+.svar button.ret{border-color:var(--ok);background:#E7F3EC;font-weight:700}
+.svar button.forkert{border-color:var(--hp);background:#FBEAEA;color:#7A1E1E}
+.forklar{margin-top:10px;padding:10px 12px;background:#F4F7FA;border-left:4px solid var(--ok);border-radius:4px}
+.forklar small{display:block;color:var(--muted);margin-top:4px}
+.knap{font:inherit;font-size:14.5px;border:1px solid var(--teal);background:var(--teal);color:#fff;border-radius:4px;padding:7px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+.knap.sek{background:#fff;color:var(--teal)}
+.bund{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.slut b{font-size:34px}
+.kilde{font-size:12.5px;color:var(--muted)}
+dialog{border:0;padding:0;background:#14202B;border-radius:8px;max-width:96vw}
+dialog::backdrop{background:#000b} dialog img{display:block;max-width:96vw;max-height:92vh}
+</style>
+</head>
+<body><div class="wrap">
+<header><div><h1>Fotoquiz<span>Se efter på billederne fra maskinrummet – svaret står tit på selve anlægget</span></h1></div><span class="trin" id="trin"></span></header>
+<div class="prik" id="prik"></div>
+<div id="indhold"></div>
+<p class="kilde">Fotos: DJH (Canon EOS R, IMG_1011–1042). Svarene bygger på det, der står på anlægget (skilte, mærkater, skalaer), på Frederiks hotspot-tekster og på sikkerhedsteksten i kompressor-modellen. Kilden står ved hvert svar. Resultatet gemmes kun i denne browser og kan ses under «Mit forløb».</p>
+</div>
+<dialog id="stor"><img alt=""></dialog>
+<script>
+(function(){
+  /* billeder, spørgsmål, rigtigt svar, forkerte svar, forklaring, kilde */
+  var Q=[
+  {b:[1012],s:'Fugtindikatoren i skueglasset er grøn. Hvad betyder det?',r:'Kølemidlet er tørt',f:['Der er vand i kølemidlet','Der mangler kølemiddel'],
+   x:'Kortet ved siden af skueglasset viser det: gul = WET (fugt), grøn = DRY (tørt).',k:'kortet på beholderen (IMG_1012)'},
+  {b:[1013,1014],s:'Skueglasset viser en mørk ring med en klar plet i midten. Hvad betyder det ifølge skiltet?',r:'Der er ingen væske i højde med skueglasset',f:['Der er væske i højde med skueglasset','Der er olie i beholderen'],
+   x:'Skiltet: mørk ring og klar plet = «zero liquid at sight glass level». Helt mørkt glas uden plet = væske i glassets højde.',k:'skiltet «Sight glass» (IMG_1014)'},
+  {b:[1017],s:'Manometrene på instrumentmanifolden har forskellige skalaer. Hvilket har den største?',r:'HP – højtrykket',f:['Rec – receiveren','MT – mellemtemperatur','LT – lavtemperatur'],
+   x:'LT går til 40 bar, MT til 70, Rec til 100, og HP har den største skala. I transkritisk drift ligger højtrykket over 73,8 bar.',k:'manometrenes skalaer (IMG_1017) · Frederiks tekst 11'},
+  {b:[1017],s:'Hvad viser den røde skala i °C på manometrene?',r:'CO₂\'s mætningstemperatur ved det tryk, nålen viser',f:['Temperaturen på røret','Overhedningen'],
+   x:'Den røde skala er en mætningstabel for R744 trykt på manometeret. Overhedningen skal du selv regne ud: rørtemperatur minus mætningstemperatur.',k:'manometrene (IMG_1017) · kompressor-modellens ordliste (SH = S2 − T0)'},
+  {b:[1016],s:'Skiltet sidder på ULS-modulet. Hvad skal du gøre, før du trykprøver det?',r:'Læse og følge ULS-manualen',f:['Lukke alle ventiler på anlægget','Tømme modulet for olie'],
+   x:'Skiltet: «Before starting on the pressure testing procedure, please read carefully, and follow the instructions given in the ULS user manual».',k:'advarselsskiltet (IMG_1016) · Frederiks tekst 01'},
+  {b:[1016],s:'Hvad fortæller pilene på den gule og den blå tape?',r:'Hvilken vej CO₂\'en strømmer i røret',f:['Hvor røret må skæres over','Hvor der sidder en føler'],
+   x:'Tapen er rørmærkning: medie (CO₂ / R744) og strømningsretning.',k:'rørmærkningen (IMG_1016)'},
+  {b:[1019],s:'Hvad gør olieniveauregulatoren på kompressoren, når oliestanden er lav?',r:'Den kalder på olie fra den fælles oliemanifold',f:['Den stopper alle kompressorer','Den sender olie tilbage til olieseparatoren'],
+   x:'Hver kompressor har sin egen olieventil (olieniveau-regulator), som forsynes fra manifolden efter tørfiltrene.',k:'Frederiks tekst 12 (oliesystemet)'},
+  {b:[1025],s:'Hvorfor er der to olieseparatorer?',r:'De er koblet parallelt for at øge kapaciteten og mindske trykfaldet',f:['Den ene er reserve og står slukket','Én er til MT og én til LT'],
+   x:'Separatorerne er koblet parallelt og filtrerer 95–98 % af olien fra. Stigende trykfald over filtrene kan betyde, at de er ved at være tilstoppede.',k:'Frederiks tekst 04 (olieseparator)'},
+  {b:[1015],s:'Hvorfor sidder der to sikkerhedsventiler (PRV) sammen?',r:'Så den ene kan serviceres, mens den anden stadig beskytter',f:['For at blæse dobbelt så hurtigt af','Én til sommer og én til vinter'],
+   x:'PRV-manifolden gør det muligt at have flere ventiler, så man kan servicere én PRV uden at miste trykbeskyttelsen.',k:'Frederiks tekst 19 (PRV)'},
+  {b:[1029],s:'Hvor ender CO₂\'en, hvis en sikkerhedsventil blæser af?',r:'Via slanger og en fælles PRV-manifold op over taget',f:['Inde i maskinrummet','Tilbage i receiveren'],
+   x:'Alle PRV-afgange samles via store slanger til en fælles manifold, der leder udblæsningen sikkert op over taget.',k:'Frederiks tekst 19 (PRV)'},
+  {b:[1038],s:'CO₂-alarmen ved døren blinker. Hvad gør du?',r:'Går ikke ind i maskinrummet',f:['Går ind og leder efter lækagen','Åbner døren og går ind efter et minut'],
+   x:'CO₂ kan ikke lugtes, er tungere end luft og fortrænger ilten. Gå ikke ind, når alarmen har udløst.',k:'sikkerhedsteksten i kompressor-modellen'}];
+  var NOGLE='djh360:co2-rack', ID='fotoquiz';
+  function laes(){ try{ return JSON.parse(localStorage.getItem(NOGLE)||'{}')||{}; }catch(e){ return {}; } }
+  function gem(d){ try{ localStorage.setItem(NOGLE,JSON.stringify(d)); }catch(e){} }
+  function point(ok){ var d=laes(); d.quiz=d.quiz||{}; var q=d.quiz[ID]=d.quiz[ID]||{rigtige:0,forsoeg:0}; q.forsoeg++; if(ok) q.rigtige++; gem(d); }
+  function bland(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  var i=0, foerste=[], forsoegt=false, ind=document.getElementById('indhold'), prik=document.getElementById('prik'), stor=document.getElementById('stor');
+  Q.forEach(function(){ prik.appendChild(document.createElement('i')); });
+  stor.onclick=function(){ stor.close(); };
+  function el(t,c,txt){ var e=document.createElement(t); if(c) e.className=c; if(txt!=null) e.textContent=txt; return e; }
+  function vis(){
+    var q=Q[i]; forsoegt=false; ind.innerHTML='';
+    document.getElementById('trin').textContent=(i+1)+' af '+Q.length;
+    Array.prototype.forEach.call(prik.children,function(p,k){ p.className=k<i?(foerste[k]?'ok':''):k===i?'nu':''; });
+    var k=el('div','kort'), bl=el('div','billeder');
+    q.b.forEach(function(n){ var im=el('img'); im.src='fotos/img_'+n+'.jpg'; im.alt='Foto IMG_'+n; im.onclick=function(){ stor.querySelector('img').src=im.src; stor.showModal(); }; bl.appendChild(im); });
+    k.appendChild(bl); k.appendChild(el('h2',null,q.s));
+    var sv=el('div','svar');
+    bland([q.r].concat(q.f)).forEach(function(t){ var b=el('button',null,t); b.type='button';
+      b.onclick=function(){ if(t===q.r){ if(!forsoegt) foerste[i]=true; point(true); b.className='ret'; b.textContent='✓ '+t;
+          Array.prototype.forEach.call(sv.children,function(x){ x.disabled=true; });
+          var fk=el('div','forklar',q.x); fk.appendChild(el('small',null,'Kilde: '+q.k)); k.appendChild(fk);
+          var nb=el('div','bund'), n=el('button','knap',i<Q.length-1?'Næste billede →':'Se resultat'); n.type='button'; n.onclick=function(){ i++; i<Q.length?vis():slut(); }; nb.appendChild(n); k.appendChild(nb); n.focus(); }
+        else { forsoegt=true; point(false); b.className='forkert'; b.disabled=true; b.textContent='✗ '+t; } };
+      sv.appendChild(b); });
+    k.appendChild(sv); ind.appendChild(k); }
+  function slut(){
+    var r=foerste.filter(Boolean).length; ind.innerHTML='';
+    Array.prototype.forEach.call(prik.children,function(p,k){ p.className=foerste[k]?'ok':''; });
+    document.getElementById('trin').textContent='Færdig';
+    var d=laes(); d.missioner=d.missioner||{}; d.missioner[ID]=new Date().toISOString().slice(0,10); gem(d);
+    var k=el('div','kort slut'); k.appendChild(el('b',null,r+' af '+Q.length));
+    k.appendChild(el('p',null,'rigtige i første forsøg.'+(r===Q.length?' Flot – du ser efter de rigtige steder.':' Prøv igen, eller kig billederne igennem under «Nærbilleder».')));
+    var nb=el('div','bund'), a=el('button','knap','Prøv igen'); a.type='button'; a.onclick=function(){ i=0; foerste=[]; Q=bland(Q); vis(); };
+    nb.appendChild(a);
+    [['Nærbilleder','fotos.html'],['Mit forløb','mit-forloeb.html']].forEach(function(x){ var l=el('a','knap sek',x[0]); l.href=x[1]; nb.appendChild(l); });
+    k.appendChild(nb); ind.appendChild(k); }
+  window.fitAll=function(){};
+  vis();
+})();
+</script>
+</body></html>

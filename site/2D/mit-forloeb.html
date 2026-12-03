@@ -60,9 +60,9 @@ Quiz-tallet tæller hvert klik på et svar som et forsøg.</p>
 </div>
 <script>
 (function(){
-  var OPG={"t01": {"titel": "Find vej i maskinrummet", "trin": 5}, "t02": {"titel": "Følg kølemidlet rundt", "trin": 7}, "t03": {"titel": "Fejlfinding: højt tryk i receiveren", "trin": 5}};   /* {id:{titel,trin}} – indsættes af byg_test.py fra links/opgaver.csv */
+  var OPG={"t01": {"titel": "Find vej i maskinrummet", "trin": 5}, "t02": {"titel": "Følg kølemidlet rundt", "trin": 7}, "t03": {"titel": "Fejlfinding: højt tryk i receiveren", "trin": 5}, "t04": {"titel": "Kompressoren melder fejl: find årsagen", "trin": 5}};   /* {id:{titel,trin}} – indsættes af byg_test.py fra links/opgaver.csv */
   var NOGLE='djh360:co2-rack';
-  var MIS={m00:'Mission 0: Sikkerhedsrunden',m01:'Mission 1: Orientér',m02:'Mission 2: Genkend',m03:'Mission 3: Følg en dråbe CO₂',m04:'Mission 4: Fejlfind'};   /* mission.html */
+  var MIS={m00:'Mission 0: Sikkerhedsrunden',m01:'Mission 1: Orientér',m02:'Mission 2: Genkend',m03:'Mission 3: Følg en dråbe CO₂',m04:'Mission 4: Fejlfind',fotoquiz:'Fotoquiz: se efter på anlægget'};   /* mission.html */
   function laes(){ try{ return JSON.parse(localStorage.getItem(NOGLE)||'{}')||{}; }catch(e){ return {}; } }
   var d=laes(), $=function(i){ return document.getElementById(i); };
   $('dato').textContent='Udskrevet '+new Date().toLocaleDateString('da-DK');

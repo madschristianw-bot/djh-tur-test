@@ -450,7 +450,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
     if(guide){ visGuide(); return; }
     if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+'</button>'; }).join('')+'</div>'+
         '<p class="trin" style="margin:10px 0 4px">Eller se den som guidet rundtur med oplæsning:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-g="'+i+'">&#x25B6; '+esc(o.titel)+'</button>'; }).join('')+'</div>'+
-        '<p class="trin" style="margin:10px 0 0"><a href="../2D/mit-forloeb.html" target="_blank" rel="noopener">Se mit forløb og mine resultater</a> · <a href="../2D/fotos.html" target="_blank" rel="noopener">Nærbilleder</a> · <a href="../2D/ordliste.html" target="_blank" rel="noopener">Ordliste</a></p>';
+        '<p class="trin" style="margin:10px 0 0"><a href="../2D/mit-forloeb.html" target="_blank" rel="noopener">Se mit forløb og mine resultater</a> · <a href="../2D/fotos.html" target="_blank" rel="noopener">Nærbilleder</a> · <a href="../2D/fotoquiz.html" target="_blank" rel="noopener">Fotoquiz</a> · <a href="../2D/ordliste.html" target="_blank" rel="noopener">Ordliste</a></p>';
       Array.prototype.forEach.call(bd.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ start(OPG[+b.dataset.i]); }; });
       Array.prototype.forEach.call(bd.querySelectorAll('[data-g]'),function(b){ b.onclick=function(){ startGuide(OPG[+b.dataset.g]); }; }); boks.querySelector('.hd b').textContent='Opgave'; return; }
     boks.querySelector('.hd b').textContent=opg.titel;
