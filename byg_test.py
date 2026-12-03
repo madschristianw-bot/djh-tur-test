@@ -133,11 +133,23 @@ def main():
     titler = {r['kode'].strip(): (r.get('titel') or r['kode']).strip() for r in tabel('qr-koder.csv') if r.get('kode', '').strip() in hashes}
     ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)).replace('__TITLER__', json.dumps(titler, ensure_ascii=False)) + '</body>', 1)
     pile, opg = gaa_pile(), opgaver()
+    opgjson = json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin'])} for o in opg}, ensure_ascii=False)
     mf = d2 / 'mit-forloeb.html'                          # «Mit forløb» får opgavernes titler og antal trin
     if mf.exists():
-        mf.write_text(mf.read_text(encoding='utf8').replace('/*OPGAVER*/{}', json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin'])} for o in opg}, ensure_ascii=False)), encoding='utf8')
+        mf.write_text(mf.read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson), encoding='utf8')
+    # ── login via Azure Static Web Apps (azure/): opsætning, login-script og lærerside. Uden Azure gør konto.js ingenting ──
+    AZ = HER / 'azure'
+    shutil.copy2(AZ / 'staticwebapp.config.json', SITE / 'staticwebapp.config.json')
+    shutil.copy2(AZ / 'konto.js', SITE / 'konto.js')
+    (SITE / 'laerer').mkdir(exist_ok=True)
+    (SITE / 'laerer' / 'index.html').write_text((AZ / 'laerer.html').read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson), encoding='utf8')
+    for side in ('mit-forloeb.html', 'fotoquiz.html', 'mission.html'):
+        f = d2 / side
+        if f.exists() and '/konto.js' not in (s := f.read_text(encoding='utf8')):
+            f.write_text(s.replace('</body>', '<script src="/konto.js" defer></script>\n</body>', 1), encoding='utf8')
     pilbillede = find_pilbillede(tur)
     ti = ti.replace('</body>', LAG_TUR.replace('__PILE__', json.dumps(pile, ensure_ascii=False)).replace('__OPG__', json.dumps(opg, ensure_ascii=False)).replace('__PILBILLEDE__', json.dumps(pilbillede, ensure_ascii=False)) + '</body>', 1)
+    ti = ti.replace('</body>', '<script src="/konto.js" defer></script>\n</body>', 1)
     ix.write_text(ti, encoding='utf8')
     nstub = 0
     for p in dt.glob('*.html'):

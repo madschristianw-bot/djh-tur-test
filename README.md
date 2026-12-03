@@ -22,7 +22,9 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 │   ├─ qr/                    QR-adresser (qr/<kode>/) og udskriftsark (qr/index.html)
 │   └─ index.html             forside
 ├─ byg_test.py            ← bygger site/ ud fra modellerne, turen og links/
-├─ azure/                ← opsætning til Azure (bruges senere med login)
+├─ azure/                ← login med skolekonto via Azure: konto.js, lærerside, opsætning, mock-server
+├─ api/                  ← API til Azure (Python): gemmer forløb, lærerens holdoversigt
+├─ AZURE_OPSAETNING.md   ← sådan sættes login op i Azure
 └─ .github/workflows/     ← udrulning til GitHub Pages (pages.yml)
 ```
 

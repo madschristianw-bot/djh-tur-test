@@ -38,7 +38,7 @@ dl{margin:0} dt{font-weight:700;margin-top:8px} dd{margin:2px 0 0;white-space:pr
 <body><div class="wrap">
 <header><h1>Mit forløb<span>Det, du har lavet i 360-turen af CO₂-anlægget</span></h1></header>
 
-<div class="kort navn"><label for="n"><b>Navn</b></label><input id="n" autocomplete="name" placeholder="Skriv dit navn, før du printer"><span class="tom" id="dato"></span></div>
+<div class="kort navn"><label for="n"><b>Navn</b></label><input id="n" autocomplete="name" placeholder="Skriv dit navn, før du printer"><label for="h"><b>Hold</b></label><input id="h" style="flex:0 1 120px;min-width:90px" placeholder="fx K1"><span class="tom" id="dato"></span></div>
 
 <div class="kort"><div class="tal">
   <div><b id="tLoest">0</b><small>opgaver løst</small></div>
@@ -55,7 +55,7 @@ dl{margin:0} dt{font-weight:700;margin-top:8px} dd{margin:2px 0 0;white-space:pr
   <a class="sek" href="../tur/index.htm">Tilbage til turen</a>
   <button type="button" class="sek" id="nulstil">Slet mit forløb</button>
 </div>
-<p class="kilde">Alt gemmes kun i denne browser på denne computer (localStorage «djh360:co2-rack»). Intet sendes nogen steder hen.
+<p class="kilde">Uden login gemmes alt kun i denne browser på denne computer (localStorage «djh360:co2-rack»). Er du logget ind med skolekontoen, gemmes forløbet også hos skolen, så du kan fortsætte på en anden computer, og din lærer kan se dine resultater. «Slet mit forløb» sletter begge steder.
 Quiz-tallet tæller hvert klik på et svar som et forsøg.</p>
 </div>
 <script>
@@ -68,6 +68,8 @@ Quiz-tallet tæller hvert klik på et svar som et forsøg.</p>
   $('dato').textContent='Udskrevet '+new Date().toLocaleDateString('da-DK');
   try{ $('n').value=localStorage.getItem('djh360:navn')||''; }catch(e){}
   $('n').addEventListener('input',function(){ try{ localStorage.setItem('djh360:navn',this.value); }catch(e){} });
+  try{ $('h').value=localStorage.getItem('djh360:hold')||''; }catch(e){}
+  $('h').addEventListener('input',function(){ try{ localStorage.setItem('djh360:hold',this.value.trim()); }catch(e){} });
   var mis=d.missioner||{}, trin=d.opgaveTrin||{}, quiz=d.quiz||{}, svar=d.svar||{};
   var ider=Object.keys(OPG); Object.keys(mis).concat(Object.keys(trin),Object.keys(quiz)).forEach(function(k){ if(ider.indexOf(k)<0) ider.push(k); });
   var tb=$('opg'), R=0, F=0;
@@ -85,8 +87,11 @@ Quiz-tallet tæller hvert klik på et svar som et forsøg.</p>
   $('tSvar').textContent=sk.length;
   if(sk.length){ $('svarKort').hidden=false; sk.forEach(function(k){ var dt=document.createElement('dt'), dd=document.createElement('dd');
     dt.textContent=k.replace(/^st_/,'').replace(/_/g,' '); dd.textContent=svar[k]; $('svar').appendChild(dt); $('svar').appendChild(dd); }); }
-  $('nulstil').onclick=function(){ if(confirm('Slet alt, du har lavet i turen? Det kan ikke fortrydes.')){ try{ localStorage.removeItem(NOGLE); }catch(e){} location.reload(); } };
+  $('nulstil').onclick=function(){ if(confirm('Slet alt, du har lavet i turen? Det kan ikke fortrydes.')){ try{ localStorage.removeItem(NOGLE); }catch(e){}
+    (window.DJHKonto?window.DJHKonto.slet():Promise.resolve()).then(function(){ location.reload(); },function(){ location.reload(); }); } };
+  window.addEventListener('djh360:hentet',function(){ location.reload(); });   /* login hentede mere fra skyen (konto.js) */
   window.fitAll=function(){};
 })();
 </script>
+<script src="/konto.js" defer></script>
 </body></html>

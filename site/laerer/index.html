@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lærerside – holdets forløb i 360-turen</title>
+<style>
+:root{--hp:#D62828;--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99;--ok:#2E7D4F}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45}
+.wrap{max-width:1200px;margin:0 auto;padding:16px 18px 30px}
+header{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:4px}
+.kort{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.vaerktoej{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+select,input,button{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink)}
+button{background:var(--teal);border-color:var(--teal);color:#fff;cursor:pointer}
+button.sek{background:#fff;color:var(--teal)}
+.tal{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.tal div{background:#F4F7FA;border-radius:6px;padding:8px 14px}
+.tal b{font-size:22px;display:block}
+.tal small{color:var(--muted)}
+.ruller{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{font-size:12.5px;color:var(--muted);font-weight:600;cursor:pointer;position:sticky;top:0;background:#fff}
+td.ok{color:var(--ok);font-weight:700}
+td.gang{color:#8A5A00}
+td.tom{color:#A9B6C2}
+.besked{padding:12px 14px;border-radius:6px;background:#FFF4E5;border:1px solid #F3C98B}
+.besked.fejl{background:#FBEAEA;border-color:#E9A8A8}
+.kilde{font-size:12.5px;color:var(--muted)}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>Lærerside<span>Holdets forløb i 360-turen af CO₂-anlægget</span></h1></header>
+<div id="besked"></div>
+<div class="kort" id="top" hidden>
+  <div class="vaerktoej">
+    <label for="hold"><b>Hold</b></label><select id="hold"><option value="">Alle hold</option></select>
+    <input id="soeg" type="search" placeholder="Søg navn eller e-mail" aria-label="Søg navn eller e-mail">
+    <button type="button" id="opdater">Opdatér</button>
+    <button type="button" class="sek" id="csv">Hent som CSV (Excel)</button>
+    <span class="kilde" id="hentet"></span>
+  </div>
+  <div class="tal"><div><b id="tElever">0</b><small>elever</small></div><div><b id="tLoest">0</b><small>løste opgaver i alt</small></div><div><b id="tQuiz">–</b><small>rigtige svar pr. klik</small></div><div><b id="tAktiv">0</b><small>aktive de sidste 7 dage</small></div></div>
+</div>
+<div class="kort ruller" id="tabelKort" hidden><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<p class="kilde">Kun elever, der har logget ind med skolekontoen, er med. ✓ = løst (dato i værktøjstip), «3/7» = nået til trin 3 af 7, quiz = rigtige/klik.
+Data ligger i skolens Azure-lager. Eleven kan selv slette sit forløb under «Mit forløb».</p>
+</div>
+<script>
+(function(){
+  var OPG={"t01": {"titel": "Find vej i maskinrummet", "trin": 5}, "t02": {"titel": "Følg kølemidlet rundt", "trin": 7}, "t03": {"titel": "Fejlfinding: højt tryk i receiveren", "trin": 5}, "t04": {"titel": "Kompressoren melder fejl: find årsagen", "trin": 5}};   /* {id:{titel,trin}} – indsættes af byg_test.py */
+  var EKSTRA={m00:'Mission 0',m01:'Mission 1',m02:'Mission 2',m03:'Mission 3',m04:'Mission 4',fotoquiz:'Fotoquiz'};
+  var $=function(i){ return document.getElementById(i); }, elever=[], sort={k:'hold',op:1};
+  function besked(t,fejl){ $('besked').innerHTML=''; if(!t) return; var d=document.createElement('div'); d.className='besked kort'+(fejl?' fejl':''); d.innerHTML=t; $('besked').appendChild(d); }
+  function kolonner(){ var ids=Object.keys(OPG);
+    elever.forEach(function(e){ Object.keys(e.missioner).concat(Object.keys(e.quiz),Object.keys(e.opgaveTrin)).forEach(function(k){ if(ids.indexOf(k)<0) ids.push(k); }); });
+    return ids; }
+  function celle(e,id){ var o=OPG[id]||{trin:0};
+    if(e.missioner[id]) return {t:'✓',c:'ok',tip:'Løst '+e.missioner[id]};
+    var n=e.opgaveTrin[id]; if(n) return {t:o.trin?Math.min(n,o.trin)+'/'+o.trin:String(n),c:'gang',tip:'I gang'};
+    return {t:'–',c:'tom',tip:''}; }
+  function quiz(e){ var r=0,f=0; Object.keys(e.quiz).forEach(function(k){ r+=e.quiz[k].rigtige||0; f+=e.quiz[k].forsoeg||0; }); return {r:r,f:f}; }
+  function vist(){ var h=$('hold').value, q=$('soeg').value.trim().toLowerCase();
+    return elever.filter(function(e){ return (!h||e.hold===h) && (!q||(e.navn+' '+e.email).toLowerCase().indexOf(q)>=0); }); }
+  function tegn(){
+    var ids=kolonner(), v=vist(), th=$('th'), tb=$('tb');
+    th.innerHTML=''; tb.innerHTML='';
+    var tr=document.createElement('tr');
+    [['navn','Navn'],['hold','Hold'],['email','E-mail']].concat(ids.map(function(i){ return ['o:'+i,(OPG[i]||{}).titel||EKSTRA[i]||i]; })).concat([['quiz','Quiz'],['opdateret','Sidst aktiv']]).forEach(function(c){
+      var x=document.createElement('th'); x.textContent=c[1]+(sort.k===c[0]?(sort.op>0?' ▲':' ▼'):''); x.onclick=function(){ sort={k:c[0],op:sort.k===c[0]?-sort.op:1}; tegn(); }; tr.appendChild(x); });
+    th.appendChild(tr);
+    v.sort(function(a,b){ var k=sort.k, x, y;
+      if(k.indexOf('o:')===0){ var i=k.slice(2); x=a.missioner[i]?999:(a.opgaveTrin[i]||0); y=b.missioner[i]?999:(b.opgaveTrin[i]||0); }
+      else if(k==='quiz'){ var qa=quiz(a), qb=quiz(b); x=qa.f?qa.r/qa.f:-1; y=qb.f?qb.r/qb.f:-1; }
+      else { x=(a[k]||'').toLowerCase(); y=(b[k]||'').toLowerCase(); }
+      return (x>y?1:x<y?-1:0)*sort.op || a.navn.localeCompare(b.navn,'da'); });
+    var loest=0, R=0, F=0, aktiv=0, uge=Date.now()-7*864e5;
+    v.forEach(function(e){ var r=document.createElement('tr');
+      function td(t,c,tip){ var d=document.createElement('td'); d.textContent=t; if(c) d.className=c; if(tip) d.title=tip; r.appendChild(d); }
+      td(e.navn||'(uden navn)'); td(e.hold||'–',e.hold?'':'tom'); td(e.email);
+      ids.forEach(function(i){ var c=celle(e,i); if(c.c==='ok') loest++; td(c.t,c.c,c.tip); });
+      var q=quiz(e); R+=q.r; F+=q.f; td(q.f?q.r+'/'+q.f:'–',q.f?'':'tom');
+      var d=e.opdateret?new Date(e.opdateret):null; if(d && d.getTime()>uge) aktiv++;
+      td(d?d.toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'}):'–');
+      tb.appendChild(r); });
+    if(!v.length){ var r=document.createElement('tr'), d=document.createElement('td'); d.colSpan=ids.length+5; d.className='tom'; d.textContent=elever.length?'Ingen elever passer til filteret.':'Ingen elever har gemt et forløb endnu.'; r.appendChild(d); tb.appendChild(r); }
+    $('tElever').textContent=v.length; $('tLoest').textContent=loest; $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–'; $('tAktiv').textContent=aktiv; }
+  function csv(){ var ids=kolonner(), rk=[['Navn','Hold','E-mail'].concat(ids.map(function(i){ return (OPG[i]||{}).titel||EKSTRA[i]||i; })).concat(['Quiz rigtige','Quiz klik','Sidst aktiv'])];
+    vist().forEach(function(e){ var q=quiz(e); rk.push([e.navn,e.hold,e.email].concat(ids.map(function(i){ var c=celle(e,i); return c.c==='ok'?e.missioner[i]:c.c==='gang'?c.t:''; })).concat([q.r,q.f,e.opdateret])); });
+    var txt='﻿'+rk.map(function(r){ return r.map(function(v){ v=String(v==null?'':v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';'); }).join('\r\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
+    a.download='holdets-forloeb-'+($('hold').value||'alle')+'-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); }
+  function hent(){
+    besked('Henter …');
+    fetch('/api/hold?anlaeg=co2-rack',{credentials:'same-origin'}).then(function(r){ return r.json().catch(function(){ return {fejl:'HTTP '+r.status}; }).then(function(j){ j.__s=r.status; return j; }); })
+    .then(function(j){
+      if(j.__s===401){ besked('Du skal logge ind. <a href="/.auth/login/aad?post_login_redirect_uri=/laerer/">Log ind med skolekonto</a>'); return; }
+      if(j.__s===403){ besked(j.fejl+'. Bed den ansvarlige om at give din konto lærerrettigheder (se AZURE_OPSAETNING.md).',true); return; }
+      if(j.__s!==200){ besked('Kunne ikke hente holdet: '+(j.fejl||j.__s),true); return; }
+      besked(''); elever=j.elever||[];
+      var valgt=$('hold').value, hs={}; elever.forEach(function(e){ if(e.hold) hs[e.hold]=1; });
+      $('hold').innerHTML='<option value="">Alle hold</option>'; Object.keys(hs).sort().forEach(function(h){ var o=document.createElement('option'); o.value=o.textContent=h; $('hold').appendChild(o); });
+      $('hold').value=hs[valgt]?valgt:'';
+      $('top').hidden=$('tabelKort').hidden=false; $('hentet').textContent='Hentet '+new Date().toLocaleTimeString('da-DK'); tegn(); })
+    .catch(function(e){ besked('Lærersiden virker kun på skolens Azure-udgave af turen (ikke på GitHub Pages). '+e.message,true); }); }
+  $('hold').onchange=tegn; $('soeg').oninput=tegn; $('opdater').onclick=hent; $('csv').onclick=csv;
+  hent();
+})();
+</script>
+<script src="/konto.js" defer></script>
+</body></html>
