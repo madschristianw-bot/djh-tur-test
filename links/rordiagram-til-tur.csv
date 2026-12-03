@@ -10,7 +10,8 @@ E-321;lt-kompressor;LT-kompressor
 E-331;lt-kompressor;LT-kompressor
 E-341;lt-kompressor;LT-kompressor
 B-612A;receiver;Receiver
-V-630;bypass;Motorventil ved receiveren – tjek at det er bypass-ventilen
+V-630;bypass;Bypass-/flashgasventil (bekræftet i Frederiks hotspot-tekst 06)
 ULSM S3;uls;ULS-modulet
 ULSM S4;uls;ULS-modulet
 E-0101;uls;Væskeejektor i ULS-modulet
+V-622;hojtryksventil;Højtryksventil (bekræftet i Frederiks hotspot-tekst 05)
