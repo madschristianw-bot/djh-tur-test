@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="da" data-anlaeg="co2-rack">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driftsbillede – tryk efter udetemperatur</title>
+<style>
+:root{--hp:#D62828;--rec:#E58A00;--mt:#1F5FA8;--lt:#16A6C9;--bg:#E9EEF3;--panel:#FFF;--ink:#14202B;--muted:#5C6E7E;--rule:#C9D6E0;--teal:#215E99}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:"Aptos","Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;font-size:15px;line-height:1.45;-webkit-font-smoothing:antialiased}
+.wrap{max-width:900px;margin:0 auto;padding:16px 18px 26px}
+header{padding-bottom:10px;margin-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:clamp(20px,3vw,28px);letter-spacing:-.02em;line-height:1.1}
+h1 span{display:block;font-size:.5em;font-weight:600;color:var(--teal);margin-top:4px}
+.kort{background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:14px 18px;margin-bottom:12px}
+.ude{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ude label{font-weight:700}
+.ude input{flex:1;min-width:180px;accent-color:var(--teal)}
+.ude output{font-size:26px;font-weight:700;min-width:90px;text-align:right}
+.drift{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:14px;font-weight:700;font-size:13.5px;color:#fff;background:var(--teal)}
+.drift.trans{background:var(--hp)} .drift.over{background:#9A4FA0}
+.rk{display:grid;grid-template-columns:150px 1fr 92px;gap:8px 12px;align-items:center;margin:8px 0}
+.rk b{font-size:14px} .rk small{display:block;color:var(--muted);font-weight:400;font-size:12px}
+.bar{height:22px;background:#EEF2F6;border-radius:4px;position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;transition:width .25s}
+.v{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.v small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.krit{position:absolute;top:-2px;bottom:-2px;width:0;border-left:2px dashed #14202B88}
+p{margin:6px 0}
+.kilde{font-size:12.5px;color:var(--muted)}
+html.mini .wrap{padding:8px 10px} html.mini header,html.mini .forklar,html.mini .kilde{display:none}
+html.mini .kort{padding:8px 10px;margin-bottom:6px} html.mini .rk{grid-template-columns:96px 1fr 64px;gap:4px 8px;margin:4px 0}
+html.mini .rk small,html.mini .v small{display:none} html.mini .ude output{font-size:18px;min-width:60px}
+html.mini .ude{gap:8px;flex-wrap:nowrap} html.mini .ude input{min-width:80px} html.mini .ude label{font-size:13px} html.mini .drift{margin-top:2px;font-size:12px;padding:2px 8px}
+html.mini .bar{height:14px} html.mini .rk{margin:2px 0} html.mini .rk b,html.mini .v{font-size:13px} html.mini body{font-size:13px}
+</style>
+</head>
+<body><div class="wrap">
+<header><h1>Driftsbillede<span>Hvad sker der med trykkene, når det bliver varmere udenfor?</span></h1></header>
+
+<div class="kort">
+  <div class="ude"><label for="t">Udetemperatur</label><input id="t" type="range" min="-15" max="35" step="1" value="10"><output id="to">10 °C</output></div>
+  <span id="drift" class="drift">Subkritisk drift</span>
+</div>
+
+<div class="kort" id="tryk">
+  <div class="rk"><b>Højtryk<small>gaskøler / kondensator</small></b><div class="bar"><i id="bhp" style="background:var(--hp)"></i><span class="krit" id="krit" title="Kritisk tryk 73,8 bar"></span></div><div class="v" id="vhp"></div></div>
+  <div class="rk"><b>Receiver<small>mellemtryk</small></b><div class="bar"><i id="brec" style="background:var(--rec)"></i></div><div class="v" id="vrec"></div></div>
+  <div class="rk"><b>MT-sug<small>kølediske, kølerum</small></b><div class="bar"><i id="bmt" style="background:var(--mt)"></i></div><div class="v" id="vmt"></div></div>
+  <div class="rk"><b>LT-sug<small>frysemøbler, fryserum</small></b><div class="bar"><i id="blt" style="background:var(--lt)"></i></div><div class="v" id="vlt"></div></div>
+</div>
+
+<div class="kort forklar"><p id="tekst"></p>
+<p class="kilde">Trykkene er i bar absolut. Manometrene på instrumentmanifolden viser overtryk, altså cirka 1 bar mindre.</p></div>
+
+<p class="kilde"><b>Sådan er tallene regnet (skønnet, til undervisning):</b>
+gaskølerens udløb = udetemperatur + 2 K (Frederiks tekst 16: setpunkt 2 K over udetemperaturen) ·
+receiver 42 bar (Frederiks tekst 06) · MT-fordampning −8 °C og LT-fordampning −32 °C (skønnet) ·
+mætningstryk for CO₂ efter Span &amp; Wagner (1996) · kritisk punkt 31,0 °C / 73,8 bar ·
+transkritisk optimalt højtryk ≈ 2,6·t + 7,5 bar (Kauf 1999), med en overgangszone 24–28 °C (skønnet) ·
+højtrykket holdes mindst 5 bar over receiveren (skønnet).</p>
+</div>
+<script>
+(function(){
+  if(new URLSearchParams(location.search).get('mini')==='1') document.documentElement.classList.add('mini');
+  var TC=304.1282, PC=73.773, MAX=110;
+  function psat(tC){ var T=tC+273.15; if(T>=TC) return PC; var th=1-T/TC;
+    return PC*Math.exp(TC/T*(-7.0602087*th+1.9391218*Math.pow(th,1.5)-1.6463597*th*th-3.2995634*Math.pow(th,4))); }
+  var PREC=42, TMT=-8, TLT=-32;
+  function hp(tu){ var tg=tu+2, sub=Math.max(psat(Math.min(tg,30.9)),PREC+5), tr=2.6*tg+7.54;
+    if(tg<=24) return {p:sub,m:'sub',tg:tg}; if(tg>=28) return {p:Math.max(tr,sub),m:'trans',tg:tg};
+    var f=(tg-24)/4, a=Math.max(psat(24),PREC+5), b=2.6*28+7.54; return {p:a+(b-a)*f,m:'over',tg:tg}; }
+  function f1(x){ return x.toFixed(1).replace('.',','); }
+  var $=function(i){ return document.getElementById(i); };
+  $('krit').style.left=(100*PC/MAX)+'%';
+  function sæt(id,p,t){ $('b'+id).style.width=Math.min(100,100*p/MAX)+'%'; $('v'+id).innerHTML=f1(p)+' bar<small>'+t+'</small>'; }
+  function opdater(){ var tu=+$('t').value, h=hp(tu); $('to').textContent=tu+' °C';
+    var d=$('drift'); d.className='drift'+(h.m==='trans'?' trans':h.m==='over'?' over':'');
+    d.textContent=h.m==='trans'?'Transkritisk drift':h.m==='over'?'Overgang (skønnet zone)':'Subkritisk drift';
+    sæt('hp',h.p,h.m!=='sub'?'gas ud ved '+f1(h.tg)+' °C':(h.p<=PREC+5.01?'holdes oppe (min. '+(PREC+5)+' bar)':'kondenserer ved '+f1(h.tg)+' °C'));
+    sæt('rec',PREC,'mætning '+f1(7.0)+' °C'); sæt('mt',psat(TMT),'fordamper '+TMT+' °C'); sæt('lt',psat(TLT),'fordamper '+TLT+' °C');
+    $('tekst').textContent = h.m==='sub'
+      ? 'Ved '+tu+' °C kan gaskøleren køle CO₂ under det kritiske punkt (31 °C). Gassen kondenserer til væske som i et almindeligt køleanlæg. Højtrykket følger kondenseringstemperaturen.'+(h.p<=PREC+5.01?' Her er det så koldt, at højtrykket holdes oppe, så der er tryk nok til at fylde receiveren.':'')
+      : h.m==='trans'
+      ? 'Ved '+tu+' °C kommer CO₂ ud af gaskøleren varmere end 31 °C. Den kan ikke kondensere, så gaskøleren køler kun gassen. Højtryksventilen holder et højere tryk (over 73,8 bar) for at få mest køling pr. kWh. Først efter ventilen opstår væske og flashgas i receiveren.'
+      : 'Omkring det kritiske punkt skifter anlægget fra subkritisk til transkritisk drift. Højtryksventilen hæver gradvist trykket. Overgangen er vist forenklet.'; }
+  $('t').addEventListener('input',opdater);
+  window.addEventListener('message',function(e){ if(e.data && typeof e.data.djhUde==='number'){ $('t').value=e.data.djhUde; opdater(); } });
+  window.fitAll=function(){};   /* turens kort kalder fitAll ved størrelsesskift */
+  opdater();
+})();
+</script>
+</body></html>

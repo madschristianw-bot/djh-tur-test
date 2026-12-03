@@ -128,7 +128,8 @@ def main():
     npl = plantegning(tur, d2, tabel('qr-koder.csv'))
     ix = dt / 'index.htm'
     ti = ix.read_text(encoding='utf8')
-    ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)) + '</body>', 1)
+    titler = {r['kode'].strip(): (r.get('titel') or r['kode']).strip() for r in tabel('qr-koder.csv') if r.get('kode', '').strip() in hashes}
+    ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)).replace('__TITLER__', json.dumps(titler, ensure_ascii=False)) + '</body>', 1)
     pile, opg = gaa_pile(), opgaver()
     pilbillede = find_pilbillede(tur)
     ti = ti.replace('</body>', LAG_TUR.replace('__PILE__', json.dumps(pile, ensure_ascii=False)).replace('__OPG__', json.dumps(opg, ensure_ascii=False)).replace('__PILBILLEDE__', json.dumps(pilbillede, ensure_ascii=False)) + '</body>', 1)
@@ -331,7 +332,9 @@ def opgaver():
         if not oid: continue
         o = ud.setdefault(oid, {'id': oid, 'titel': (r.get('titel') or oid).strip(), 'trin': []})
         o['trin'].append({'tekst': r['tekst'].strip(), 'p': r['panorama'].strip(), 'yaw': _tal(r.get('yaw')), 'pitch': _tal(r.get('pitch'), 0),
-                          'margin': _tal(r.get('margin'), 25), 'efter': (r.get('efter') or '').strip()})
+                          'margin': _tal(r.get('margin'), 25), 'efter': (r.get('efter') or '').strip(),
+                          'spm': (r.get('spm') or '').strip(), 'svar': (r.get('svar') or '').strip(),
+                          'forkerte': [x.strip() for x in (r.get('forkerte') or '').split('|') if x.strip()]})
     return list(ud.values())
 
 LAG_TUR = """
@@ -350,6 +353,11 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 #djhOpg .bd{padding:10px 12px 12px}
 #djhOpg .trin{font-size:12.5px;color:#5C6E7E;margin-bottom:2px}
 #djhOpg .opg{font-size:16px;font-weight:700;margin:0 0 8px}
+#djhOpg .spm{margin:6px 0}
+#djhOpg .svarliste{display:flex;flex-direction:column;gap:5px;margin:0 0 8px}
+#djhOpg .svarliste .svar{text-align:left;border:1.5px solid #C9D6E0;padding:6px 9px;font-size:13.5px;background:#fff}
+#djhOpg .svarliste .svar:hover{border-color:#C8287A}
+#djhOpg .svarliste .svar.forkert{border-color:#D62828;color:#D62828;cursor:default}
 #djhOpg .efter{background:#FCE7F3;border-left:3px solid #C8287A;padding:6px 9px;margin:0 0 8px;font-size:13.5px}
 #djhOpg .rk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #djhOpg .rk button,#djhOpg .rk a{font-size:13px;font-weight:600;padding:6px 11px;border:1px solid #14202B;background:#fff;color:#14202B;text-decoration:none}
@@ -439,16 +447,27 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
     boks.querySelector('.hd b').textContent=opg.titel;
     var n=opg.trin.length;
     if(trin>=n){ bd.innerHTML='<div class="bar"><i style="width:100%"></i></div><p class="ok">✓ Opgaven er løst!</p><p style="margin:0 0 8px">Godt gået. Tal med din makker om svarene på spørgsmålene undervejs.</p>'+
+      (function(){ var q=(laes().quiz||{})[opg.id]; return q&&q.forsoeg?'<p class="trin" style="margin:0 0 8px">Quiz: '+q.rigtige+' rigtige ud af '+q.forsoeg+' svar.</p>':''; })()+
       '<div class="rk"><button type="button" class="igen">Start forfra</button><button type="button" class="andre">Andre opgaver</button></div>';
-      bd.querySelector('.igen').onclick=function(){ trin=0; fundet=false; gemTrin(); vis(); }; bd.querySelector('.andre').onclick=function(){ opg=null; vis(); }; return; }
+      bd.querySelector('.igen').onclick=function(){ trin=0; fundet=false; quizOk={}; var d=laes(); if(d.quiz) delete d.quiz[opg.id]; gem(d); gemTrin(); vis(); }; bd.querySelector('.andre').onclick=function(){ opg=null; vis(); }; return; }
     var s=opg.trin[trin];
     bd.innerHTML='<div class="bar"><i style="width:'+Math.round(100*trin/n)+'%"></i></div><div class="trin">Trin '+(trin+1)+' af '+n+'</div><p class="opg">'+esc(s.tekst)+'</p>'+
-      (fundet?'<p class="ok">✓ Fundet!</p>'+(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':''):'<p class="trin" style="margin:0 0 8px">Brug pilene, plantegningen eller rørdiagrammet nederst til venstre.</p>')+
-      '<div class="rk">'+(fundet?'<button type="button" class="prim videre">Næste trin →</button>':'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
+      (fundet?'<p class="ok">✓ Fundet!</p>'+(quizMangler(s)?quizHtml(s):(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':'')):'<p class="trin" style="margin:0 0 8px">Brug pilene, plantegningen eller rørdiagrammet nederst til venstre.</p>')+
+      '<div class="rk">'+(fundet?(quizMangler(s)?'':'<button type="button" class="prim videre">Næste trin →</button>'):'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
+    Array.prototype.forEach.call(bd.querySelectorAll('.svar'),function(b){ b.onclick=function(){
+      if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true); vis(); }
+      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false); } }; });
     var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
     var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ var x='media-name='+encodeURIComponent(s.p)+(s.yaw!=null?'&yaw='+s.yaw+'&pitch='+s.pitch:''); location.hash=x+'&n='+Date.now(); };
     bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };
   }
+  /* quiz: et spørgsmål efter «Fundet!»; rigtigt svar låser «Næste trin» op */
+  var quizOk={};
+  function quizMangler(s){ return s.spm && s.svar && !quizOk[opg.id+':'+trin]; }
+  function bland(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+  function quizHtml(s){ return '<p class="spm"><b>Spørgsmål:</b> '+esc(s.spm)+'</p><div class="svarliste">'+
+      bland([{t:s.svar,r:1}].concat(s.forkerte.map(function(f){ return {t:f,r:0}; }))).map(function(o){ return '<button type="button" class="svar" data-r="'+o.r+'">'+esc(o.t)+'</button>'; }).join('')+'</div>'; }
+  function gemPoint(rigtig){ var d=laes(); d.quiz=d.quiz||{}; var q=d.quiz[opg.id]=d.quiz[opg.id]||{rigtige:0,forsoeg:0}; q.forsoeg++; if(rigtig) q.rigtige++; gem(d); }
   function start(o){ opg=o; trin=Math.min(status()[o.id]||0,o.trin.length); fundet=false; vis(); }
   function tjek(k){ if(!opg || fundet || trin>=opg.trin.length || !k) return; var s=opg.trin[trin]; if(k.pano!==s.p) return;
     if(s.yaw!=null){ var a=retning(k.yaw,k.pitch), b=retning(s.yaw,s.pitch), c=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])); if(Math.acos(c)/R>s.margin) return; }
@@ -499,10 +518,10 @@ html.plan #pid .c.her > :not(.hit):not(text){filter:drop-shadow(0 0 4px #C8287A)
 # ── plantegningen i turen: lille kort nederst til venstre, klik for stort; klik på komponent = gå dertil i turen ──
 PLAN_TUR = """
 <style id="djh-plan">
-#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:300px;height:220px;background:#fff;border:2px solid #14202B;border-radius:6px;
+#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:380px;height:250px;background:#fff;border:2px solid #14202B;border-radius:6px;
   box-shadow:0 6px 20px #0005;overflow:hidden;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:#14202B;transition:all .25s ease}
 #djhPlan .hd{position:absolute;left:0;right:0;top:0;height:36px;display:flex;align-items:center;gap:4px;padding:0 4px 0 4px;background:#14202BE6;color:#fff;z-index:2}
-#djhPlan .faner{display:flex;gap:2px;flex:1;min-width:0}
+#djhPlan .faner{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#djhPlan .faner::-webkit-scrollbar{display:none}
 #djhPlan .faner button{font-size:13.5px;font-weight:600;padding:0 10px;color:#A9BBCB;border-radius:4px 4px 0 0;white-space:nowrap}
 #djhPlan .faner button[aria-selected="true"]{color:#14202B;background:#fff}
 #djhPlan .hd small{color:#A9BBCB;font-size:12.5px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
@@ -513,29 +532,51 @@ PLAN_TUR = """
 #djhPlan .fang{position:absolute;left:0;right:0;top:36px;bottom:0;cursor:zoom-in;z-index:1}
 #djhPlan.stor{left:4vw;bottom:5vh;width:92vw;height:86vh}
 #djhPlan.stor .fang{display:none} #djhPlan.stor .hd small{display:inline}
-#djhPlan.skjult{width:250px;height:36px} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
+#djhPlan.skjult{width:380px;height:36px} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
+#djhPlan .find{position:absolute;left:0;top:36px;right:0;bottom:0;overflow:auto;padding:8px 10px;background:#fff}
+#djhPlan .find[hidden]{display:none}
+#djhPlan .find input{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #C9D6E0;border-radius:4px}
+#djhPlan .find ul{list-style:none;margin:6px 0 0;padding:0}
+#djhPlan .find li button{display:block;width:100%;text-align:left;color:#14202B;font-size:14px;height:auto;padding:5px 6px;border-radius:4px}
+#djhPlan .find li button:hover,#djhPlan .find li button:focus-visible{background:#E9EEF3;outline:none}
+#djhPlan .find li small{color:#5C6E7E}
+#djhPlan .faner button{padding:0 8px;flex:none}
+#djhDelt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#14202B;color:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
-@media (max-width:640px){ #djhPlan:not(.stor):not(.skjult){width:200px;height:140px} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
+@media (max-width:640px){ #djhPlan:not(.stor){width:calc(100vw - 24px)} #djhPlan:not(.stor):not(.skjult){height:170px} #djhPlan .del,#djhPlan:not(.stor) .stoer{display:none} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
 <div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">
   <div class="hd"><div class="faner" role="tablist">
       <button type="button" role="tab" data-fane="plan" aria-selected="true">Plantegning</button>
-      <button type="button" role="tab" data-fane="rd" aria-selected="false">Rørdiagram</button></div>
+      <button type="button" role="tab" data-fane="rd" aria-selected="false">Rørdiagram</button>
+      <button type="button" role="tab" data-fane="drift" aria-selected="false">Drift</button>
+      <button type="button" role="tab" data-fane="find" aria-selected="false">Find</button></div>
     <small></small>
+    <button type="button" class="del" title="Kopiér et link til det, du ser nu" aria-label="Del dette sted">&#x1F517;</button>
     <button type="button" class="stoer" title="Større / mindre" aria-label="Større eller mindre">&#x2922;</button>
     <button type="button" class="vis" title="Skjul / vis" aria-label="Skjul eller vis kortet">&#x2212;</button></div>
   <div class="fang" title="Klik for at åbne"></div>
 </div>
-<div id="djhPlanBag"></div>
+<div id="djhPlanBag"></div><div id="djhDelt" role="status"></div>
 <script id="djh-plan-js">
 (function(){
   var HASH=__HASH__;   /* fra links/qr-koder.csv */
-  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1'};
-  var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen'};
+  var TITLER=__TITLER__;   /* fra links/qr-koder.csv */
+  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
+  var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen', drift:'Træk i udetemperaturen og se trykkene ændre sig', find:'Skriv et navn, fx «receiver»'};
   var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), FR={}, fane='plan', komp=null, pos={pano:null,yaw:null};
   try{ if(localStorage.getItem('djhPlanFane')==='rd') fane='rd'; }catch(e){}
   function medie(h){ return decodeURIComponent((h.match(/media-name=([^&]*)/)||[])[1]||''); }
-  function ramme(f){ if(FR[f]) return FR[f]; var r=document.createElement('iframe'); r.title=f==='plan'?'Plantegning':'Rørdiagram'; r.src=SRC[f];
+  function findPanel(){ var d=document.createElement('div'); d.className='find';
+    d.innerHTML='<input type="search" placeholder="Søg komponent eller sted" aria-label="Søg komponent eller sted"><ul></ul>';
+    var inp=d.querySelector('input'), ul=d.querySelector('ul');
+    function liste(){ var q=inp.value.trim().toLowerCase(); ul.innerHTML='';
+      Object.keys(TITLER).filter(function(k){ return !q || (TITLER[k]+' '+k).toLowerCase().indexOf(q)>=0; }).forEach(function(k){
+        var li=document.createElement('li'), b=document.createElement('button'); b.type='button';
+        b.innerHTML=''; b.appendChild(document.createTextNode(TITLER[k]+' ')); var s=document.createElement('small'); s.textContent=medie(HASH[k]).replace(/^p[0-9]+_/,''); b.appendChild(s);
+        b.onclick=function(){ komp=null; gaa(HASH[k]); }; li.appendChild(b); ul.appendChild(li); }); }
+    inp.addEventListener('input',liste); liste(); p.appendChild(d); setTimeout(function(){ try{ inp.focus(); }catch(e){} },50); return d; }
+  function ramme(f){ if(FR[f]) return FR[f]; if(f==='find') return FR[f]=findPanel(); var r=document.createElement('iframe'); r.title=f==='plan'?'Plantegning':'Rørdiagram'; r.src=SRC[f];
     r.onload=function(){ mini(f,!p.classList.contains('stor')); meld(true); }; p.appendChild(r); return FR[f]=r; }
   function meld(alt){ var her=Object.keys(HASH).filter(function(k){ return medie(HASH[k])===pos.pano; });
     if(FR.rd && FR.rd.contentWindow) FR.rd.contentWindow.postMessage({djhHer:her,komp:komp},'*');
@@ -550,6 +591,14 @@ PLAN_TUR = """
   function skjul(){ p.classList.remove('stor'); p.classList.add('skjult'); p.querySelector('.vis').innerHTML='&#x25A2;'; }
   Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.onclick=function(){ visFane(b.dataset.fane); if(p.classList.contains('skjult')) stor(false); }; });
   p.querySelector('.fang').onclick=function(){ stor(true); };
+  /* del dette sted: link med panorama og kigge-retning */
+  p.querySelector('.del').onclick=function(){ var u=location.href.split('#')[0], h='';
+    try{ var f=tour._getRootPlayer(), v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
+      h='#media-name='+encodeURIComponent(md.get('data').label)+(pl.get('class')==='PanoramaPlayer'?'&yaw='+pl.get('yaw').toFixed(1)+'&pitch='+pl.get('pitch').toFixed(1):''); }catch(e){}
+    var t=document.getElementById('djhDelt'), link=u+h;
+    function vis(s){ t.textContent=s; t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; },2500); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function(){ vis('Link kopieret – send det til en makker'); },function(){ prompt('Kopiér linket:',link); });
+    else prompt('Kopiér linket:',link); };
   p.querySelector('.stoer').onclick=function(){ stor(!p.classList.contains('stor')); };
   p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')) stor(false); else skjul(); };
   bag.onclick=function(){ stor(false); };

@@ -33,10 +33,10 @@
     <div id="viewer" class="fill-viewport"></div>
 
 <style id="djh-plan">
-#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:300px;height:220px;background:#fff;border:2px solid #14202B;border-radius:6px;
+#djhPlan{position:fixed;left:12px;bottom:12px;z-index:40;width:380px;height:250px;background:#fff;border:2px solid #14202B;border-radius:6px;
   box-shadow:0 6px 20px #0005;overflow:hidden;font:14px/1.3 "Segoe UI",system-ui,sans-serif;color:#14202B;transition:all .25s ease}
 #djhPlan .hd{position:absolute;left:0;right:0;top:0;height:36px;display:flex;align-items:center;gap:4px;padding:0 4px 0 4px;background:#14202BE6;color:#fff;z-index:2}
-#djhPlan .faner{display:flex;gap:2px;flex:1;min-width:0}
+#djhPlan .faner{display:flex;gap:2px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}#djhPlan .faner::-webkit-scrollbar{display:none}
 #djhPlan .faner button{font-size:13.5px;font-weight:600;padding:0 10px;color:#A9BBCB;border-radius:4px 4px 0 0;white-space:nowrap}
 #djhPlan .faner button[aria-selected="true"]{color:#14202B;background:#fff}
 #djhPlan .hd small{color:#A9BBCB;font-size:12.5px;display:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
@@ -47,29 +47,51 @@
 #djhPlan .fang{position:absolute;left:0;right:0;top:36px;bottom:0;cursor:zoom-in;z-index:1}
 #djhPlan.stor{left:4vw;bottom:5vh;width:92vw;height:86vh}
 #djhPlan.stor .fang{display:none} #djhPlan.stor .hd small{display:inline}
-#djhPlan.skjult{width:250px;height:36px} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
+#djhPlan.skjult{width:380px;height:36px} #djhPlan.skjult iframe,#djhPlan.skjult .fang,#djhPlan.skjult .stoer{display:none}
+#djhPlan .find{position:absolute;left:0;top:36px;right:0;bottom:0;overflow:auto;padding:8px 10px;background:#fff}
+#djhPlan .find[hidden]{display:none}
+#djhPlan .find input{width:100%;font:inherit;font-size:14px;padding:6px 8px;border:1px solid #C9D6E0;border-radius:4px}
+#djhPlan .find ul{list-style:none;margin:6px 0 0;padding:0}
+#djhPlan .find li button{display:block;width:100%;text-align:left;color:#14202B;font-size:14px;height:auto;padding:5px 6px;border-radius:4px}
+#djhPlan .find li button:hover,#djhPlan .find li button:focus-visible{background:#E9EEF3;outline:none}
+#djhPlan .find li small{color:#5C6E7E}
+#djhPlan .faner button{padding:0 8px;flex:none}
+#djhDelt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#14202B;color:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
-@media (max-width:640px){ #djhPlan:not(.stor):not(.skjult){width:200px;height:140px} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
+@media (max-width:640px){ #djhPlan:not(.stor){width:calc(100vw - 24px)} #djhPlan:not(.stor):not(.skjult){height:170px} #djhPlan .del,#djhPlan:not(.stor) .stoer{display:none} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
 <div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">
   <div class="hd"><div class="faner" role="tablist">
       <button type="button" role="tab" data-fane="plan" aria-selected="true">Plantegning</button>
-      <button type="button" role="tab" data-fane="rd" aria-selected="false">Rørdiagram</button></div>
+      <button type="button" role="tab" data-fane="rd" aria-selected="false">Rørdiagram</button>
+      <button type="button" role="tab" data-fane="drift" aria-selected="false">Drift</button>
+      <button type="button" role="tab" data-fane="find" aria-selected="false">Find</button></div>
     <small></small>
+    <button type="button" class="del" title="Kopiér et link til det, du ser nu" aria-label="Del dette sted">&#x1F517;</button>
     <button type="button" class="stoer" title="Større / mindre" aria-label="Større eller mindre">&#x2922;</button>
     <button type="button" class="vis" title="Skjul / vis" aria-label="Skjul eller vis kortet">&#x2212;</button></div>
   <div class="fang" title="Klik for at åbne"></div>
 </div>
-<div id="djhPlanBag"></div>
+<div id="djhPlanBag"></div><div id="djhDelt" role="status"></div>
 <script id="djh-plan-js">
 (function(){
   var HASH={"rack": "#media-name=p05_anlaeg05", "mt-kompressor": "#media-name=p05_anlaeg05&yaw=21.78&pitch=-37.35", "mt-kompressor-model": "#media-name=p05_anlaeg05&yaw=21.78&pitch=-37.35", "lt-kompressor": "#media-name=p05_anlaeg05&yaw=13.48&pitch=-0.4", "it-kompressor": "#media-name=p05_anlaeg05&yaw=-62.71&pitch=-33.26", "instrumentmanifold": "#media-name=p05_anlaeg05&yaw=-22.92&pitch=39.17", "receiver": "#media-name=p03_anlaeg03a&yaw=-1.54&pitch=5.82", "hojtryksventil": "#media-name=p04_anlaeg04a&yaw=0.38&pitch=26.03", "bypass": "#media-name=p04_anlaeg04a&yaw=-19.54&pitch=1.36", "uls": "#media-name=p02_anlaeg02a&yaw=-18.46&pitch=-0.17", "taget": "#media-name=p06_tag01", "gaskoeler": "#media-name=p08_tag03&yaw=150.94&pitch=-24.52", "de-superheater": "#media-name=p08_tag03&yaw=-153.56&pitch=-35.24", "loftet": "#media-name=p09_overbutik01", "lt-fordamper": "#media-name=p12_butik01&yaw=-47.8&pitch=-20.2", "mt-fordamper": "#media-name=p14_butik04&yaw=-47.53&pitch=25.26"};   /* fra links/qr-koder.csv */
-  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1'};
-  var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen'};
+  var TITLER={"rack": "Køleracket – kompressorerne", "mt-kompressor": "MT-kompressorerne", "mt-kompressor-model": "MT-kompressor – åbn 3D-modellen", "lt-kompressor": "LT-kompressorerne", "it-kompressor": "IT-kompressorerne (parallel)", "instrumentmanifold": "Instrumentmanifolden", "receiver": "Receiveren", "hojtryksventil": "Højtryksventilen", "bypass": "Bypass-ventil (flashgas)", "uls": "ULS-modulet", "taget": "Taget – ved trappen", "gaskoeler": "Gaskøleren på taget", "de-superheater": "De-superheateren på taget", "loftet": "Loftet over butikken", "lt-fordamper": "LT-fordamperen (frysemøbler)", "mt-fordamper": "MT-fordamperen (kølediske)"};   /* fra links/qr-koder.csv */
+  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
+  var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen', drift:'Træk i udetemperaturen og se trykkene ændre sig', find:'Skriv et navn, fx «receiver»'};
   var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), FR={}, fane='plan', komp=null, pos={pano:null,yaw:null};
   try{ if(localStorage.getItem('djhPlanFane')==='rd') fane='rd'; }catch(e){}
   function medie(h){ return decodeURIComponent((h.match(/media-name=([^&]*)/)||[])[1]||''); }
-  function ramme(f){ if(FR[f]) return FR[f]; var r=document.createElement('iframe'); r.title=f==='plan'?'Plantegning':'Rørdiagram'; r.src=SRC[f];
+  function findPanel(){ var d=document.createElement('div'); d.className='find';
+    d.innerHTML='<input type="search" placeholder="Søg komponent eller sted" aria-label="Søg komponent eller sted"><ul></ul>';
+    var inp=d.querySelector('input'), ul=d.querySelector('ul');
+    function liste(){ var q=inp.value.trim().toLowerCase(); ul.innerHTML='';
+      Object.keys(TITLER).filter(function(k){ return !q || (TITLER[k]+' '+k).toLowerCase().indexOf(q)>=0; }).forEach(function(k){
+        var li=document.createElement('li'), b=document.createElement('button'); b.type='button';
+        b.innerHTML=''; b.appendChild(document.createTextNode(TITLER[k]+' ')); var s=document.createElement('small'); s.textContent=medie(HASH[k]).replace(/^p[0-9]+_/,''); b.appendChild(s);
+        b.onclick=function(){ komp=null; gaa(HASH[k]); }; li.appendChild(b); ul.appendChild(li); }); }
+    inp.addEventListener('input',liste); liste(); p.appendChild(d); setTimeout(function(){ try{ inp.focus(); }catch(e){} },50); return d; }
+  function ramme(f){ if(FR[f]) return FR[f]; if(f==='find') return FR[f]=findPanel(); var r=document.createElement('iframe'); r.title=f==='plan'?'Plantegning':'Rørdiagram'; r.src=SRC[f];
     r.onload=function(){ mini(f,!p.classList.contains('stor')); meld(true); }; p.appendChild(r); return FR[f]=r; }
   function meld(alt){ var her=Object.keys(HASH).filter(function(k){ return medie(HASH[k])===pos.pano; });
     if(FR.rd && FR.rd.contentWindow) FR.rd.contentWindow.postMessage({djhHer:her,komp:komp},'*');
@@ -84,6 +106,14 @@
   function skjul(){ p.classList.remove('stor'); p.classList.add('skjult'); p.querySelector('.vis').innerHTML='&#x25A2;'; }
   Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.onclick=function(){ visFane(b.dataset.fane); if(p.classList.contains('skjult')) stor(false); }; });
   p.querySelector('.fang').onclick=function(){ stor(true); };
+  /* del dette sted: link med panorama og kigge-retning */
+  p.querySelector('.del').onclick=function(){ var u=location.href.split('#')[0], h='';
+    try{ var f=tour._getRootPlayer(), v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
+      h='#media-name='+encodeURIComponent(md.get('data').label)+(pl.get('class')==='PanoramaPlayer'?'&yaw='+pl.get('yaw').toFixed(1)+'&pitch='+pl.get('pitch').toFixed(1):''); }catch(e){}
+    var t=document.getElementById('djhDelt'), link=u+h;
+    function vis(s){ t.textContent=s; t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; },2500); }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function(){ vis('Link kopieret – send det til en makker'); },function(){ prompt('Kopiér linket:',link); });
+    else prompt('Kopiér linket:',link); };
   p.querySelector('.stoer').onclick=function(){ stor(!p.classList.contains('stor')); };
   p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')) stor(false); else skjul(); };
   bag.onclick=function(){ stor(false); };
@@ -116,6 +146,11 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 #djhOpg .bd{padding:10px 12px 12px}
 #djhOpg .trin{font-size:12.5px;color:#5C6E7E;margin-bottom:2px}
 #djhOpg .opg{font-size:16px;font-weight:700;margin:0 0 8px}
+#djhOpg .spm{margin:6px 0}
+#djhOpg .svarliste{display:flex;flex-direction:column;gap:5px;margin:0 0 8px}
+#djhOpg .svarliste .svar{text-align:left;border:1.5px solid #C9D6E0;padding:6px 9px;font-size:13.5px;background:#fff}
+#djhOpg .svarliste .svar:hover{border-color:#C8287A}
+#djhOpg .svarliste .svar.forkert{border-color:#D62828;color:#D62828;cursor:default}
 #djhOpg .efter{background:#FCE7F3;border-left:3px solid #C8287A;padding:6px 9px;margin:0 0 8px;font-size:13.5px}
 #djhOpg .rk{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #djhOpg .rk button,#djhOpg .rk a{font-size:13px;font-weight:600;padding:6px 11px;border:1px solid #14202B;background:#fff;color:#14202B;text-decoration:none}
@@ -132,7 +167,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 </div>
 <script id="djh-lag-js">
 (function(){
-  var PILE=[], OPG=[{"id": "m01", "titel": "Find vej i maskinrummet", "trin": [{"tekst": "Gå hen til kompressorerne.", "p": "p05_anlaeg05", "yaw": null, "pitch": 0, "margin": 25, "efter": "Her står racket med alle kompressorerne: MT, IT (parallel) og LT."}, {"tekst": "Kig på MT-kompressorerne.", "p": "p05_anlaeg05", "yaw": 21.78, "pitch": -37.35, "margin": 25.0, "efter": "Hvor mange MT-kompressorer er der? Tjek dig selv i rørdiagrammet (E-111 til E-141)."}, {"tekst": "Find receiveren.", "p": "p03_anlaeg03a", "yaw": -1.54, "pitch": 5.82, "margin": 25.0, "efter": "Receiveren samler væske og flashgas. Hvilket trykniveau er der i den? (Se farven i rørdiagrammet.)"}, {"tekst": "Find højtryksventilen.", "p": "p04_anlaeg04a", "yaw": 0.38, "pitch": 26.03, "margin": 25.0, "efter": "Højtryksventilen styrer trykket i gaskøleren. Hvad sker der med trykket efter ventilen?"}, {"tekst": "Find ULS-modulet.", "p": "p02_anlaeg02a", "yaw": -18.46, "pitch": -0.17, "margin": 25.0, "efter": "ULS-modulet har en væskeejektor (E-0101). Find den i rørdiagrammet."}]}, {"id": "m02", "titel": "Følg kølemidlet rundt", "trin": [{"tekst": "Start ved MT-kompressorerne.", "p": "p05_anlaeg05", "yaw": 21.78, "pitch": -37.35, "margin": 25.0, "efter": "MT-kompressoren trykker gassen op på højtryk. I rørdiagrammet er højtrykket rødt."}, {"tekst": "Følg trykgassen op til gaskøleren på taget.", "p": "p08_tag03", "yaw": 150.94, "pitch": -24.52, "margin": 25.0, "efter": "Her afgiver gassen varme til udeluften. Ved transkritisk drift kondenserer CO₂ ikke: gassen bliver kun kølet."}, {"tekst": "Gå ned til højtryksventilen.", "p": "p04_anlaeg04a", "yaw": 0.38, "pitch": 26.03, "margin": 25.0, "efter": "Ventilen drøvler trykket ned fra gaskøleren til receivertrykket (orange). En del af kølemidlet fordamper til flashgas."}, {"tekst": "Find receiveren.", "p": "p03_anlaeg03a", "yaw": -1.54, "pitch": 5.82, "margin": 25.0, "efter": "Væsken samles i bunden og går ud til fordamperne. Flashgassen går til IT-kompressorerne eller gennem bypass-ventilen."}, {"tekst": "Gå ud i butikken til MT-fordamperen.", "p": "p14_butik04", "yaw": -47.53, "pitch": 25.26, "margin": 25.0, "efter": "Ekspansionsventilen før fordamperen drøvler væsken ned på MT-tryk (blå). Kølemidlet optager varme fra kølediskene og fordamper."}, {"tekst": "Find LT-fordamperen ved frysemøblerne.", "p": "p12_butik01", "yaw": -47.8, "pitch": -20.2, "margin": 25.0, "efter": "Her drøvles ned på LT-tryk (lyseblå). Det er anlæggets laveste tryk og temperatur."}, {"tekst": "Slut ved LT-kompressorerne.", "p": "p05_anlaeg05", "yaw": 13.48, "pitch": -0.41, "margin": 25.0, "efter": "LT-kompressorerne løfter gassen fra LT-tryk op til MT-sugetrykket. Så er kredsen sluttet."}]}];   /* fra links/gaa-pile.csv og links/opgaver.csv */
+  var PILE=[], OPG=[{"id": "m01", "titel": "Find vej i maskinrummet", "trin": [{"tekst": "Gå hen til kompressorerne.", "p": "p05_anlaeg05", "yaw": null, "pitch": 0, "margin": 25, "efter": "Her står racket med alle kompressorerne: MT, IT (parallel) og LT.", "spm": "", "svar": "", "forkerte": []}, {"tekst": "Kig på MT-kompressorerne.", "p": "p05_anlaeg05", "yaw": 21.78, "pitch": -37.35, "margin": 25.0, "efter": "Hvor mange MT-kompressorer er der? Tjek dig selv i rørdiagrammet (E-111 til E-141).", "spm": "", "svar": "", "forkerte": []}, {"tekst": "Find receiveren.", "p": "p03_anlaeg03a", "yaw": -1.54, "pitch": 5.82, "margin": 25.0, "efter": "Receiveren samler væske og flashgas. Hvilket trykniveau er der i den? (Se farven i rørdiagrammet.)", "spm": "", "svar": "", "forkerte": []}, {"tekst": "Find højtryksventilen.", "p": "p04_anlaeg04a", "yaw": 0.38, "pitch": 26.03, "margin": 25.0, "efter": "Højtryksventilen styrer trykket i gaskøleren. Hvad sker der med trykket efter ventilen?", "spm": "", "svar": "", "forkerte": []}, {"tekst": "Find ULS-modulet.", "p": "p02_anlaeg02a", "yaw": -18.46, "pitch": -0.17, "margin": 25.0, "efter": "ULS-modulet har en væskeejektor (E-0101). Find den i rørdiagrammet.", "spm": "", "svar": "", "forkerte": []}]}, {"id": "m02", "titel": "Følg kølemidlet rundt", "trin": [{"tekst": "Start ved MT-kompressorerne.", "p": "p05_anlaeg05", "yaw": 21.78, "pitch": -37.35, "margin": 25.0, "efter": "MT-kompressoren trykker gassen op på højtryk. I rørdiagrammet er højtrykket rødt.", "spm": "Hvad sker der med gassen i MT-kompressoren?", "svar": "Tryk og temperatur stiger", "forkerte": ["Gassen bliver til væske", "Trykket falder"]}, {"tekst": "Følg trykgassen op til gaskøleren på taget.", "p": "p08_tag03", "yaw": 150.94, "pitch": -24.52, "margin": 25.0, "efter": "Her afgiver gassen varme til udeluften. Ved transkritisk drift kondenserer CO₂ ikke: gassen bliver kun kølet.", "spm": "Hvorfor kondenserer CO₂ ikke i gaskøleren en varm sommerdag?", "svar": "Gassen er varmere end det kritiske punkt (31 °C)", "forkerte": ["Trykket er for lavt", "Ventilatorerne står stille"]}, {"tekst": "Gå ned til højtryksventilen.", "p": "p04_anlaeg04a", "yaw": 0.38, "pitch": 26.03, "margin": 25.0, "efter": "Ventilen drøvler trykket ned fra gaskøleren til receivertrykket (orange). En del af kølemidlet fordamper til flashgas.", "spm": "Hvad sker der med trykket efter højtryksventilen?", "svar": "Det falder til receivertrykket", "forkerte": ["Det stiger til gaskølertrykket", "Det er uændret"]}, {"tekst": "Find receiveren.", "p": "p03_anlaeg03a", "yaw": -1.54, "pitch": 5.82, "margin": 25.0, "efter": "Væsken samles i bunden og går ud til fordamperne. Flashgassen går til IT-kompressorerne eller gennem bypass-ventilen.", "spm": "Hvad sendes ud til fordamperne fra receiveren?", "svar": "Væske", "forkerte": ["Flashgas", "Olie"]}, {"tekst": "Gå ud i butikken til MT-fordamperen.", "p": "p14_butik04", "yaw": -47.53, "pitch": 25.26, "margin": 25.0, "efter": "Ekspansionsventilen før fordamperen drøvler væsken ned på MT-tryk (blå). Kølemidlet optager varme fra kølediskene og fordamper.", "spm": "Hvad gør ekspansionsventilen foran fordamperen?", "svar": "Drøvler væsken ned på fordampningstrykket", "forkerte": ["Hæver trykket", "Skiller olie fra kølemidlet"]}, {"tekst": "Find LT-fordamperen ved frysemøblerne.", "p": "p12_butik01", "yaw": -47.8, "pitch": -20.2, "margin": 25.0, "efter": "Her drøvles ned på LT-tryk (lyseblå). Det er anlæggets laveste tryk og temperatur.", "spm": "Hvilket trykniveau er det laveste i anlægget?", "svar": "LT", "forkerte": ["MT", "Receiver"]}, {"tekst": "Slut ved LT-kompressorerne.", "p": "p05_anlaeg05", "yaw": 13.48, "pitch": -0.41, "margin": 25.0, "efter": "LT-kompressorerne løfter gassen fra LT-tryk op til MT-sugetrykket. Så er kredsen sluttet.", "spm": "Hvor sender LT-kompressorerne gassen hen?", "svar": "Til MT-kompressorernes sugeside", "forkerte": ["Direkte til gaskøleren", "Til receiveren"]}]}];   /* fra links/gaa-pile.csv og links/opgaver.csv */
   function rod(){ try{ return window.tour && tour._getRootPlayer(); }catch(e){ return null; } }
   function kamera(){ var f=rod(); if(!f) return null; try{ var v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
     if(!md || !pl || pl.get('class')!=='PanoramaPlayer') return null;
@@ -205,16 +240,27 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
     boks.querySelector('.hd b').textContent=opg.titel;
     var n=opg.trin.length;
     if(trin>=n){ bd.innerHTML='<div class="bar"><i style="width:100%"></i></div><p class="ok">✓ Opgaven er løst!</p><p style="margin:0 0 8px">Godt gået. Tal med din makker om svarene på spørgsmålene undervejs.</p>'+
+      (function(){ var q=(laes().quiz||{})[opg.id]; return q&&q.forsoeg?'<p class="trin" style="margin:0 0 8px">Quiz: '+q.rigtige+' rigtige ud af '+q.forsoeg+' svar.</p>':''; })()+
       '<div class="rk"><button type="button" class="igen">Start forfra</button><button type="button" class="andre">Andre opgaver</button></div>';
-      bd.querySelector('.igen').onclick=function(){ trin=0; fundet=false; gemTrin(); vis(); }; bd.querySelector('.andre').onclick=function(){ opg=null; vis(); }; return; }
+      bd.querySelector('.igen').onclick=function(){ trin=0; fundet=false; quizOk={}; var d=laes(); if(d.quiz) delete d.quiz[opg.id]; gem(d); gemTrin(); vis(); }; bd.querySelector('.andre').onclick=function(){ opg=null; vis(); }; return; }
     var s=opg.trin[trin];
     bd.innerHTML='<div class="bar"><i style="width:'+Math.round(100*trin/n)+'%"></i></div><div class="trin">Trin '+(trin+1)+' af '+n+'</div><p class="opg">'+esc(s.tekst)+'</p>'+
-      (fundet?'<p class="ok">✓ Fundet!</p>'+(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':''):'<p class="trin" style="margin:0 0 8px">Brug pilene, plantegningen eller rørdiagrammet nederst til venstre.</p>')+
-      '<div class="rk">'+(fundet?'<button type="button" class="prim videre">Næste trin →</button>':'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
+      (fundet?'<p class="ok">✓ Fundet!</p>'+(quizMangler(s)?quizHtml(s):(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':'')):'<p class="trin" style="margin:0 0 8px">Brug pilene, plantegningen eller rørdiagrammet nederst til venstre.</p>')+
+      '<div class="rk">'+(fundet?(quizMangler(s)?'':'<button type="button" class="prim videre">Næste trin →</button>'):'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
+    Array.prototype.forEach.call(bd.querySelectorAll('.svar'),function(b){ b.onclick=function(){
+      if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true); vis(); }
+      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false); } }; });
     var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
     var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ var x='media-name='+encodeURIComponent(s.p)+(s.yaw!=null?'&yaw='+s.yaw+'&pitch='+s.pitch:''); location.hash=x+'&n='+Date.now(); };
     bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };
   }
+  /* quiz: et spørgsmål efter «Fundet!»; rigtigt svar låser «Næste trin» op */
+  var quizOk={};
+  function quizMangler(s){ return s.spm && s.svar && !quizOk[opg.id+':'+trin]; }
+  function bland(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
+  function quizHtml(s){ return '<p class="spm"><b>Spørgsmål:</b> '+esc(s.spm)+'</p><div class="svarliste">'+
+      bland([{t:s.svar,r:1}].concat(s.forkerte.map(function(f){ return {t:f,r:0}; }))).map(function(o){ return '<button type="button" class="svar" data-r="'+o.r+'">'+esc(o.t)+'</button>'; }).join('')+'</div>'; }
+  function gemPoint(rigtig){ var d=laes(); d.quiz=d.quiz||{}; var q=d.quiz[opg.id]=d.quiz[opg.id]||{rigtige:0,forsoeg:0}; q.forsoeg++; if(rigtig) q.rigtige++; gem(d); }
   function start(o){ opg=o; trin=Math.min(status()[o.id]||0,o.trin.length); fundet=false; vis(); }
   function tjek(k){ if(!opg || fundet || trin>=opg.trin.length || !k) return; var s=opg.trin[trin]; if(k.pano!==s.p) return;
     if(s.yaw!=null){ var a=retning(k.yaw,k.pitch), b=retning(s.yaw,s.pitch), c=Math.max(-1,Math.min(1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])); if(Math.acos(c)/R>s.margin) return; }

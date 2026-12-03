@@ -18,10 +18,14 @@ p{margin:8px 0}ul{margin:6px 0 6px 22px;padding:0}li{margin:3px 0}
 figure{margin:16px 0 4px}figure img{max-width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff}
 figcaption{font-size:13px;color:var(--muted)}
 .kilde{font-size:12.5px;color:var(--muted);margin-top:14px}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.laes{appearance:none;border:1.5px solid var(--teal);background:#fff;color:var(--teal);font:inherit;font-size:14px;font-weight:600;padding:6px 12px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.laes:hover{background:var(--teal);color:#fff}.laes[hidden]{display:none}
+.laeser{background:#FFF3B0;border-radius:3px}
 </style>
 </head>
 <body><div class="wrap">
-<header><h1>PRV<span>Hotspot 19</span></h1></header>
+<header><h1>PRV<span>Hotspot 19</span></h1><button type="button" class="laes" hidden aria-pressed="false">&#x1F50A; Læs op</button></header>
 <div class="kort">
 <h2>Info</h2>
 <p>I CO₂ booster-anlægget beskytter PRV&#x27;erne (Pressure Relief Valves) systemet mod overtryk ved at åbne og aflaste kølemiddel ved for højt tryk. PRV&#x27;erne placeres på kritiske steder som gas cooler, receiver og sugesiden. Alle PRV-afgange samles via store slanger til en fælles PRV-manifold, der leder en eventuel udblæsning sikkert op over taget, hvis en PRV aktiveres. PRV-manifolden gør det også muligt at have flere ventiler installeret, så man kan servicere én PRV uden at miste trykbeskyttelsen.</p>
@@ -29,4 +33,21 @@ figcaption{font-size:13px;color:var(--muted)}
 <figure><img src="info-19-billede.png" alt="Udsnit af P&amp;I-diagrammet"><figcaption>Udsnit af P&amp;I-diagrammet (fra Frederiks tekst)</figcaption></figure>
 </div>
 <div class="kilde">Tekst: Frederiks hotspot-tekst «19 - PRV.docx» (Teams: Advansor CO2 360 tour › Hotspots – Dokumenter). Gengivet uden ændringer.</div>
-</div></body></html>
+</div>
+<script>
+/* oplæsning med browserens danske stemme (Web Speech API); afsnittet, der læses, bliver markeret */
+(function(){
+  var b=document.querySelector('.laes'), S=window.speechSynthesis; if(!S || !window.SpeechSynthesisUtterance) return;
+  b.hidden=false; var koer=false;
+  function stemme(){ var v=S.getVoices().filter(function(x){ return /^da/i.test(x.lang); }); return v[0]||null; }
+  function stop(){ S.cancel(); koer=false; b.innerHTML='&#x1F50A; Læs op'; b.setAttribute('aria-pressed','false');
+    Array.prototype.forEach.call(document.querySelectorAll('.laeser'),function(e){ e.classList.remove('laeser'); }); }
+  b.onclick=function(){ if(koer){ stop(); return; } koer=true; b.innerHTML='&#x23F9; Stop'; b.setAttribute('aria-pressed','true');
+    var dele=[document.querySelector('h1')].concat(Array.prototype.slice.call(document.querySelectorAll('.kort h2,.kort p,.kort li'))), v=stemme();
+    dele.forEach(function(el,i){ var u=new SpeechSynthesisUtterance(el.textContent); u.lang='da-DK'; if(v) u.voice=v; u.rate=0.95;
+      u.onstart=function(){ Array.prototype.forEach.call(document.querySelectorAll('.laeser'),function(e){ e.classList.remove('laeser'); }); el.classList.add('laeser'); };
+      if(i===dele.length-1) u.onend=stop; S.speak(u); }); };
+  window.addEventListener('pagehide',function(){ S.cancel(); });
+})();
+</script>
+</body></html>
