@@ -1,4 +1,4 @@
-LINKS – alle henvisninger mellem tur, 2D, 3D, QR-koder og rørdiagram
+﻿LINKS – alle henvisninger mellem tur, 2D, 3D, QR-koder og rørdiagram
 ======================================================================
 
 Alle tabeller kan åbnes i Excel. Kolonnerne er adskilt med semikolon (;).
@@ -21,6 +21,18 @@ rordiagram-til-tur.csv
   komponent  navnet i rørdiagrammet (fx E-111, B-612A)
   qr-kode    en kode fra qr-koder.csv
   Komponenter, der ikke står her, får ingen tur-knap.
+
+plantegning.csv
+  Punkterne på kortet (plantegningen) i turen og på 2D/plantegning.html.
+  panorama   panoramaets navn i 3DVista
+  navn       teksten, der vises, når man peger på punktet
+  x/y        placering på kortet i pixel (billedet er 2048 x 953)
+  retning    hvilken vej panoramaets start peger på kortet (grader) – bruges til synskeglen
+  kode       tom = et almindeligt punkt (●), der går til panoramaets start.
+             Udfyldt med en kode fra qr-koder.csv = et «stå ved»-punkt (◆), der går
+             til komponenten og kigger på den (fx gaskoeler, mt-fordamper).
+  tryk       farven på ◆: hoj (rød), rec (orange), mt (blå) eller lt (lyseblå)
+  Placeringerne på taget, på loftet og i butikken er skønnet – ret gerne x/y.
 
 Mapper på hjemmesiden (site/)
   tur/   3DVista-turen

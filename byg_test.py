@@ -241,14 +241,22 @@ def plantegning(tur, d2, qr):
                 w.writerow([r['panorama'], navne[r['panorama']], str(r['x']).replace('.', ','), str(r['y']).replace('.', ','), str(r['retning']).replace('.', ',')])
         print(f'  plantegning: skrev {csvf.name} ud fra turens afstande (skønnet placering – ret gerne)')
     tal = lambda v: float((v or '0').replace(',', '.'))
-    punkter = []
+    punkter, steder = [], []
+    koder = {q['kode'].strip() for q in qr}
     for r in tabel('plantegning.csv'):
         pn = r['panorama'].strip()
+        kode = (r.get('kode') or '').strip()
+        if kode:                                          # «stå ved»-punkt: går til en QR-kode (panorama + retning)
+            if kode not in koder:
+                print(f'  plantegning: ukendt kode {kode!r} (står ikke i qr-koder.csv)'); continue
+            steder.append({'k': kode, 'p': pn, 'navn': r['navn'].strip(), 'x': tal(r['x']), 'y': tal(r['y']), 't': (r.get('tryk') or '').strip()})
+            continue
         ser = [q['titel'].strip() for q in qr if q['panorama'].strip() == pn and not (q.get('hotspot') or '').strip()]
         punkter.append({'p': pn, 'navn': r['navn'].strip(), 'x': tal(r['x']), 'y': tal(r['y']), 'r': tal(r['retning']), 'ser': ser})
     shutil.copy2(billede, d2 / 'plantegning.jpg')
-    (d2 / 'plantegning.html').write_text(PLAN_SIDE.replace('__PUNKTER__', json.dumps(punkter, ensure_ascii=False)), encoding='utf8')
-    return len(punkter)
+    (d2 / 'plantegning.html').write_text(PLAN_SIDE.replace('__PUNKTER__', json.dumps(punkter, ensure_ascii=False))
+                                         .replace('__STEDER__', json.dumps(steder, ensure_ascii=False)), encoding='utf8')
+    return len(punkter) + len(steder)
 
 PLAN_SIDE = r"""<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plantegning – maskinrummet</title>
@@ -258,6 +266,7 @@ svg{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none;user-se
 .pkt{cursor:pointer} .pkt circle.ring{fill:#fff;stroke:#14202B;stroke-width:2.5} .pkt text{font-weight:700;font-size:13px;fill:#14202B;text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .pkt:hover circle.ring,.pkt:focus circle.ring{fill:#FCE7F3;stroke:#C8287A} .pkt.her circle.ring{fill:#C8287A;stroke:#fff} .pkt.her text{fill:#fff}
 #kegle{fill:#C8287A;opacity:.35;pointer-events:none}
+.sted{cursor:pointer} .sted path{stroke:#fff} .sted:hover path,.sted:focus path{stroke:#C8287A} .sted.naer path{stroke:#C8287A}
 #rum{fill:none;stroke:#C8287A;stroke-width:3;stroke-dasharray:7 5;pointer-events:none}
 .tip{position:fixed;display:none;pointer-events:none;max-width:260px;background:#0f172ae8;color:#f8fafc;padding:7px 10px;border-radius:7px;font-size:12.5px;box-shadow:0 6px 18px #0006}
 .tip b{color:#FCD34D} .tip .k{color:#F9A8D4;font-weight:600;margin-top:3px}
@@ -266,12 +275,14 @@ svg{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none;user-se
 html.mini .knap,html.mini .kilde,html.mini .tip{display:none!important}
 </style></head><body>
 <svg id="s" role="img" aria-label="Plantegning med turens punkter i maskinrummet"><image href="plantegning.jpg" x="0" y="0" width="2048" height="953"/>
-<rect id="rum" x="525" y="108" width="111" height="118" rx="4"/><g id="g"></g><path id="kegle" d=""/></svg>
+<rect id="rum" x="525" y="108" width="111" height="118" rx="4"/><g id="g"></g><g id="gs"></g><path id="kegle" d=""/></svg>
 <div class="knap"><button id="ind" title="Zoom ind">+</button><button id="ud" title="Zoom ud">−</button><button id="alt" title="Maskinrummet / hele kortet">⤢</button></div>
-<div class="kilde">Kort: videncentrets 360-tur (DJHOversigt). Punkternes placering er skønnet ud fra turen.</div>
+<div class="kilde">● sted i turen · ◆ stå ved en komponent (farve = trykniveau) · Kort: videncentrets 360-tur (DJHOversigt). Placeringerne er skønnet.</div>
 <div class="tip" id="tip"></div>
 <script>
 var PUNKTER=__PUNKTER__;
+var STEDER=__STEDER__;   /* «stå ved»-punkter: rækker med kode i links/plantegning.csv */
+var TRYK={hoj:"#D62828",rec:"#E58A00",mt:"#1F5FA8",lt:"#16A6C9"};
 var Q=new URLSearchParams(location.search); if(Q.get('mini')==='1') document.documentElement.classList.add('mini');
 var svg=document.getElementById('s'), g=document.getElementById('g'), tip=document.getElementById('tip'), kegle=document.getElementById('kegle'), NS='http://www.w3.org/2000/svg';
 /* visning: start i maskinrummet, «hele kortet» viser alt */
@@ -284,6 +295,8 @@ function skaler(){ var r=svg.getBoundingClientRect(); K=Math.max(VB.w/(r.width||
   R=Math.min(11,0.45*28/K); var rr=Math.max(R,2.5);
   Array.prototype.forEach.call(svg.querySelectorAll('.pkt'),function(a){ a.querySelector('circle').setAttribute('r',(rr*K).toFixed(2)); a.querySelector('circle').style.strokeWidth=(Math.min(2.5,rr/3)*K)+'px';
     var t=a.querySelector('text'); t.style.fontSize=(rr*1.18*K)+'px'; t.style.display=R<5.5?'none':''; });
+  Array.prototype.forEach.call(svg.querySelectorAll('.sted'),function(a){ var x=+a.dataset.x, y=+a.dataset.y, d=Math.max(R*0.7,2.8)*K, p=a.querySelector('path');
+    p.setAttribute('d','M'+x+','+(y-d)+' L'+(x+d)+','+y+' L'+x+','+(y+d)+' L'+(x-d)+','+y+' Z'); p.style.strokeWidth=(Math.min(2,Math.max(R*0.8,3)/3)*K)+'px'; });
   document.getElementById('rum').style.strokeWidth=(3*K)+'px'; document.getElementById('rum').style.strokeDasharray=(7*K)+' '+(5*K); if(sidstePos) tegnPos(sidstePos); }
 function zoom(f,cx,cy){ var nw=Math.max(80,Math.min(2400,VB.w*f)), k=nw/VB.w; setVB({x:cx-(cx-VB.x)*k,y:cy-(cy-VB.y)*k,w:nw,h:VB.h*k}); }
 function pt(e){ var r=svg.getBoundingClientRect(), s=Math.max(VB.w/r.width,VB.h/r.height), ox=(r.width*s-VB.w)/2, oy=(r.height*s-VB.h)/2; return [VB.x-ox+(e.clientX-r.left)*s, VB.y-oy+(e.clientY-r.top)*s]; }
@@ -313,11 +326,27 @@ PUNKTER.forEach(function(p,i){
   a.addEventListener('pointerleave',function(){ tip.style.display='none'; });
   g.appendChild(a); EL[p.p]=[a,p];
 });
+/* «stå ved»-punkterne: klik = gå til komponenten i turen (panorama + retning fra qr-koder.csv) */
+var gs=document.getElementById('gs'), STED_EL=[];
+STEDER.forEach(function(s){
+  var a=document.createElementNS(NS,'g'); a.setAttribute('class','sted'); a.setAttribute('tabindex','0'); a.setAttribute('role','button');
+  a.setAttribute('aria-label','Stå ved '+s.navn); a.dataset.x=s.x; a.dataset.y=s.y;
+  a.innerHTML='<path fill="'+(TRYK[s.t]||'#14202B')+'" d=""/>';
+  function gaa(){ if(drag&&drag.moved) return; if(parent!==window) parent.postMessage({djhTur:s.k},'*'); }
+  a.addEventListener('click',gaa); a.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); gaa(); } });
+  a.addEventListener('pointermove',function(e){ if(drag&&drag.moved) return;
+    tip.innerHTML='<b>Stå ved: '+s.navn+'</b><div class="k">Klik: gå derhen i 360-turen</div>';
+    tip.style.display='block'; var x=e.clientX+14, y=e.clientY+12; if(x+tip.offsetWidth>innerWidth-4) x=e.clientX-tip.offsetWidth-12; if(y+tip.offsetHeight>innerHeight-4) y=e.clientY-tip.offsetHeight-10;
+    tip.style.left=x+'px'; tip.style.top=y+'px'; });
+  a.addEventListener('pointerleave',function(){ tip.style.display='none'; });
+  gs.appendChild(a); STED_EL.push([a,s]);
+});
 skaler(); window.addEventListener('resize',skaler);
 /* turen melder, hvor man står og hvilken vej man kigger: punktet lyser, og en kegle viser synsretningen */
 window.addEventListener('message',function(e){ var m=e.data; if(!m || !m.djhPos) return; sidstePos=m.djhPos; tegnPos(m.djhPos); });
 function tegnPos(pos){ var m={djhPos:pos};
   Object.keys(EL).forEach(function(k){ EL[k][0].classList.toggle('her',k===m.djhPos.pano); });
+  STED_EL.forEach(function(v){ v[0].classList.toggle('naer',v[1].p===m.djhPos.pano); });
   var h=EL[m.djhPos.pano]; if(!h){ kegle.setAttribute('d',''); return; }
   var p=h[1], a=(p.r+(m.djhPos.yaw||0))*Math.PI/180, b=35*Math.PI/180, L=(Math.max(R,2.5)*3+14)*K;
   function q(v){ return (p.x+L*Math.sin(v)).toFixed(1)+','+(p.y-L*Math.cos(v)).toFixed(1); }

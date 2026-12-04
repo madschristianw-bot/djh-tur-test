@@ -1,6 +1,27 @@
-﻿panorama;navn;x;y;retning
-p01_anlaeg01a;Indgangen;602,1;200,0;0,0
-p02_anlaeg02a;Ved ULS-modulet;561,9;208,1;281,1
-p03_anlaeg03a;Ved receiveren;561,1;174,2;268,7
-p04_anlaeg04a;Ved højtryksventilen;562,4;146,0;270,2
-p05_anlaeg05;Ved kompressorerne;564,8;116,0;273,0
+﻿panorama;navn;x;y;retning;kode;tryk
+p01_anlaeg01a;Indgangen;602,1;200,0;0,0;;
+p02_anlaeg02a;Ved ULS-modulet;561,9;208,1;281,1;;
+p03_anlaeg03a;Ved receiveren;561,1;174,2;268,7;;
+p04_anlaeg04a;Ved højtryksventilen;562,4;146,0;270,2;;
+p05_anlaeg05;Ved kompressorerne;564,8;116,0;273,0;;
+p06_tag01;Taget – ved trappen;472;668;0;;
+p07_tag02;Taget – midt på;472;760;0;;
+p08_tag03;Taget – ved gaskøleren;360;829;0;;
+p09_overbutik01;Loftet – gangen;470;240;0;;
+p10_overbutik02;Loftet over kølerum;335;320;0;;
+p11_overbutik03;Loftet over kølerum – inde;335;470;0;;
+p12_butik01;Butikken – frysemøblerne;1300;460;0;;
+p13_butik03;Butikken – midtergangen;1460;560;0;;
+p14_butik04;Butikken – kølediskene;1360;375;0;;
+p05_anlaeg05;MT-kompressorerne;598;118;;mt-kompressor;mt
+p05_anlaeg05;LT-kompressorerne;622;118;;lt-kompressor;lt
+p05_anlaeg05;IT-kompressorerne (parallel);598;136;;it-kompressor;hoj
+p05_anlaeg05;Instrumentmanifolden;622;136;;instrumentmanifold;mt
+p04_anlaeg04a;Højtryksventilen;598;154;;hojtryksventil;hoj
+p04_anlaeg04a;Bypass-ventil (flashgas);622;154;;bypass;rec
+p03_anlaeg03a;Receiveren;598;176;;receiver;rec
+p02_anlaeg02a;ULS-modulet;598;207;;uls;rec
+p08_tag03;Gaskøleren;300;829;;gaskoeler;hoj
+p08_tag03;De-superheateren;420;829;;de-superheater;hoj
+p12_butik01;LT-fordamperen (frysemøbler);1420;425;;lt-fordamper;lt
+p14_butik04;MT-fordamperen (kølediske);1300;343;;mt-fordamper;mt

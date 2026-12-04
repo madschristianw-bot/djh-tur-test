@@ -17,3 +17,10 @@ E-0101;uls;Væskeejektor i ULS-modulet
 V-622;hojtryksventil;Højtryksventil (bekræftet i Frederiks hotspot-tekst 05)
 E-611;gaskoeler;Gaskøler på taget (Frederiks hotspot-tekst 16)
 E-750;de-superheater;De-superheater på taget (Frederiks hotspot-tekst 20)
+MT;mt-fordamper;MT-fordamper (kølediske i butikken)
+B-MT;mt-fordamper;Magnetventil foran MT-fordamperen
+LT;lt-fordamper;LT-fordamper (frysemøbler i butikken)
+B-LT;lt-fordamper;Magnetventil foran LT-fordamperen
+I-631;instrumentmanifold;Manometer Po – skønnet: sidder i instrumentmanifolden
+I-641;instrumentmanifold;Manometer Po/Pc – skønnet: sidder i instrumentmanifolden
+I-612;instrumentmanifold;Manometer Pc – skønnet: sidder i instrumentmanifolden
