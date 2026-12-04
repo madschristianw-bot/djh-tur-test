@@ -21,9 +21,47 @@ SITE = HER / 'site'
 KILDER = HER / 'kilder'
 STD_TUR = pathlib.Path(os.environ.get('APPDATA', '')) / 'tdv.show' / 'Local Store' / '1F1FF2F0-16B9-C2B4-41B1-5EFEDFF073C0' / 'export'
 
-def tabel(navn):
+def tabel(navn, oversaet=True):
     f = LINKS / navn
-    return list(csv.DictReader(f.read_text(encoding='utf-8-sig').splitlines(), delimiter=';')) if f.exists() else []
+    rows = list(csv.DictReader(f.read_text(encoding='utf-8-sig').splitlines(), delimiter=';')) if f.exists() else []
+    if oversaet and navn in OVERSAET:
+        for r in rows:
+            oversaet_raekke(r, *OVERSAET[navn])
+    return rows
+
+# ── navnetabellen (links/panoramaer.csv): test-turens panoramanavne -> den ægte turs navne ──
+# Alle tabeller skriver test-turens navne. Når den ægte tur kommer, udfyldes kolonnen «aegte» (og evt. «drej»,
+# hvis billedet er drejet: ny yaw = gammel yaw + drej). Så passer alle steder uden at rette i de andre tabeller.
+OVERSAET = {                                   # tabel: (panorama-kolonner, yaw-kolonne, kort-retning-kolonne)
+    'qr-koder.csv':    (('panorama',), 'yaw', None),
+    'plantegning.csv': (('panorama',), None, 'retning'),
+    'opgaver.csv':     (('panorama',), 'yaw', None),
+    'gaa-pile.csv':    (('fra', 'til'), 'yaw', None),
+}
+_NAVNE = None
+def navne():
+    global _NAVNE
+    if _NAVNE is None:
+        _NAVNE = {}
+        for r in tabel('panoramaer.csv', oversaet=False):
+            t = (r.get('test') or '').strip()
+            if t:
+                _NAVNE[t] = ((r.get('aegte') or '').strip() or t, float((r.get('drej') or '0').strip().replace(',', '.') or 0))
+    return _NAVNE
+
+def oversaet_raekke(r, kolonner, yawk, retk):
+    n = navne()
+    if not n: return
+    foer = (r.get(kolonner[0]) or '').strip()
+    for k in kolonner:
+        v = (r.get(k) or '').strip()
+        if v in n: r[k] = n[v][0]
+    drej = n.get(foer, (None, 0))[1]
+    if drej:
+        if yawk and (r.get(yawk) or '').strip():
+            r[yawk] = f"{(float(r[yawk].replace(',', '.')) + drej + 180) % 360 - 180:g}"
+        if retk and (r.get(retk) or '').strip():
+            r[retk] = f"{(float(r[retk].replace(',', '.')) - drej) % 360:g}"
 
 def titel(f):
     m = re.search(r'<title>(.*?)</title>', f.read_text(encoding='utf8', errors='ignore'), re.S)
@@ -131,6 +169,8 @@ def main():
     ix = dt / 'index.htm'
     ti = ix.read_text(encoding='utf8')
     titler = {r['kode'].strip(): (r.get('titel') or r['kode']).strip() for r in tabel('qr-koder.csv') if r.get('kode', '').strip() in hashes}
+    shutil.copy2(HER / 'lag' / 'djh-bro.js', dt / 'djh-bro.js')     # broen til 3DVista: indlæses før kort, opgaver og login
+    ti = ti.replace('</body>', '<script src="djh-bro.js"></script>\n</body>', 1)
     ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)).replace('__TITLER__', json.dumps(titler, ensure_ascii=False)) + '</body>', 1)
     pile, opg = gaa_pile(), opgaver()
     opgjson = json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin'])} for o in opg}, ensure_ascii=False)
@@ -429,11 +469,9 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 <script id="djh-lag-js">
 (function(){
   var PILE=__PILE__, OPG=__OPG__;   /* fra links/gaa-pile.csv og links/opgaver.csv */
-  function rod(){ try{ return window.tour && tour._getRootPlayer(); }catch(e){ return null; } }
-  function kamera(){ var f=rod(); if(!f) return null; try{ var v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
-    if(!md || !pl || pl.get('class')!=='PanoramaPlayer') return null;
-    return {pano:md.get('data')?md.get('data').label:null, yaw:+pl.get('yaw')||0, pitch:+pl.get('pitch')||0, hfov:+pl.get('hfov')||90}; }catch(e){ return null; } }
-  function gaaTil(pano){ location.hash='media-name='+encodeURIComponent(pano)+'&n='+Date.now(); }
+  var B=window.DJHBro;   /* broen til 3DVista (tur/djh-bro.js) */
+  function kamera(){ var s=B.sted(); return s && s.panorama ? s : null; }
+  function gaaTil(pano){ B.gaa(pano); }
   var R=Math.PI/180;
   function retning(yaw,pitch){ return [Math.cos(pitch*R)*Math.sin(yaw*R), Math.sin(pitch*R), Math.cos(pitch*R)*Math.cos(yaw*R)]; }
 
@@ -460,10 +498,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
       A.push([X,Y,1,0,0,0,-u*X,-u*Y]); bv.push(u); A.push([0,0,0,X,Y,1,-v*X,-v*Y]); bv.push(v); }
     var h=loes(A,bv); if(!h) return null;
     return 'matrix3d('+[h[0],h[3],0,h[6], h[1],h[4],0,h[7], 0,0,1,0, h[2],h[5],0,1].join(',')+')'; }
-  var LR=null, LRt=0;
-  function lærred(){ var nu=Date.now(); if(!LR || nu-LRt>1000){ LRt=nu; var bedst=null, A=0;
-      Array.prototype.forEach.call(document.querySelectorAll('#viewer canvas'),function(c){ var r=c.getBoundingClientRect(); if(r.width*r.height>A){ A=r.width*r.height; bedst=r; } });
-      LR=bedst||document.body.getBoundingClientRect(); } return LR; }
+  function lærred(){ return B.billede(); }
   function tegnPile(k){
     var vr=lærred(), W=vr.width, Hh=vr.height, fo=(W/2)/Math.tan((k?k.hfov:90)*R/2);
     var cy=k?Math.cos(k.yaw*R):1, sy=k?Math.sin(k.yaw*R):0, cp=k?Math.cos(k.pitch*R):1, sp=k?Math.sin(k.pitch*R):0;
@@ -482,10 +517,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   }
   /* når turen viser et vindue (2D-model, info m.m.), skjules pile, opgaveboks og kort */
   var vinduT=0;
-  function vindue(){ var nu=Date.now(); if(nu-vinduT<400) return; vinduT=nu; var aaben=false;
-    Array.prototype.forEach.call(document.querySelectorAll('#viewer iframe'),function(fr){ var r=fr.getBoundingClientRect();
-      if(r.width>60 && r.height>60 && getComputedStyle(fr).visibility!=='hidden'){ var el=fr, synlig=true; while(el && el!==document.body){ var cs=getComputedStyle(el); if(cs.display==='none'||cs.opacity==='0'){ synlig=false; break; } el=el.parentElement; } if(synlig) aaben=true; } });
-    document.body.classList.toggle('djhVindue',aaben); }
+  function vindue(){ var nu=Date.now(); if(nu-vinduT<400) return; vinduT=nu; document.body.classList.toggle('djhVindue',B.vindueAabent()); }
 
   /* ── opgaveboks: et trin ad gangen; trinnet er løst, når man står det rigtige sted og kigger den rigtige vej ── */
   var boks=document.getElementById('djhOpg'), bd=boks.querySelector('.bd'), NOGLE='djh360:co2-rack', opg=null, trin=0, fundet=false;
@@ -516,7 +548,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
       if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true); vis(); }
       else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false); } }; });
     var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
-    var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ var x='media-name='+encodeURIComponent(s.p)+(s.yaw!=null?'&yaw='+s.yaw+'&pitch='+s.pitch:''); location.hash=x+'&n='+Date.now(); };
+    var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ B.gaa(s.p,s.yaw,s.pitch); };
     bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };
   }
   /* quiz: et spørgsmål efter «Fundet!»; rigtigt svar låser «Næste trin» op */
@@ -533,7 +565,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function stopGuide(){ if(SS) SS.cancel(); if(guide) clearTimeout(guide.t); guide=null; opg=null; vis(); }
   function guideTrin(){ var g=guide; if(!g) return; if(SS) SS.cancel(); clearTimeout(g.t);
     if(g.i>=g.o.trin.length){ visGuide(true); return; }
-    var s=g.o.trin[g.i]; location.hash='media-name='+encodeURIComponent(s.p)+(s.yaw!=null?'&yaw='+s.yaw+'&pitch='+s.pitch:'')+'&n='+Date.now();
+    var s=g.o.trin[g.i]; B.gaa(s.p,s.yaw,s.pitch);
     visGuide(); var tale=s.tekst.replace(/[.]$/,'')+'. '+(s.efter||'');
     if(SS && window.SpeechSynthesisUtterance){ var u=new SpeechSynthesisUtterance(tale); u.lang='da-DK'; var v=stemme(); if(v) u.voice=v; u.rate=0.95;
       u.onend=function(){ if(guide===g && !g.pause) g.t=setTimeout(function(){ g.i++; guideTrin(); },1800); }; setTimeout(function(){ if(guide===g) SS.speak(u); },900); }
@@ -640,6 +672,7 @@ PLAN_TUR = """
 <div id="djhPlanBag"></div><div id="djhDelt" role="status"></div>
 <script id="djh-plan-js">
 (function(){
+  var B=window.DJHBro;   /* broen til 3DVista (tur/djh-bro.js) */
   var HASH=__HASH__;   /* fra links/qr-koder.csv */
   var TITLER=__TITLER__;   /* fra links/qr-koder.csv */
   var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
@@ -672,9 +705,7 @@ PLAN_TUR = """
   Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.onclick=function(){ visFane(b.dataset.fane); if(p.classList.contains('skjult')) stor(false); }; });
   p.querySelector('.fang').onclick=function(){ stor(true); };
   /* del dette sted: link med panorama og kigge-retning */
-  p.querySelector('.del').onclick=function(){ var u=location.href.split('#')[0], h='';
-    try{ var f=tour._getRootPlayer(), v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
-      h='#media-name='+encodeURIComponent(md.get('data').label)+(pl.get('class')==='PanoramaPlayer'?'&yaw='+pl.get('yaw').toFixed(1)+'&pitch='+pl.get('pitch').toFixed(1):''); }catch(e){}
+  p.querySelector('.del').onclick=function(){ var u=location.href.split('#')[0], h=B.hash(B.sted());
     var t=document.getElementById('djhDelt'), link=u+h;
     function vis(s){ t.textContent=s; t.style.display='block'; clearTimeout(t.__t); t.__t=setTimeout(function(){ t.style.display='none'; },2500); }
     if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(function(){ vis('Link kopieret – send det til en makker'); },function(){ prompt('Kopiér linket:',link); });
@@ -683,13 +714,13 @@ PLAN_TUR = """
   p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')) stor(false); else skjul(); };
   bag.onclick=function(){ stor(false); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && p.classList.contains('stor')) stor(false); });
-  function gaa(h){ location.hash=h.replace(/^#/,'')+'&n='+Date.now(); stor(false); }   /* turen skifter sted ved hashchange; n gør hver adresse ny */
+  function gaa(h){ B.gaaHash(h); stor(false); }
   window.addEventListener('message',function(e){ var m=e.data; if(!m) return;
     if(m.djhTur && HASH[m.djhTur]){ komp=m.komp; gaa(HASH[m.djhTur]); }
     else if(m.djhPano){ komp=null; gaa('#media-name='+encodeURIComponent(m.djhPano)); } });
   /* hvor står man, og hvilken vej kigger man? (spørger turen fire gange i sekundet) */
-  setInterval(function(){ try{ var f=window.tour&&tour._getRootPlayer(); if(!f) return; var v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
-    var n={pano:md&&md.get('data')?md.get('data').label:null, yaw:pl&&pl.get('class')==='PanoramaPlayer'?Math.round(pl.get('yaw')):null};
+  setInterval(function(){ try{ var s=B.sted(); if(!s) return;
+    var n={pano:s.pano, yaw:s.yaw!=null?Math.round(s.yaw):null};
     if(n.pano!==pos.pano){ if(pos.pano!==null) komp=null; pos=n; meld(); } else if(n.yaw!==pos.yaw){ pos=n; if(FR.plan&&FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); } }catch(e){} },250);
   /* vis kortet, når turen er indlæst (skjult på små skærme, indtil man åbner det) */
   window.addEventListener('load',function(){ setTimeout(function(){ if(innerWidth>640) stor(false); else skjul(); },1500); });

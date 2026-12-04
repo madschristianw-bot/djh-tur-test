@@ -34,6 +34,12 @@ plantegning.csv
   tryk       farven på ◆: hoj (rød), rec (orange), mt (blå) eller lt (lyseblå)
   Placeringerne på taget, på loftet og i butikken er skønnet – ret gerne x/y.
 
+panoramaer.csv  (navnetabellen – bruges ved flytning til den ægte tur, se FLYTNING_JANUAR.md)
+  test       test-turens panoramanavn (det, alle de andre tabeller skriver)
+  aegte      navnet i den ægte tur. Tom = samme navn
+  drej       grader, hvis billedet er drejet: ny yaw = gammel yaw + drej. Tom = 0
+  Alle andre tabeller oversættes automatisk. Tjek med:  python -I flyttetjek.py "<eksportmappe>"
+
 Mapper på hjemmesiden (site/)
   tur/   3DVista-turen
   2D/    2D-modellerne og rørdiagrammet

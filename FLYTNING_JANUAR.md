@@ -1,0 +1,85 @@
+# Flytning til den ægte 3DVista-tur (januar 2027)
+
+Laget oven på turen bliver ved med at virke, når test-turen udskiftes med den ægte. Det gælder kort, rørdiagram, opgaver, QR-koder, login og lærerside. Turen bygges i 3DVista, og laget lægges ovenpå med `byg_test.py`.
+
+**Du skal bruge:**
+- de originale 360-filer
+- 3DVista Pro-licensen
+- denne mappe (`3Dvista tour test`)
+- Python
+
+**Det tager ca.:** 1 time oven i selve arbejdet i 3DVista.
+
+## Sådan hænger det sammen
+
+| Del | Hvor | Rettes ved flytning? |
+|---|---|---|
+| Steder i turen (panorama + retning) | `links/qr-koder.csv`, `plantegning.csv`, `opgaver.csv` | Nej. De skriver test-turens navne |
+| Oversættelse test → ægte | `links/panoramaer.csv` | **Ja**, kolonnen `aegte` (og evt. `drej`) |
+| Alle kald til 3DVistas JavaScript | `lag/djh-bro.js` | Kun hvis 3DVista har ændret sig (se trin 8) |
+| Tjek af det hele | `flyttetjek.py` | Køres, indtil der er 0 fejl |
+
+## Trin for trin
+
+**1. Byg turen i 3DVista (Mads)**
+- Én panorama pr. standplads.
+- Giv panoramaerne gode navne, fx `p05_anlaeg05` eller «Maskinrum 5».
+- Gå-pile og klik-knapper laves i 3DVista.
+- Web-vinduer (2D/3D-modeller) skal have **relative** adresser, fx `kompressor.html`, ikke `C:\…`. Se `3Dvista/test/3DVISTA_NOTER.md`.
+- Brug gerne samme opdeling som test-turen: maskinrum (5), tag (3), loft (3) og butik (3).
+
+**2. Hotspots med navn (valgfrit)**
+- QR-koder kan åbne et hotspot med det samme (kolonnen `hotspot` i `qr-koder.csv`). Det kræver, at hotspottet har præcis samme navn i den ægte tur.
+- Bruger vi de datadrevne hotspots igen: kør `360-ture/_scripts/byg_hotspots.py` på den nye `.vtp` og tjek med `valider_vtp.py`.
+
+**3. Eksportér turen**
+- Brug 3DVistas *Publish* til en mappe, fx `C:\DJH\co2-tur-export`. Mappen skal indeholde `index.htm` og `script_general.js`.
+
+**4. Se, hvad der mangler**
+```powershell
+python -I flyttetjek.py "C:\DJH\co2-tur-export" --liste
+```
+`--liste` viser alle panoramaer og hotspots i den nye tur. Fejlene viser, hvilke steder der ikke findes.
+
+**5. Udfyld navnetabellen `links/panoramaer.csv`** (åbn i Excel)
+- `test`: test-turens navn (står der allerede).
+- `aegte`: navnet i den ægte tur. Tom = samme navn.
+- `drej`: kun hvis billedet er drejet i forhold til test-turen. Ny yaw = gammel yaw + drej. Find den ved at kigge på samme komponent i begge ture og trække den ene yaw fra den anden.
+- Kør `flyttetjek.py` igen, indtil der er 0 fejl.
+
+**6. Tjek retningerne**
+- Byg (trin 7) og klik på hvert ◆ på kortet og hver komponent i rørdiagrammet. Kigger turen ikke på komponenten, rettes `yaw`/`pitch` i `qr-koder.csv`.
+- Det samme gælder opgavernes trin i `opgaver.csv`.
+- «Del dette sted» (🔗 på kortet) kopierer et link med det panorama og den retning, du står i lige nu. Tallene kan sættes direkte ind.
+
+**7. Byg**
+```powershell
+python -I byg_test.py "C:\DJH\co2-tur-export"
+```
+- Eksporten gemmes som ny kopi i `kilder/tur`. Derefter er `python -I byg_test.py` uden mappe nok.
+
+**8. Afprøv lokalt** (på en computer)
+```powershell
+cd site; python -I -m http.server 8765
+```
+- Åbn `http://localhost:8765/tur/index.htm` og tjek:
+  - Kortet følger med, når du går rundt (punktet lyser, keglen drejer).
+  - Klik på ● og ◆ på kortet og på komponenter i rørdiagrammet.
+  - En opgave kan løses, «Vis vej» virker, og en QR-adresse åbner det rigtige sted.
+  - Login og lærerside (Firebase skal kende `localhost`, det gør den).
+- **Virker kortet slet ikke?** Åbn browserens konsol (F12) og skriv `DJHBro.sted()`.
+  - Giver det `null`, mens turen vises, har 3DVista ændret sit JavaScript. Ret i `lag/djh-bro.js` (kun den fil).
+
+**9. Kortet**
+- Ret punkternes `x`/`y` i `links/plantegning.csv`, hvis standpladserne er flyttet.
+- Ret `retning`, hvis synskeglen peger forkert. Den drejes automatisk med `drej` fra trin 5.
+
+**10. Udgiv**
+- Commit og push → GitHub Pages som test.
+- Til DJH: IT lægger mappen `site/` på skolens server. Tilføj den nye adresse i Firebase under *Authentication → Settings → Authorized domains*.
+
+## Hvis noget går galt
+- **Kun advarsler fra flyttetjek:** fx et nyt panorama uden punkt på kortet. Turen virker, men tilføj gerne punktet i `plantegning.csv`.
+- **«panoramaet findes ikke»:** stavefejl eller manglende række i `panoramaer.csv`. Store/små bogstaver og mellemrum tæller.
+- **«web-vindue med absolut sti»:** ret adressen i 3DVista til et relativt filnavn, og eksportér igen.
+- **QR-koderne er trykt:** adresserne (`…/qr/<kode>/`) ændrer sig ikke. De går bare til det nye sted, så trykte ark kan genbruges.
