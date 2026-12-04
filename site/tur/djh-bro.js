@@ -5,7 +5,7 @@
 
    DJHBro.sted()          -> {pano, yaw, pitch, hfov, panorama:true/false} eller null (turen ikke klar)
    DJHBro.gaa(pano,yaw,pitch) går til et panorama (yaw/pitch kan udelades)
-   DJHBro.gaaHash(h)      går til en 3DVista-adresse (#media-name=…&yaw=…)
+   DJHBro.gaaHash(h)      går til en 3DVista-adresse (#media-name=…&yaw=…); kameraet sættes til yaw/pitch
    DJHBro.hash(sted)      laver adressen til et sted (bruges til «Del dette sted»)
    DJHBro.billede()       rektanglet, som 360-billedet tegnes i
    DJHBro.vindueAabent()  true, når turen viser et vindue (2D-model, info …) oven på billedet
@@ -31,7 +31,28 @@
     if(!s || !s.pano) return '';
     return '#media-name='+encodeURIComponent(s.pano)+(s.yaw!=null ? '&yaw='+(+s.yaw).toFixed(1)+'&pitch='+(+(s.pitch||0)).toFixed(1) : '');
   }
-  function gaa(pano,yaw,pitch){ gaaHash(hash({pano:pano, yaw:yaw, pitch:yaw!=null ? (pitch||0) : null})); }
+  /* 3DVista drejer ikke altid kameraet, når adressen skifter (kun ved indlæsning, og animationen kan gå i stå).
+     Derfor venter broen, til det nye panorama er aktivt, og sætter selv yaw/pitch på kameraet. */
+  var vent=null;
+  function saetKamera(pano,yaw,pitch,maks){
+    clearInterval(vent); if(yaw==null) return; var t0=Date.now();
+    vent=setInterval(function(){
+      var f=rod(); if(Date.now()-t0>(maks||8000)){ clearInterval(vent); return; } if(!f) return;
+      try{
+        var v=f.getMainViewer(), md=f.getActiveMediaWithViewer(v), pl=f.getActivePlayerWithViewer(v);
+        if(!md || !pl || pl.get('class')!=='PanoramaPlayer' || !md.get('data') || md.get('data').label!==pano) return;
+        clearInterval(vent);
+        setTimeout(function(){ try{ pl.set('yaw',+yaw); pl.set('pitch',+(pitch||0)); }catch(e){} },150);
+      }catch(e){}
+    },100);
+  }
+  function gaa(pano,yaw,pitch){ gaaHash(hash({pano:pano, yaw:yaw, pitch:yaw!=null ? (pitch||0) : null})); saetKamera(pano,yaw,pitch); }
+  /* adresser fra tabellerne (#media-name=…&yaw=…&pitch=…) får samme behandling */
+  function gaaAdresse(h){
+    h=String(h||''); var q=function(k){ var m=h.match(new RegExp('[#&]'+k+'=([^&]*)')); return m ? decodeURIComponent(m[1]) : null; };
+    var pano=q('media-name'), yaw=q('yaw');
+    gaaHash(h); if(pano && yaw!=null) saetKamera(pano,parseFloat(yaw),parseFloat(q('pitch')||'0'));
+  }
 
   /* 360-billedets lærred: det største canvas i 3DVistas #viewer (gemmes et sekund ad gangen) */
   var LR=null, LRt=0;
@@ -52,5 +73,11 @@
     return aaben;
   }
 
-  window.DJHBro={version:'1 (3DVista 2025, testtur)', sted:sted, gaa:gaa, gaaHash:gaaHash, hash:hash, billede:billede, vindueAabent:vindueAabent};
+  /* åbnes turen med en adresse (QR-kode, delt link), sættes kameraet også, når turen er indlæst */
+  if(/media-name=/.test(location.hash) && /[#&]yaw=/.test(location.hash)){
+    var h0=location.hash, q0=function(k){ var m=h0.match(new RegExp('[#&]'+k+'=([^&]*)')); return m ? decodeURIComponent(m[1]) : null; };
+    saetKamera(q0('media-name'), parseFloat(q0('yaw')), parseFloat(q0('pitch')||'0'), 30000);
+  }
+
+  window.DJHBro={version:'2 (3DVista 2025, testtur)', sted:sted, gaa:gaa, gaaHash:gaaAdresse, hash:hash, billede:billede, vindueAabent:vindueAabent};
 })();
