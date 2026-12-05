@@ -49,7 +49,7 @@ python -I flyttetjek.py "C:\DJH\co2-tur-export" --liste
 
 **6. Tjek retningerne**
 - Byg (trin 7) og klik på hvert ◆ på kortet og hver komponent i rørdiagrammet. Kigger turen ikke på komponenten, rettes `yaw`/`pitch` i `qr-koder.csv`.
-- Det samme gælder opgavernes trin i `opgaver.csv`.
+- Opgavernes trin peger på koderne i `qr-koder.csv` (kolonnen `kode`). De retter sig derfor selv, når QR-rækken er rettet.
 - «Del dette sted» (🔗 på kortet) kopierer et link med det panorama og den retning, du står i lige nu. Tallene kan sættes direkte ind.
 - Nemmere: åbn turen med `?ret=1`, og brug boksen «📍 Nyt stå-sted». Den giver hele rækken til `qr-koder.csv` (og til kortet og rørdiagrammet) med test-navnet, og `drej` er regnet med. Ret yaw/pitch i den eksisterende række, eller erstat rækken.
 

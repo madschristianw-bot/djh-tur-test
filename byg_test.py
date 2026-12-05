@@ -589,17 +589,36 @@ def gaa_pile():
         ud.append({'fra': r['fra'].strip(), 'til': r['til'].strip(), 'yaw': _tal(r.get('yaw'), 0), 'pitch': _tal(r.get('pitch'), -30), 'tekst': (r.get('tekst') or '').strip()})
     return ud
 
-def opgaver():
-    ud = {}
+TYPER = {'mission': 'Mission', 'find-og-forklar': 'Find og forklar', 'følg-kølemidlet': 'Følg kølemidlet', 'aflæs-og-vurder': 'Aflæs og vurder',
+         'fejlsøgningscase': 'Fejlsøgning', 'sikkerhedsrunde': 'Sikkerhedsrunde'}   # opgavetyperne fra konceptet «Anlægsrunden 360»
+
+def opgaver(kladder=False):
+    """Opgaverne fra links/opgaver.csv. Et trin peger helst på et sted via «kode» (fra qr-koder.csv), ellers panorama/yaw/pitch.
+    Opgaver med status «kladde» vises ikke i turen (kladder=True tager dem med, fx til flyttetjek)."""
+    qr = {q['kode'].strip(): q for q in tabel('qr-koder.csv')}
+    ud, skjult = {}, set()
     for r in tabel('opgaver.csv'):
         oid = (r.get('opgave') or '').strip()
         if not oid: continue
-        o = ud.setdefault(oid, {'id': oid, 'titel': (r.get('titel') or oid).strip(), 'trin': []})
-        o['trin'].append({'tekst': r['tekst'].strip(), 'p': r['panorama'].strip(), 'yaw': _tal(r.get('yaw')), 'pitch': _tal(r.get('pitch'), 0),
+        if oid not in ud and oid not in skjult and (r.get('status') or '').strip().lower() == 'kladde' and not kladder:
+            skjult.add(oid)
+        if oid in skjult: continue
+        o = ud.setdefault(oid, {'id': oid, 'titel': (r.get('titel') or oid).strip(), 'niveau': (r.get('niveau') or '').strip().lower(),
+                                'type': (r.get('type') or '').strip().lower(), 'trin': []})
+        kode = (r.get('kode') or '').strip()
+        if kode:
+            if kode not in qr:
+                print(f'  opgaver: {oid} – koden {kode!r} står ikke i qr-koder.csv'); continue
+            q = qr[kode]; pano, yaw, pitch = q['panorama'].strip(), _tal(q.get('yaw')), _tal(q.get('pitch'), 0)
+        else:
+            pano, yaw, pitch = (r.get('panorama') or '').strip(), _tal(r.get('yaw')), _tal(r.get('pitch'), 0)
+        o['trin'].append({'tekst': r['tekst'].strip(), 'p': pano, 'yaw': yaw, 'pitch': pitch,
                           'margin': _tal(r.get('margin'), 25), 'efter': (r.get('efter') or '').strip(),
                           'spm': (r.get('spm') or '').strip(), 'svar': (r.get('svar') or '').strip(),
                           'forkerte': [x.strip() for x in (r.get('forkerte') or '').split('|') if x.strip()]})
-    return list(ud.values())
+    for o in ud.values():
+        o['maerke'] = ' · '.join(x for x in ({'basis': 'Basis', 'ekspert': 'Ekspert'}.get(o['niveau'], ''), TYPER.get(o['type'], '')) if x)
+    return [o for o in ud.values() if o['trin']]
 
 LAG_TUR = """
 <style id="djh-lag">
@@ -630,6 +649,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 #djhOpg .bar{height:5px;background:#F3D3E4;border-radius:3px;margin:0 0 8px;overflow:hidden} #djhOpg .bar i{display:block;height:100%;background:#C8287A;transition:width .3s}
 #djhOpg.lille{width:auto} #djhOpg.lille .bd{display:none}
 #djhOpg .ok{color:#12A67C;font-weight:700}
+#djhOpg .rk small.mk{display:block;font-size:11.5px;font-weight:400;color:#5C6E7E} #djhOpg .rk button:hover small.mk{color:#fff}
 </style>
 <div id="djhPile" aria-label="Gå-pile"></div>
 <div id="djhOpg" role="region" aria-label="Opgave" hidden>
@@ -699,7 +719,7 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function esc(s){ var e=document.createElement('span'); e.textContent=s; return e.innerHTML; }
   function vis(){
     if(guide){ visGuide(); return; }
-    if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+'</button>'; }).join('')+'</div>'+
+    if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+(o.maerke?'<small class="mk">'+esc(o.maerke)+'</small>':'')+'</button>'; }).join('')+'</div>'+
         '<p class="trin" style="margin:10px 0 4px">Eller se den som guidet rundtur med oplæsning:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-g="'+i+'">&#x25B6; '+esc(o.titel)+'</button>'; }).join('')+'</div>'+
         '<p class="trin" style="margin:10px 0 0"><a href="../2D/mit-forloeb.html" target="_blank" rel="noopener">Se mit forløb og mine resultater</a> · <a href="../2D/fotos.html" target="_blank" rel="noopener">Nærbilleder</a> · <a href="../2D/fotoquiz.html" target="_blank" rel="noopener">Fotoquiz</a> · <a href="../2D/ordliste.html" target="_blank" rel="noopener">Ordliste</a></p>';
       Array.prototype.forEach.call(bd.querySelectorAll('[data-i]'),function(b){ b.onclick=function(){ start(OPG[+b.dataset.i]); }; });

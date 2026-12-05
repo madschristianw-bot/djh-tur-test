@@ -45,6 +45,22 @@ plantegning.csv
   Den hentede fil erstatter denne (samme kolonner, test-navne). Ændringerne gemmes i
   browseren, indtil du henter filen.
 
+opgaver.csv
+  Opgaverne i turen. Én række = ét trin. Rækker med samme «opgave» hører sammen.
+  opgave     id, fx t05 (bruges i Mit forløb og på lærersiden – skift det ikke bagefter)
+  titel      opgavens navn
+  niveau     basis eller ekspert
+  type       mission, find-og-forklar, følg-kølemidlet, aflæs-og-vurder, fejlsøgningscase
+             eller sikkerhedsrunde (konceptet «Anlægsrunden 360»)
+  status     tom = vises · kladde = vises ikke (fx mens et sted mangler)
+  tekst      hvad eleven skal gøre
+  kode       stedet – en kode fra qr-koder.csv (anbefalet). Så følger opgaven med,
+             hvis stedet rettes eller flyttes til den ægte tur.
+  panorama/yaw/pitch  kun hvis der ikke er en kode
+  margin     hvor tæt eleven skal kigge (grader), normalt 25
+  efter      forklaringen, der vises, når stedet er fundet
+  spm/svar/forkerte   spørgsmålet, det rigtige svar og de forkerte svar (adskilt med |)
+
 panoramaer.csv  (navnetabellen – bruges ved flytning til den ægte tur, se FLYTNING_JANUAR.md)
   test       test-turens panoramanavn (det, alle de andre tabeller skriver)
   aegte      navnet i den ægte tur. Tom = samme navn

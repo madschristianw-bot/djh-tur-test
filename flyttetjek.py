@@ -117,9 +117,16 @@ def main():
         if p not in paa_kortet: adv.append(f'plantegning.csv: panoramaet «{p}» har intet punkt på kortet')
 
     # opgaver
+    kladder = {}
     for r in B.tabel('opgaver.csv'):
-        p = (r.get('panorama') or '').strip()
-        if p and p not in P: fejl.append(f'opgaver.csv «{(r.get("opgave") or "").strip()}»: panoramaet «{p}» findes ikke')
+        o, p, k = (r.get('opgave') or '').strip(), (r.get('panorama') or '').strip(), (r.get('kode') or '').strip()
+        kladde = (r.get('status') or '').strip().lower() == 'kladde'
+        if p and p not in P: fejl.append(f'opgaver.csv «{o}»: panoramaet «{p}» findes ikke')
+        if k and k not in koder: fejl.append(f'opgaver.csv «{o}»: koden «{k}» står ikke i qr-koder.csv')
+        if not k and not p:
+            if kladde: kladder[o] = kladder.get(o, 0) + 1
+            else: fejl.append(f'opgaver.csv «{o}»: et trin har hverken kode eller panorama')
+    for o, n in kladder.items(): print(f'  info: opgaven «{o}» er en kladde (vises ikke) – {n} trin mangler et sted')
 
     # gå-pile (normalt tom: pile laves i 3DVista)
     for r in B.tabel('gaa-pile.csv'):
