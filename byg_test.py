@@ -80,10 +80,28 @@ def omdiriger(til, tekst):
             f'<script>location.replace({json.dumps(til)}+location.search+location.hash);</script></head>'
             f'<body style="font:16px system-ui,sans-serif;padding:24px">Åbner … <a href="{html.escape(til)}">{html.escape(tekst)}</a></body></html>\n')
 
+def fart_3d(d3):
+    """3D-siderne har hver deres kopi af three.js (ca. 630 KB). På hjemmesiden deles én kopi (3D/lib/), så browseren kun henter den én gang.
+    Kildefilerne i modeller/ forbliver selvstændige (de virker også uden server)."""
+    import hashlib
+    lib = d3 / 'lib'
+    for p in d3.glob('*.html'):
+        t = p.read_text(encoding='utf8')
+        def ud(m):
+            navn, kode = m.group(1), m.group(2)
+            fil = f'{pathlib.Path(navn).stem}-{hashlib.sha1(kode.encode("utf8")).hexdigest()[:8]}.js'   # versionen står i navnet
+            lib.mkdir(exist_ok=True)
+            if not (lib / fil).exists(): (lib / fil).write_text(kode, encoding='utf8')
+            return f'<script src="lib/{fil}" data-vendor="{navn}"></script>'
+        t2 = re.sub(r'<script data-vendor="([^"]+)">(.*?)</script>', ud, t, flags=re.S)
+        if t2 != t: p.write_text(t2, encoding='utf8')
+
+
 def main():
     # turen: kilder/tur er kopien, der bygges fra. En ny eksport (mappe som argument) erstatter kopien.
     kopi = KILDER / 'tur'
-    ny_tur = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else (None if (kopi / 'index.htm').exists() else STD_TUR)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    ny_tur = pathlib.Path(args[0]) if args else (None if (kopi / 'index.htm').exists() else STD_TUR)
     if ny_tur is not None:
         if not (ny_tur / 'index.htm').exists():
             sys.exit(f'Fandt ingen 3DVista-tur (index.htm) i {ny_tur}')
@@ -113,6 +131,7 @@ def main():
         t = p.read_text(encoding='utf8')
         t = re.sub(r'href="([\w\-]+\.html)"', lambda m: f'href="../2D/{m.group(1)}"' if m.group(1) in navne2d else m.group(0), t)
         p.write_text(t, encoding='utf8')
+    fart_3d(d3)
     # 2D-siderne får en knap til deres 3D-model (links/2d-3d.csv)
     n3 = 0
     for r in tabel('2d-3d.csv'):
@@ -164,7 +183,8 @@ def main():
     # ── turen: dens egne kopier af 2D-siderne erstattes af henvisninger til 2D-mappen (så turen altid viser nyeste udgave) ──
     dt = SITE / 'tur'
     if dt.exists(): shutil.rmtree(dt)
-    shutil.copytree(tur, dt)
+    # VR-controllernes 3D-modeller (ca. 13 MB) bruges kun med VR-briller. Computer først: udelades, medmindre --med-vr
+    shutil.copytree(tur, dt, ignore=None if '--med-vr' in sys.argv else shutil.ignore_patterns('webxr-input-profiles'))
     npl = plantegning(tur, d2, tabel('qr-koder.csv'))
     ix = dt / 'index.htm'
     ti = ix.read_text(encoding='utf8')
@@ -213,6 +233,10 @@ def main():
     for navn in sorted(set(re.findall(r'([A-Za-z0-9_-]+\.html)', lok))):
         if navn in navne2d and not (dt / navn).exists():
             (dt / navn).write_text(omdiriger('../2D/' + navn, titel(d2 / navn)), encoding='utf8'); nstub += 1
+    # billeder i turens rod, som kun turens gamle 2D-kopier brugte (fx roerdiagram.jpg): fjernes
+    tekst = ' '.join(f.read_text(encoding='utf8', errors='ignore') for f in list(dt.glob('*.htm*')) + list(dt.glob('*.js')) + list((dt / 'locale').glob('*.txt')))
+    for f in list(dt.glob('*.jpg')) + list(dt.glob('*.png')):
+        if f.name not in tekst: f.unlink()
 
     # ── forside ──
     def liste(mappe, ps):
@@ -662,6 +686,12 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 #djhOpg.lille{width:auto} #djhOpg.lille .bd{display:none}
 #djhOpg .ok{color:#12A67C;font-weight:700}
 #djhOpg .rk small.mk{display:block;font-size:11.5px;font-weight:400;color:#5C6E7E} #djhOpg .rk button:hover small.mk{color:#fff}
+/* tastatur: tydelig fokusring (computer først) */
+#djhOpg :focus-visible,.djhPil:focus-visible{outline:3px solid #E58A00;outline-offset:2px}
+#djhOpg .rk button:focus-visible{background:#14202B;color:#fff} #djhOpg .rk button:focus-visible small.mk{color:#fff}
+/* store skærme: større opgaveboks og tekst */
+@media (min-width:1700px){ #djhOpg{width:380px;font-size:16px} #djhOpg .opg{font-size:18px} #djhOpg .trin{font-size:14px}
+  #djhOpg .svarliste .svar,#djhOpg .efter,#djhOpg .rk button,#djhOpg .rk a{font-size:15px} #djhOpg .rk small.mk{font-size:13px} }
 </style>
 <div id="djhPile" aria-label="Gå-pile"></div>
 <div id="djhOpg" role="region" aria-label="Opgave" hidden>
@@ -729,7 +759,10 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function gemTrin(){ var d=laes(); d.opgaveTrin=d.opgaveTrin||{}; d.opgaveTrin[opg.id]=trin; gem(d); }
   function loest(){ var d=laes(); d.missioner=d.missioner||{}; d.missioner[opg.id]=new Date().toISOString().slice(0,10); gem(d); }
   function esc(s){ var e=document.createElement('span'); e.textContent=s; return e.innerHTML; }
-  function vis(){
+  /* tastatur: når boksen tegnes om, flyttes fokus til den næste knap, så man ikke mister sin plads */
+  function vis(){ var f=boks.contains(document.activeElement); tegnOpg();
+    if(f){ var b=bd.querySelector('.svar:not([disabled]),.videre,.igen,.hjaelp,button,a'); if(b) try{ b.focus(); }catch(e){} } }
+  function tegnOpg(){
     if(guide){ visGuide(); return; }
     if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+(o.maerke?'<small class="mk">'+esc(o.maerke)+'</small>':'')+'</button>'; }).join('')+'</div>'+
         '<p class="trin" style="margin:10px 0 4px">Eller se den som guidet rundtur med oplæsning:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-g="'+i+'">&#x25B6; '+esc(o.titel)+'</button>'; }).join('')+'</div>'+
@@ -748,7 +781,8 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
       '<div class="rk">'+(fundet?(quizMangler(s)?'':'<button type="button" class="prim videre">Næste trin →</button>'):'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
     Array.prototype.forEach.call(bd.querySelectorAll('.svar'),function(b){ b.onclick=function(){
       if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true,s); vis(); }
-      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false,s,b.dataset.f); } }; });
+      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; b.setAttribute('aria-label','Forkert: '+b.textContent.slice(2)); gemPoint(false,s,b.dataset.f);
+        var n=bd.querySelector('.svar:not([disabled])'); if(n) n.focus(); } }; });
     var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
     var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ B.gaa(s.p,s.yaw,s.pitch); };
     bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };
@@ -863,6 +897,9 @@ PLAN_TUR = """
 #djhDelt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#14202B;color:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
 #djhPlan.ret,#djhPlan.ret.stor{left:auto;right:12px;top:12px;bottom:12px;width:min(50vw,900px);height:auto} #djhPlan.ret .fang,#djhPlan.ret + #djhPlanBag{display:none!important} #djhPlan.ret.skjult{top:auto;height:36px}
+#djhPlan :focus-visible{outline:3px solid #E58A00!important;outline-offset:-3px}
+@media (min-width:1700px){ #djhPlan{font-size:16px} #djhPlan:not(.stor):not(.ret):not(.skjult){width:480px;height:320px} #djhPlan.skjult{width:480px}
+  #djhPlan .faner button{font-size:15px} #djhPlan .find input,#djhPlan .find li button{font-size:16px} }
 @media (max-width:640px){ #djhPlan:not(.stor){width:calc(100vw - 24px)} #djhPlan:not(.stor):not(.skjult){height:170px} #djhPlan .del,#djhPlan:not(.stor) .stoer{display:none} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
 <div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">

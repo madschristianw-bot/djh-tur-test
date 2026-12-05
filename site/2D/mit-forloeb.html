@@ -76,11 +76,12 @@ Quiz-tallet tæller hvert klik på et svar som et forsøg.</p>
     if(!k){ hInfo(''); return; }
     if(!window.DJHKonto || !DJHKonto.holdkoder){ hInfo(''); return; }
     DJHKonto.klar.then(function(st){
+      if(st.net){ hInfo('Uden net – koden tjekkes, når nettet er tilbage','#8A5A00'); return; }
       if(!st.logget){ hInfo('Log ind, så kommer du på holdet','#8A5A00'); return; }
       return DJHKonto.tjekHold(k).then(function(r){
         if(r.findes) hInfo('✓ '+(r.navn||k),'#2E7D4F');
         else if(r.ukendt) hInfo('');
-        else hInfo(r.gyldig?'Ukendt holdkode – spørg din lærer':'En holdkode ser sådan ud: K1-7QX4','#B42318'); }); }).catch(function(){ hInfo(''); }); }
+        else hInfo(r.gyldig?'Ukendt holdkode – spørg din lærer':'En holdkode ser sådan ud: K1-7QX4','#B42318'); }); }).catch(function(e){ hInfo(e && e.net ? 'Uden net – koden tjekkes, når nettet er tilbage' : '', '#8A5A00'); }); }
   $('h').addEventListener('input',function(){ var v=this.value.trim().toUpperCase().replace(/\s+/g,''); try{ localStorage.setItem('djh360:hold',v); }catch(e){}
     clearTimeout(hT); hT=setTimeout(tjekHold,500); });
   window.addEventListener('djh360:hentet',function(){ try{ $('h').value=localStorage.getItem('djh360:hold')||''; }catch(e){} tjekHold(); });

@@ -60,6 +60,9 @@
 #djhDelt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#14202B;color:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
 #djhPlan.ret,#djhPlan.ret.stor{left:auto;right:12px;top:12px;bottom:12px;width:min(50vw,900px);height:auto} #djhPlan.ret .fang,#djhPlan.ret + #djhPlanBag{display:none!important} #djhPlan.ret.skjult{top:auto;height:36px}
+#djhPlan :focus-visible{outline:3px solid #E58A00!important;outline-offset:-3px}
+@media (min-width:1700px){ #djhPlan{font-size:16px} #djhPlan:not(.stor):not(.ret):not(.skjult){width:480px;height:320px} #djhPlan.skjult{width:480px}
+  #djhPlan .faner button{font-size:15px} #djhPlan .find input,#djhPlan .find li button{font-size:16px} }
 @media (max-width:640px){ #djhPlan:not(.stor){width:calc(100vw - 24px)} #djhPlan:not(.stor):not(.skjult){height:170px} #djhPlan .del,#djhPlan:not(.stor) .stoer{display:none} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
 <div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">
@@ -238,6 +241,12 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
 #djhOpg.lille{width:auto} #djhOpg.lille .bd{display:none}
 #djhOpg .ok{color:#12A67C;font-weight:700}
 #djhOpg .rk small.mk{display:block;font-size:11.5px;font-weight:400;color:#5C6E7E} #djhOpg .rk button:hover small.mk{color:#fff}
+/* tastatur: tydelig fokusring (computer først) */
+#djhOpg :focus-visible,.djhPil:focus-visible{outline:3px solid #E58A00;outline-offset:2px}
+#djhOpg .rk button:focus-visible{background:#14202B;color:#fff} #djhOpg .rk button:focus-visible small.mk{color:#fff}
+/* store skærme: større opgaveboks og tekst */
+@media (min-width:1700px){ #djhOpg{width:380px;font-size:16px} #djhOpg .opg{font-size:18px} #djhOpg .trin{font-size:14px}
+  #djhOpg .svarliste .svar,#djhOpg .efter,#djhOpg .rk button,#djhOpg .rk a{font-size:15px} #djhOpg .rk small.mk{font-size:13px} }
 </style>
 <div id="djhPile" aria-label="Gå-pile"></div>
 <div id="djhOpg" role="region" aria-label="Opgave" hidden>
@@ -305,7 +314,10 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function gemTrin(){ var d=laes(); d.opgaveTrin=d.opgaveTrin||{}; d.opgaveTrin[opg.id]=trin; gem(d); }
   function loest(){ var d=laes(); d.missioner=d.missioner||{}; d.missioner[opg.id]=new Date().toISOString().slice(0,10); gem(d); }
   function esc(s){ var e=document.createElement('span'); e.textContent=s; return e.innerHTML; }
-  function vis(){
+  /* tastatur: når boksen tegnes om, flyttes fokus til den næste knap, så man ikke mister sin plads */
+  function vis(){ var f=boks.contains(document.activeElement); tegnOpg();
+    if(f){ var b=bd.querySelector('.svar:not([disabled]),.videre,.igen,.hjaelp,button,a'); if(b) try{ b.focus(); }catch(e){} } }
+  function tegnOpg(){
     if(guide){ visGuide(); return; }
     if(!opg){ bd.innerHTML='<p style="margin:0 0 8px">Vælg en opgave:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-i="'+i+'">'+esc(o.titel)+(o.maerke?'<small class="mk">'+esc(o.maerke)+'</small>':'')+'</button>'; }).join('')+'</div>'+
         '<p class="trin" style="margin:10px 0 4px">Eller se den som guidet rundtur med oplæsning:</p><div class="rk">'+OPG.map(function(o,i){ return '<button type="button" data-g="'+i+'">&#x25B6; '+esc(o.titel)+'</button>'; }).join('')+'</div>'+
@@ -324,7 +336,8 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
       '<div class="rk">'+(fundet?(quizMangler(s)?'':'<button type="button" class="prim videre">Næste trin →</button>'):'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
     Array.prototype.forEach.call(bd.querySelectorAll('.svar'),function(b){ b.onclick=function(){
       if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true,s); vis(); }
-      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false,s,b.dataset.f); } }; });
+      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; b.setAttribute('aria-label','Forkert: '+b.textContent.slice(2)); gemPoint(false,s,b.dataset.f);
+        var n=bd.querySelector('.svar:not([disabled])'); if(n) n.focus(); } }; });
     var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
     var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ B.gaa(s.p,s.yaw,s.pitch); };
     bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };

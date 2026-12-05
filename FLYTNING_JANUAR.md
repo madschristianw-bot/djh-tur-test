@@ -58,6 +58,7 @@ python -I flyttetjek.py "C:\DJH\co2-tur-export" --liste
 python -I byg_test.py "C:\DJH\co2-tur-export"
 ```
 - Eksporten gemmes som ny kopi i `kilder/tur`. Derefter er `python -I byg_test.py` uden mappe nok.
+- VR-controllernes 3D-modeller (`lib/webxr-input-profiles`, ca. 13 MB) kommer ikke med på hjemmesiden, fordi turen bruges på computer. Skal turen bruges med VR-briller, så byg med `python -I byg_test.py --med-vr`.
 
 **8. Afprøv lokalt** (på en computer)
 ```powershell

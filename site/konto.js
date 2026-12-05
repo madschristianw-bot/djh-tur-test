@@ -55,8 +55,11 @@
         return json(r); }); }
   };
   var B=window.DJHKontoBackend||AZURE;
+  /* uden net: forløbet gemmes stadig i browseren og sendes, når nettet er tilbage */
+  function net(e){ return !!(e && e.net) || navigator.onLine===false || /failed to fetch|networkerror|load failed|ingen forbindelse/i.test(String(e&&e.message||e)); }
+  var UDEN_NET='Uden net – gemmes i browseren og sendes, når nettet er tilbage', ventNet=false;
 
-  function status(t,fejl){ if(!boks) return; var s=boks.querySelector('.st'); if(s){ s.textContent=t; s.style.color=fejl?'#B42318':''; } }
+  function status(t,fejl){ if(!boks) return; var s=boks.querySelector('.st'); if(s){ s.textContent=t; s.style.color=fejl==='net'?'#8A5A00':fejl?'#B42318':''; } }
   function send(keepalive){
     if(!bruger || stop) return Promise.resolve();
     var nu=raa(); if(nu===sidst && !igen) return Promise.resolve();
@@ -69,7 +72,7 @@
         var lok=laes(), ny=flet(j.data,lok); gemLokalt(ny); sidst=raa();
         if(j.hold!==undefined && krop.hold && !j.hold){ status('Gemt ✓ – men holdkoden «'+krop.hold+'» findes ikke',true); return; }
         status('Gemt i skyen ✓'); })
-      .catch(function(e){ status('Ikke gemt: '+e.message,true); })
+      .catch(function(e){ if(net(e)){ igenNet(); status(UDEN_NET,'net'); } else status('Ikke gemt: '+e.message,true); })
       .then(function(){ sender=false; if(igen) send(); }); }
 
   function link(tekst,fed){ var a=document.createElement('a'); a.href='#'; a.textContent=tekst; a.style.color='#215E99'; if(fed) a.style.fontWeight='700'; return a; }
@@ -117,10 +120,23 @@
           klarFn({logget:true, laerer:info.laerer});
           return send();
         })
-        .catch(function(e){ tegn(); status('Kan ikke hente: '+e.message,true); klarFn({logget:true, fejl:e.message}); });
+        .catch(function(e){ tegn(); if(net(e)){ igenNet(true); status(UDEN_NET,'net'); } else status('Kan ikke hente: '+e.message,true); klarFn({logget:true, fejl:e.message, net:net(e)}); });
     })
-    .catch(function(){ klarFn({logget:false, ingen:true}); /* ingen login her (GitHub Pages uden Firebase eller lokal fil): gør ingenting */ });
+    .catch(function(e){
+      /* Firebase er sat op, men kan ikke nås (intet net, eller skolens net blokerer Google): sig det, og prøv igen, når nettet kommer */
+      if(B!==AZURE && net(e)){ bruger=null; tegn(); var s=boks.firstChild; s.textContent='Login kan ikke nås lige nu (intet net?). Dit forløb gemmes i browseren.';
+        /* login-biblioteket kunne ikke hentes, og browseren henter det først igen ved genindlæsning */
+        var a=boks.querySelector('a'); if(a){ a.textContent='Prøv igen'; a.onclick=function(ev){ ev.preventDefault(); location.reload(); }; }
+        window.addEventListener('online',function(){ if(!bruger && a){ s.textContent='Nettet er tilbage.'; a.textContent='Klik for at logge ind'; } });
+        klarFn({logget:false, net:true}); return; }
+      klarFn({logget:false, ingen:true}); /* ingen login her (GitHub Pages uden Firebase eller lokal fil): gør ingenting */ });
   }
+  /* når nettet kommer igen: send det, der venter (eller start login-tjekket forfra) */
+  var genstart=false;
+  function igenNet(forfra){ ventNet=true; if(forfra) genstart=true; }
+  window.addEventListener('online',function(){ if(!ventNet) return; ventNet=false;
+    if(genstart){ genstart=false; start(); } else { igen=true; send(); } });
+  window.addEventListener('offline',function(){ if(bruger){ ventNet=true; status(UDEN_NET,'net'); } });
 
   /* ændringer sendes op: tjek hvert 5. sekund, når siden skjules, og når en anden fane ændrer forløbet */
   setInterval(function(){ if(bruger && raa()!==sidst) send(); },5000);

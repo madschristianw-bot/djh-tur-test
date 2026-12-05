@@ -12,11 +12,13 @@
     var auth=A.getAuth(fb), db=F.getFirestore(fb);
     var klar=new Promise(function(r){ var af=A.onAuthStateChanged(auth,function(){ af(); r(); }); });
     return app={A:A,F:F,auth:auth,db:db,klar:klar}; });
+  sdk.catch(function(){});   /* uden net: fejlen vises af konto.js, ikke som «Uncaught» i konsollen */
   function fejl(e){ var t=String(e&&(e.code||e.message)||e);
     if(/permission-denied|insufficient permissions/i.test(t)){ var x=new Error('Ingen adgang'); x.status=403; return x; }
     if(/popup-closed|cancelled-popup/i.test(t)) return new Error('Login blev lukket');
     if(/popup-blocked/i.test(t)) return new Error('Browseren blokerede login-vinduet');
     if(/invalid_client|AADSTS7000215|AADSTS7000222/i.test(t)) return new Error('Microsoft-login er sat forkert op: client secret er forkert eller udløbet (se FIREBASE_OPSAETNING.md, trin 3–4)');
+    if(/unavailable|offline|network|failed to fetch|load failed|dynamically imported module|importing a module/i.test(t) || (typeof navigator!=='undefined' && navigator.onLine===false)){ var n=new Error('Ingen forbindelse til nettet'); n.net=true; return n; }
     if(/unauthorized-domain/i.test(t)) return new Error('Domænet er ikke godkendt i Firebase (Authentication → Settings → Authorized domains)');
     return e instanceof Error ? e : new Error(t); }
   function mig(){ var u=app.auth.currentUser; if(!u) throw new Error('Ikke logget ind'); return u; }
@@ -40,7 +42,7 @@
   window.DJHKontoBackend={
     navn:'firebase',
     naer:function(){ return sdk.then(function(){ return app.klar; }).then(function(){ var u=app.auth.currentUser;
-      return u ? {id:u.uid, email:mail(u), navn:u.displayName||''} : null; }); },
+      return u ? {id:u.uid, email:mail(u), navn:u.displayName||''} : null; }).catch(function(e){ throw fejl(e); }); },
     hent:function(){ return sdk.then(function(){ var u=mig(), F=app.F;
       return Promise.all([F.getDoc(F.doc(app.db,'forloeb',u.uid)), laerer(u)]).then(function(r){ var d=r[0].exists()?r[0].data():{};
         return {data:d.data||{}, navn:d.navn||'', hold:d.hold||'', laerer:r[1], email:mail(u)}; }); }).catch(function(e){ throw fejl(e); }); },

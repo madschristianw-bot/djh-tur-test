@@ -23,6 +23,7 @@ button.sek{background:#fff;color:var(--teal)}
 .tal small{color:var(--muted)}
 .ruller{overflow:auto}
 table{width:100%;border-collapse:collapse;font-size:14px}
+th:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #E58A00;outline-offset:2px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--rule);white-space:nowrap}
 th{font-size:12.5px;color:var(--muted);font-weight:600;cursor:pointer;position:sticky;top:0;background:#fff}
 td.ok{color:var(--ok);font-weight:700}
@@ -89,8 +90,11 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
     var ids=kolonner(), v=vist(), th=$('th'), tb=$('tb');
     th.innerHTML=''; tb.innerHTML='';
     var tr=document.createElement('tr');
-    [['navn','Navn'],['hold','Hold'],['email','E-mail']].concat(ids.map(function(i){ return ['o:'+i,(OPG[i]||{}).titel||EKSTRA[i]||i]; })).concat([['quiz','Quiz'],['opdateret','Sidst aktiv']]).forEach(function(c){
-      var x=document.createElement('th'); x.textContent=c[1]+(sort.k===c[0]?(sort.op>0?' ▲':' ▼'):''); x.onclick=function(){ sort={k:c[0],op:sort.k===c[0]?-sort.op:1}; tegn(); }; tr.appendChild(x); });
+    [['navn','Navn'],['hold','Hold'],['email','E-mail']].concat(ids.map(function(i){ return ['o:'+i,(OPG[i]||{}).titel||EKSTRA[i]||i]; })).concat([['quiz','Quiz'],['opdateret','Sidst aktiv']]).forEach(function(c,i){
+      var x=document.createElement('th'); x.textContent=c[1]+(sort.k===c[0]?(sort.op>0?' ▲':' ▼'):''); x.tabIndex=0; x.title='Sortér';
+      if(sort.k===c[0]) x.setAttribute('aria-sort',sort.op>0?'ascending':'descending');
+      x.onclick=function(){ sort={k:c[0],op:sort.k===c[0]?-sort.op:1}; tegn(); var n=$('th').querySelectorAll('th')[i]; if(n) n.focus(); };
+      x.onkeydown=function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); x.onclick(); } }; tr.appendChild(x); });
     th.appendChild(tr);
     v.sort(function(a,b){ var k=sort.k, x, y;
       if(k.indexOf('o:')===0){ var i=k.slice(2); x=a.missioner[i]?999:(a.opgaveTrin[i]||0); y=b.missioner[i]?999:(b.opgaveTrin[i]||0); }
@@ -147,6 +151,7 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
     if(!window.DJHKonto){ besked('Login-scriptet mangler.',true); return; }
     besked('Henter …');
     DJHKonto.klar.then(function(k){
+      if(k.net){ besked('Ingen forbindelse til login (intet net, eller skolens net blokerer Google/Firebase). Tjek nettet, og tryk «Opdatér».',true); $('top').hidden=false; $('opdater').onclick=function(){ location.reload(); }; return; }
       if(k.ingen){ besked('Lærersiden kræver login. Den virker på skolens Azure- eller Firebase-udgave af turen.',true); return; }
       if(!k.logget){ besked('Du skal logge ind.'+login()); return; }
       return Promise.all([DJHKonto.hold(), hentHold()]).then(function(r){ var j=r[0];
@@ -159,6 +164,7 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
       function(e){
         if(e.status===401){ besked('Du skal logge ind.'+login()); return; }
         if(e.status===403){ besked('Kun for lærere. Bed den ansvarlige om at give din konto lærerrettigheder (se AZURE_OPSAETNING.md eller FIREBASE_OPSAETNING.md).',true); return; }
+        if(e.net || navigator.onLine===false || /failed to fetch|ingen forbindelse/i.test(e.message)){ besked('Ingen forbindelse til nettet. Tjek nettet, og tryk «Opdatér».',true); $('top').hidden=false; return; }
         besked('Kunne ikke hente holdet: '+e.message,true); });
     }); }
   /* holdkoder (Firebase): kræver de nye regler i firebase/firestore.rules */
