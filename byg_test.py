@@ -172,6 +172,7 @@ def main():
     shutil.copy2(HER / 'lag' / 'djh-bro.js', dt / 'djh-bro.js')     # broen til 3DVista: indlæses før kort, opgaver og login
     ti = ti.replace('</body>', '<script src="djh-bro.js"></script>\n</body>', 1)
     ti = ti.replace('</body>', PLAN_TUR.replace('__HASH__', json.dumps(hashes, ensure_ascii=False)).replace('__TITLER__', json.dumps(titler, ensure_ascii=False)) + '</body>', 1)
+    ti = ti.replace('</body>', qr_raekke(d2, tur_map, hashes) + '</body>', 1)   # «Nyt stå-sted» i ret-tilstand (?ret=1)
     pile, opg = gaa_pile(), opgaver()
     opgjson = json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin'])} for o in opg}, ensure_ascii=False)
     mf = d2 / 'mit-forloeb.html'                          # «Mit forløb» får opgavernes titler og antal trin
@@ -468,6 +469,100 @@ if(RET){
   var oSk=skaler; skaler=function(){ oSk(); tegnHaand(); }; window.addEventListener('resize',tegnHaand);
 }
 </script></body></html>
+"""
+
+# ── «Nyt stå-sted» (kun i ret-tilstand, tur/index.htm?ret=1): stå og kig på en komponent, og få rækkerne til tabellerne ──
+def qr_raekke(d2, tur_map, hashes):
+    rd = d2 / 'roerdiagram.html'
+    t = rd.read_text(encoding='utf8') if rd.exists() else ''
+    ids = list(dict.fromkeys(re.findall(r'\{"id":"([^"]+)","t":"', t)))
+    i = t.find('DESC={'); j = t.find('};', i)
+    desc = dict(re.findall(r"'([^']+)':'((?:[^'\\]|\\.)*)'", t[i:j])) if i >= 0 else {}
+    komp = [{'id': c, 'd': desc.get(c, ''), 'har': c in tur_map} for c in ids]
+    pkt = {}
+    for r in tabel('plantegning.csv'):
+        if not (r.get('kode') or '').strip():
+            f = lambda v: float((v or '0').replace(',', '.'))
+            pkt[r['panorama'].strip()] = [f(r['x']), f(r['y']), f(r['retning'])]
+    tilbage = {a: [t_, d] for t_, (a, d) in navne().items()}    # ægte navn -> (test-navn, drej): rækkerne skrives med test-navne
+    return (QR_RAEKKE.replace('__KOMP__', json.dumps(komp, ensure_ascii=False)).replace('__PKT__', json.dumps(pkt, ensure_ascii=False))
+            .replace('__NAVNE__', json.dumps(tilbage, ensure_ascii=False)).replace('__KODER__', json.dumps(sorted(hashes), ensure_ascii=False)))
+
+QR_RAEKKE = r"""<style id="djh-qr-css">
+#djhQr{position:fixed;left:12px;top:12px;z-index:41;width:370px;max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;background:#fff;border:2px solid #C8287A;border-radius:6px;
+  font:13px/1.35 "Segoe UI",system-ui,sans-serif;color:#14202B;box-shadow:0 6px 18px #0004}
+#djhQr .hd{display:flex;align-items:center;gap:6px;padding:6px 8px;background:#C8287A;color:#fff;font-weight:700}
+#djhQr .hd span{flex:1} #djhQr .hd button{appearance:none;border:0;background:transparent;color:#fff;font-size:16px;cursor:pointer;min-width:28px}
+#djhQr .bd{padding:8px 10px} #djhQr.lukket .bd{display:none}
+#djhQr label{display:block;margin:5px 0 1px;font-weight:600} #djhQr input,#djhQr select{width:100%;box-sizing:border-box;font:inherit;padding:3px 5px;border:1px solid #C9D6E0;border-radius:4px}
+#djhQr .her{background:#FCE7F3;padding:5px 7px;border-radius:4px} #djhQr .adv{color:#B42318;font-weight:600;margin-top:4px}
+#djhQr textarea{width:100%;box-sizing:border-box;height:118px;font:11px/1.3 Consolas,monospace;margin-top:6px}
+#djhQr .kn button{font:inherit;font-size:12.5px;padding:3px 7px;margin:3px 3px 0 0;border:1px solid #14202B;background:#fff;border-radius:4px;cursor:pointer}
+#djhQr .st{color:#5C6E7E;margin-top:4px;min-height:1.3em}
+body.djhVindue #djhQr{display:none}
+</style>
+<div id="djhQr" hidden role="region" aria-label="Nyt stå-sted"><div class="hd"><span>📍 Nyt stå-sted (QR-række)</span><button type="button" class="luk" title="Fold sammen / ud">−</button></div>
+<div class="bd">
+  <div class="her" id="djhQrHer">Venter på turen …</div>
+  <label for="djhQrKomp">Komponent i rørdiagrammet (valgfri)</label><input id="djhQrKomp" list="djhQrListe" placeholder="fx B-661 – skriv eller vælg">
+  <datalist id="djhQrListe"></datalist>
+  <label for="djhQrTitel">Titel</label><input id="djhQrTitel" placeholder="fx Olieudskilleren">
+  <label for="djhQrKode">Kode (bruges i QR-adressen)</label><input id="djhQrKode" placeholder="fx olieudskiller">
+  <label for="djhQrTryk">Trykniveau (farven på ◆)</label><select id="djhQrTryk"><option value="">(ingen)</option><option value="hoj">højtryk (rød)</option><option value="rec">receiver (orange)</option><option value="mt">MT (blå)</option><option value="lt">LT (lyseblå)</option></select>
+  <div id="djhQrAdv" class="adv"></div>
+  <textarea id="djhQrTxt" readonly aria-label="Rækkerne til tabellerne"></textarea>
+  <div class="kn"><button type="button" data-k="qr">Kopiér qr-række</button><button type="button" data-k="kort">Kopiér kort-række</button><button type="button" data-k="rd">Kopiér rørdiagram-række</button><button type="button" data-k="alle">Kopiér alle</button></div>
+  <div class="st" id="djhQrSt">Kig på komponenten, så den står midt i billedet. Rækkerne følger med, når du drejer.</div>
+</div></div>
+<script id="djh-qr-js">
+(function(){
+  if(!/[?&]ret=1/.test(location.search)) return;   /* kun i ret-tilstand */
+  var B=window.DJHBro, KOMP=__KOMP__, PKT=__PKT__, NAVNE=__NAVNE__, KODER=__KODER__;
+  var box=document.getElementById('djhQr'); box.hidden=false;
+  function $(i){ return document.getElementById(i); }
+  var liste=$('djhQrListe');
+  KOMP.forEach(function(c){ var o=document.createElement('option'); o.value=c.id; o.label=(c.har?'✓ ':'')+(kortTitel(c.d)||c.id); liste.appendChild(o); });
+  box.querySelector('.luk').onclick=function(){ box.classList.toggle('lukket'); this.textContent=box.classList.contains('lukket')?'+':'−'; };
+  function kortTitel(d){ d=String(d||''); var m=d.split(/\.\s|\s—\s|\.$/)[0]; return m.trim(); }
+  function slug(t){ return String(t).toLowerCase().replace(/æ/g,'ae').replace(/ø/g,'oe').replace(/å/g,'aa').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,''); }
+  var autoTitel=true, autoKode=true;
+  $('djhQrTitel').addEventListener('input',function(){ autoTitel=!this.value; if(autoKode) $('djhQrKode').value=slug(this.value); tegn(); });
+  $('djhQrKode').addEventListener('input',function(){ autoKode=!this.value; tegn(); });
+  $('djhQrTryk').addEventListener('change',tegn);
+  $('djhQrKomp').addEventListener('input',function(){ var c=komp(); if(c && autoTitel){ $('djhQrTitel').value=kortTitel(c.d)||c.id; if(autoKode) $('djhQrKode').value=slug($('djhQrTitel').value); } tegn(); });
+  function komp(){ var v=$('djhQrKomp').value.trim(); for(var i=0;i<KOMP.length;i++) if(KOMP[i].id===v) return KOMP[i]; return null; }
+  function n2(v){ return (Math.round(v*100)/100).toString(); }
+  function norm(a){ return ((a+180)%360+360)%360-180; }
+  var R={};
+  function tegn(){
+    var s=B.sted(), adv=[];
+    if(!s || !s.panorama){ $('djhQrHer').textContent='Gå til et 360-billede i turen.'; return; }
+    var t=NAVNE[s.pano]||[s.pano,0], pano=t[0], yaw=norm(s.yaw-(t[1]||0)), pitch=s.pitch;
+    $('djhQrHer').innerHTML=''; $('djhQrHer').appendChild(document.createTextNode('Du står i '+pano+' og kigger yaw '+n2(yaw)+' · pitch '+n2(pitch)));
+    var titel=$('djhQrTitel').value.trim(), kode=$('djhQrKode').value.trim(), tryk=$('djhQrTryk').value, c=komp(), kv=$('djhQrKomp').value.trim();
+    if(!titel) adv.push('Skriv en titel.'); if(!kode) adv.push('Skriv en kode.');
+    if(kode && KODER.indexOf(kode)>=0) adv.push('Koden «'+kode+'» findes allerede i qr-koder.csv – vælg en anden.');
+    if(kv && !c) adv.push('«'+kv+'» findes ikke i rørdiagrammet.');
+    if(c && c.har) adv.push(c.id+' har allerede et sted i turen (✓). Den nye række erstatter det.');
+    var f=function(v){ return String(v).replace(/;/g,','); };
+    R.qr=[f(kode),f(titel),pano,n2(yaw),n2(pitch),'',''].join(';');
+    var p=PKT[s.pano];
+    if(p){ var a=(p[2]+s.yaw)*Math.PI/180; R.kort=[pano,f(titel),Math.round(p[0]+34*Math.sin(a)),Math.round(p[1]-34*Math.cos(a)),'',f(kode),tryk].join(';'); }
+    else { R.kort=''; adv.push('Panoramaet har intet punkt på kortet, så der kommer ingen ◆.'); }
+    R.rd=c ? [c.id,f(kode),f(titel)+' (skønnet sted)'].join(';') : '';
+    $('djhQrAdv').textContent=adv.join(' ');
+    $('djhQrTxt').value='# qr-koder.csv\n'+R.qr+'\n# plantegning.csv (◆ på kortet)\n'+(R.kort||'(ingen)')+'\n# rordiagram-til-tur.csv\n'+(R.rd||'(vælg en komponent)')+'\n';
+  }
+  function kopier(tekst,hvad){ var st=$('djhQrSt');
+    function ok(){ st.textContent=hvad+' kopieret – sæt den ind nederst i tabellen i links/ og byg igen.'; }
+    function gammel(){ var t=$('djhQrTxt'); t.focus(); t.select(); try{ document.execCommand('copy'); st.textContent='Markeret og kopieret (alle rækker).'; }catch(e){} }
+    if(!tekst){ st.textContent='Der er ingen række at kopiere.'; return; }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(tekst).then(ok,gammel); else gammel(); }
+  Array.prototype.forEach.call(box.querySelectorAll('.kn button'),function(b){ b.onclick=function(){ tegn(); var k=b.dataset.k;
+    if(k==='alle') kopier($('djhQrTxt').value,'Alle rækker'); else kopier(R[k],{qr:'qr-rækken',kort:'Kort-rækken',rd:'Rørdiagram-rækken'}[k]); }; });
+  setInterval(tegn,250);
+})();
+</script>
 """
 
 # ── egne gå-pile og opgaveboks oven på turen (links/gaa-pile.csv og links/opgaver.csv) ──

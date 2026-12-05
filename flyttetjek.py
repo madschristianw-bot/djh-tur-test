@@ -3,6 +3,7 @@
 Kør:  python -I flyttetjek.py                  tjekker kopien af turen i kilder/tur
       python -I flyttetjek.py "<eksportmappe>"   tjekker en ny eksport (fx den ægte tur i januar)
       python -I flyttetjek.py "<mappe>" --liste  skriver også alle panoramaer og hotspots i turen
+      python -I flyttetjek.py --uden-sted          lister rørdiagrammets komponenter, der endnu ikke har et sted i turen
 
 Tabellerne slås op gennem navnetabellen links/panoramaer.csv (test-navn -> ægte navn), præcis som byg_test.py gør.
 Fejl  = noget, der ikke virker i turen (fx et panorama, der ikke findes).
@@ -133,6 +134,15 @@ def main():
         c, k = (r.get('komponent') or '').strip(), (r.get('qr-kode') or '').strip()
         if k not in koder: fejl.append(f'rordiagram-til-tur.csv «{c}»: koden «{k}» står ikke i qr-koder.csv')
         if rd_ids and c not in rd_ids: fejl.append(f'rordiagram-til-tur.csv: komponenten «{c}» findes ikke i rørdiagrammet')
+
+    if '--uden-sted' in sys.argv and rd_ids:
+        t = rd.read_text(encoding='utf8'); i = t.find('DESC={'); j = t.find('};', i)
+        desc = dict(re.findall(r"'([^']+)':'((?:[^'\\]|\\.)*)'", t[i:j])) if i >= 0 else {}
+        har = {(r.get('komponent') or '').strip() for r in B.tabel('rordiagram-til-tur.csv')}
+        mangler = [c for c in dict.fromkeys(re.findall(r'\{"id":"([^"]+)","t":"', t)) if c not in har]
+        print(f'\n  {len(mangler)} komponenter i rørdiagrammet har intet sted i turen (lav dem med «Nyt stå-sted» i tur/index.htm?ret=1):')
+        for c in mangler:
+            print(f'    {c:9} {desc.get(c, "")[:90]}')
 
     # web-vinduer og broen
     for u in absolutte: fejl.append(f'turen: web-vindue med absolut sti «{u}» (skal være relativ, fx kompressor.html)')

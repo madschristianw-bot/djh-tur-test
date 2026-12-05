@@ -13,6 +13,12 @@ qr-koder.csv
   fov        zoom – normalt tom
   hotspot    hotspottets navn i 3DVista – udfyldes, hvis hotspottet skal åbne med det samme
 
+  NYT STÅ-STED UDEN AT SKRIVE TAL: åbn tur/index.htm?ret=1. Boksen «📍 Nyt stå-sted» øverst til
+  venstre giver rækkerne til qr-koder.csv, plantegning.csv (◆ på kortet) og rordiagram-til-tur.csv.
+  Kig på komponenten, vælg den i rørdiagram-listen (eller skriv en titel), kopiér rækkerne og sæt
+  dem ind nederst i hver tabel. Byg igen – så kommer stedet på kortet, i rørdiagrammet, i «Find»
+  og som QR-kode. Hvilke komponenter der mangler et sted:  python -I flyttetjek.py --uden-sted
+
 2d-3d.csv
   Hvilken 3D-model hver 2D-side har en knap til.
 
