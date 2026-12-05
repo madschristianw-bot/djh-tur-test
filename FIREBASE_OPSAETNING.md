@@ -31,8 +31,25 @@ Du klarer selv konti, login og nøgler. Claude guider.
 7. **Lærere:** *Firestore → Data → Start collection* `laerere` → Document ID = lærerens e-mail med små bogstaver (den, der vises efter login) → et felt, fx `navn` = lærerens navn → *Save*.
 8. Kør `python -I byg_test.py`, commit og push. Prøv turen på GitHub Pages: «Log ind med skolekonto» åbner Microsofts login i et lille vindue.
 
+## Holdkoder (runde 5)
+
+Læreren opretter et hold på lærersiden og får en kode, fx `K1-7QX4`. Eleven skriver koden under «Mit forløb». Reglerne tillader kun koder, der findes, så holdlisten ikke fyldes med stavefejl, og en elev ikke kan lægge sig i et fremmed hold under et falsk navn.
+
+1. Åbn *Firestore Database → Rules* i Firebase-konsollen.
+2. Erstat alt med indholdet af `firebase/firestore.rules`, og tryk *Publish*.
+3. Åbn lærersiden og opret et hold. Kommer der «Holdkoder er ikke slået til endnu», er reglerne ikke publiceret.
+
+Før reglerne er publiceret, virker alt som før: koden gemmes som skrevet. Bagefter fjernes en ukendt kode, når forløbet gemmes, og eleven får besked.
+
+## Påmindelse: client secret
+`"secretUdloeber": "2027-06-01"` i `firebase/config.json` er den dato, hvor client secret «Firebase 2» i Entra udløber (skønnet: oprettet primo december 2026 med 6 måneders levetid – ret datoen til den præcise i Entra under *Certificates & secrets*). Lærersiden viser en påmindelse 45 dage før. Ny secret: trin 3 (lav en ny, kopiér **Value**) og trin 4 (sæt den ind i Firebase). Ret derefter datoen og byg igen.
+
 ## Til rigtige elever
 
-- **Kun skolekonti:** i `firebase/firestore.rules` rettes `skole()` til fx `return logget() && mail().matches('.*@djh[.]dk$');`. I `firebase/config.json` kan du tilføje `"microsoftTenant": "organizations"` (kun skole-/arbejdskonti) eller DJH's tenant-id.
+- **Kun skolekonti** (slås først til, når DJH har godkendt Google som databehandler). Alt er forberedt; tre ting skal rettes:
+  1. `firebase/firestore.rules`: byt de to `skole()`-linjer om (den udkommenterede med `@djh[.]dk`), og ret domænet til elevernes rigtige domæne. Publicér reglerne.
+  2. `firebase/config.json`: tilføj `"microsoftTenant": "<DJH's tenant-id>"` (så viser Microsoft kun DJH-login) eller `"organizations"` (alle skole-/arbejdskonti). Byg igen.
+  3. Entra: app-registreringen ligger i din private tenant. Når DJH-konti skal logge ind, kan DJH's IT skulle godkende appen (*admin consent*), eller appen skal flyttes til DJH's tenant. Spørg IT.
+  - Afprøv bagefter med en DJH-konto (virker) og hotmail-kontoen (skal afvises: «Ikke gemt: Ingen adgang»).
 - **Persondata:** Google bliver databehandler. DJH skal godkende det (databehandleraftale, oplysning til eleverne), før det bruges med rigtige elever. Til at vise konceptet med egne testkonti er det fint.
 - **Gratis grænser (Spark-planen):** 50.000 læsninger og 20.000 skrivninger om dagen og 1 GB data. Et forløb gemmes højst hvert 5. sekund, når der sker noget, så det rækker til mange hold.

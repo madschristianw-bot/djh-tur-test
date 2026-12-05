@@ -64,7 +64,9 @@
     return Promise.resolve().then(function(){ return B.gem(krop,keepalive); })
       .then(function(j){ /* skyen kan have mere (fra en anden computer): flet ind lokalt */
         if(stop) return;   /* logget ud eller slettet imens: skriv intet tilbage i browseren */
-        var lok=laes(), ny=flet(j.data,lok); gemLokalt(ny); sidst=raa(); status('Gemt i skyen ✓'); })
+        var lok=laes(), ny=flet(j.data,lok); gemLokalt(ny); sidst=raa();
+        if(j.hold!==undefined && krop.hold && !j.hold){ status('Gemt ✓ – men holdkoden «'+krop.hold+'» findes ikke',true); return; }
+        status('Gemt i skyen ✓'); })
       .catch(function(e){ status('Ikke gemt: '+e.message,true); })
       .then(function(){ sender=false; if(igen) send(); }); }
 
@@ -132,6 +134,13 @@
     slet:function(){ if(!bruger) return Promise.resolve(); stop=true;   /* send intet op, mens der slettes (siden genindlæses bagefter) */
       return Promise.resolve().then(function(){ return B.slet(); }); },
     hold:function(){ return Promise.resolve().then(function(){ return B.hold(); }); },
+    /* holdkoder (kun Firebase): eleven slår sin kode op, læreren opretter og sletter hold */
+    holdkoder:!!B.tjekHold,
+    tjekHold:function(k){ return Promise.resolve().then(function(){ if(!B.tjekHold) throw new Error('Holdkoder findes ikke her'); return B.tjekHold(k); }); },
+    holdListe:function(){ return Promise.resolve().then(function(){ return B.holdListe ? B.holdListe() : []; }); },
+    opretHold:function(n){ return Promise.resolve().then(function(){ if(!B.opretHold) throw new Error('Holdkoder findes ikke her'); return B.opretHold(n); }); },
+    sletHold:function(k){ return Promise.resolve().then(function(){ if(!B.sletHold) throw new Error('Holdkoder findes ikke her'); return B.sletHold(k); }); },
+    secretUdloeber:B.secretUdloeber||'',
     flet:flet };
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();

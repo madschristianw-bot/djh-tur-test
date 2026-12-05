@@ -31,6 +31,8 @@ td.tom{color:#A9B6C2}
 .besked{padding:12px 14px;border-radius:6px;background:#FFF4E5;border:1px solid #F3C98B}
 .besked.fejl{background:#FBEAEA;border-color:#E9A8A8}
 .kilde{font-size:12.5px;color:var(--muted)}
+#holdKort h2{font-size:16px;margin:0 0 6px} #holdKort table{margin-top:8px} #holdKort code{font-size:15px;font-weight:700;letter-spacing:.04em}
+#holdKort td button{padding:3px 8px;font-size:13px} .nyKode{margin-top:8px;padding:10px 12px;background:#E8F5EE;border:1px solid #9BD3B4;border-radius:6px}
 </style>
 </head>
 <body><div class="wrap">
@@ -46,6 +48,13 @@ td.tom{color:#A9B6C2}
   </div>
   <div class="tal"><div><b id="tElever">0</b><small>elever</small></div><div><b id="tLoest">0</b><small>løste opgaver i alt</small></div><div><b id="tQuiz">–</b><small>rigtige svar pr. klik</small></div><div><b id="tAktiv">0</b><small>aktive de sidste 7 dage</small></div></div>
 </div>
+<div class="kort" id="holdKort" hidden>
+  <h2>Holdkoder</h2>
+  <p class="kilde" style="margin:0 0 8px">Opret et hold, og giv eleverne koden. De skriver den under «Mit forløb». Kun koder, der står her, kan bruges, så holdlisten bliver ikke rodet.</p>
+  <div class="vaerktoej"><label for="nytHold"><b>Nyt hold</b></label><input id="nytHold" maxlength="40" placeholder="fx Køl 1, januar 2027"><button type="button" id="opret">Opret holdkode</button></div>
+  <div id="nyKode"></div>
+  <table><thead><tr><th>Kode</th><th>Hold</th><th>Elever</th><th>Oprettet af</th><th></th></tr></thead><tbody id="holdTb"></tbody></table>
+</div>
 <div class="kort ruller" id="tabelKort" hidden><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
 <p class="kilde">Kun elever, der har logget ind med skolekontoen, er med. ✓ = løst (dato i værktøjstip), «3/7» = nået til trin 3 af 7, quiz = rigtige/klik.
 Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette sit forløb under «Mit forløb».</p>
@@ -54,7 +63,8 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
 (function(){
   var OPG=/*OPGAVER*/{};   /* {id:{titel,trin}} – indsættes af byg_test.py */
   var EKSTRA={m00:'Mission 0',m01:'Mission 1',m02:'Mission 2',m03:'Mission 3',m04:'Mission 4',fotoquiz:'Fotoquiz'};
-  var $=function(i){ return document.getElementById(i); }, elever=[], sort={k:'hold',op:1};
+  var $=function(i){ return document.getElementById(i); }, elever=[], sort={k:'hold',op:1}, HOLD={}, holdListe=[], mig='';
+  function holdNavn(k){ return !k ? '' : HOLD[k] ? HOLD[k]+' ('+k+')' : k; }
   function besked(t,fejl){ $('besked').innerHTML=''; if(!t) return; var d=document.createElement('div'); d.className='besked kort'+(fejl?' fejl':''); d.innerHTML=t; $('besked').appendChild(d); }
   function kolonner(){ var ids=Object.keys(OPG);
     elever.forEach(function(e){ Object.keys(e.missioner).concat(Object.keys(e.quiz),Object.keys(e.opgaveTrin)).forEach(function(k){ if(ids.indexOf(k)<0) ids.push(k); }); });
@@ -81,7 +91,7 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
     var loest=0, R=0, F=0, aktiv=0, uge=Date.now()-7*864e5;
     v.forEach(function(e){ var r=document.createElement('tr');
       function td(t,c,tip){ var d=document.createElement('td'); d.textContent=t; if(c) d.className=c; if(tip) d.title=tip; r.appendChild(d); }
-      td(e.navn||'(uden navn)'); td(e.hold||'–',e.hold?'':'tom'); td(e.email);
+      td(e.navn||'(uden navn)'); td(holdNavn(e.hold)||'–',e.hold?'':'tom'); td(e.email);
       ids.forEach(function(i){ var c=celle(e,i); if(c.c==='ok') loest++; td(c.t,c.c,c.tip); });
       var q=quiz(e); R+=q.r; F+=q.f; td(q.f?q.r+'/'+q.f:'–',q.f?'':'tom');
       var d=e.opdateret?new Date(e.opdateret):null; if(d && d.getTime()>uge) aktiv++;
@@ -90,7 +100,7 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
     if(!v.length){ var r=document.createElement('tr'), d=document.createElement('td'); d.colSpan=ids.length+5; d.className='tom'; d.textContent=elever.length?'Ingen elever passer til filteret.':'Ingen elever har gemt et forløb endnu.'; r.appendChild(d); tb.appendChild(r); }
     $('tElever').textContent=v.length; $('tLoest').textContent=loest; $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–'; $('tAktiv').textContent=aktiv; }
   function csv(){ var ids=kolonner(), rk=[['Navn','Hold','E-mail'].concat(ids.map(function(i){ return (OPG[i]||{}).titel||EKSTRA[i]||i; })).concat(['Quiz rigtige','Quiz klik','Sidst aktiv'])];
-    vist().forEach(function(e){ var q=quiz(e); rk.push([e.navn,e.hold,e.email].concat(ids.map(function(i){ var c=celle(e,i); return c.c==='ok'?e.missioner[i]:c.c==='gang'?c.t:''; })).concat([q.r,q.f,e.opdateret])); });
+    vist().forEach(function(e){ var q=quiz(e); rk.push([e.navn,holdNavn(e.hold),e.email].concat(ids.map(function(i){ var c=celle(e,i); return c.c==='ok'?e.missioner[i]:c.c==='gang'?c.t:''; })).concat([q.r,q.f,e.opdateret])); });
     var txt='﻿'+rk.map(function(r){ return r.map(function(v){ v=String(v==null?'':v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';'); }).join('\r\n');
     var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));
     a.download='holdets-forloeb-'+($('hold').value||'alle')+'-'+new Date().toISOString().slice(0,10)+'.csv'; document.body.appendChild(a); a.click(); a.remove(); }
@@ -101,10 +111,11 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
     DJHKonto.klar.then(function(k){
       if(k.ingen){ besked('Lærersiden kræver login. Den virker på skolens Azure- eller Firebase-udgave af turen.',true); return; }
       if(!k.logget){ besked('Du skal logge ind.'+login()); return; }
-      return DJHKonto.hold().then(function(j){
-        besked(''); elever=j.elever||[];
-        var valgt=$('hold').value, hs={}; elever.forEach(function(e){ if(e.hold) hs[e.hold]=1; });
-        $('hold').innerHTML='<option value="">Alle hold</option>'; Object.keys(hs).sort().forEach(function(h){ var o=document.createElement('option'); o.value=o.textContent=h; $('hold').appendChild(o); });
+      return Promise.all([DJHKonto.hold(), hentHold()]).then(function(r){ var j=r[0];
+        besked(''); elever=j.elever||[]; secretVarsel();
+        var valgt=$('hold').value, hs={}; holdListe.forEach(function(h){ hs[h.kode]=1; }); elever.forEach(function(e){ if(e.hold) hs[e.hold]=1; });
+        $('hold').innerHTML='<option value="">Alle hold</option>'; Object.keys(hs).sort(function(a,b){ return holdNavn(a).localeCompare(holdNavn(b),'da'); }).forEach(function(h){ var o=document.createElement('option'); o.value=h; o.textContent=holdNavn(h)+(HOLD[h]?'':' – ukendt kode'); $('hold').appendChild(o); });
+        tegnHold();
         $('hold').value=hs[valgt]?valgt:'';
         $('top').hidden=$('tabelKort').hidden=false; $('hentet').textContent='Hentet '+new Date().toLocaleTimeString('da-DK'); tegn(); },
       function(e){
@@ -112,6 +123,34 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
         if(e.status===403){ besked('Kun for lærere. Bed den ansvarlige om at give din konto lærerrettigheder (se AZURE_OPSAETNING.md eller FIREBASE_OPSAETNING.md).',true); return; }
         besked('Kunne ikke hente holdet: '+e.message,true); });
     }); }
+  /* holdkoder (Firebase): kræver de nye regler i firebase/firestore.rules */
+  function hentHold(){ if(!DJHKonto.holdkoder) return Promise.resolve();
+    return DJHKonto.holdListe().then(function(l){ holdListe=l||[]; HOLD={}; holdListe.forEach(function(h){ HOLD[h.kode]=h.navn; }); $('holdKort').hidden=false; },
+      function(e){ holdListe=[]; HOLD={}; $('holdKort').hidden=false;
+        $('holdTb').innerHTML='<tr><td colspan="5" class="tom">Holdkoder er ikke slået til endnu: de nye Firestore-regler skal indsættes (FIREBASE_OPSAETNING.md, «Holdkoder»).</td></tr>'; holdListe=null; }); }
+  function tegnHold(){ if(!holdListe) return; var tb=$('holdTb'); tb.innerHTML='';
+    if(!holdListe.length){ tb.innerHTML='<tr><td colspan="5" class="tom">Ingen hold endnu.</td></tr>'; return; }
+    holdListe.slice().sort(function(a,b){ return (b.oprettet||'').localeCompare(a.oprettet||''); }).forEach(function(h){ var r=document.createElement('tr');
+      function td(t,html){ var d=document.createElement('td'); if(html) d.innerHTML=t; else d.textContent=t; r.appendChild(d); return d; }
+      td('<code></code>',true).firstChild.textContent=h.kode; td(h.navn); td(String(elever.filter(function(e){ return e.hold===h.kode; }).length)); td(h.laerer);
+      var c=td(''); var b=document.createElement('button'); b.type='button'; b.className='sek'; b.textContent='Slet';
+      b.onclick=function(){ if(!confirm('Slet holdkoden '+h.kode+' («'+h.navn+'»)? Eleverne beholder deres forløb, men kan ikke længere vælge koden.')) return;
+        DJHKonto.sletHold(h.kode).then(hent,function(e){ besked('Kunne ikke slette: '+(e.status===403?'kun den lærer, der oprettede holdet, kan slette det':e.message),true); }); };
+      c.appendChild(b); tb.appendChild(r); }); }
+  $('opret').onclick=function(){ var n=$('nytHold').value.trim(); if(!n){ $('nytHold').focus(); return; }
+    $('opret').disabled=true;
+    DJHKonto.opretHold(n).then(function(h){ $('nytHold').value='';
+      var d=$('nyKode'); d.innerHTML='<div class="nyKode">Holdkode til «<b></b>»: <code></code> – skriv den på tavlen. Eleverne skriver den under «Mit forløb».</div>';
+      d.querySelector('b').textContent=h.navn; d.querySelector('code').textContent=h.kode; return hent(); },
+      function(e){ besked('Kunne ikke oprette holdet: '+(e.status===403?'de nye Firestore-regler er ikke indsat endnu':e.message),true); })
+    .then(function(){ $('opret').disabled=false; }); };
+  /* påmindelse: Microsoft-loginets client secret i Entra udløber (firebase/config.json «secretUdloeber») */
+  function secretVarsel(){ var u=DJHKonto.secretUdloeber; if(!u) return; var dage=Math.ceil((new Date(u+'T00:00:00')-new Date())/864e5);
+    if(dage>45) return;
+    var d=document.createElement('div'); d.className='besked kort'+(dage<=7?' fejl':'');
+    d.textContent=dage>0 ? 'Påmindelse: Microsoft-loginets client secret udløber om ca. '+dage+' dage ('+u+'). Lav en ny i Entra, og sæt den ind i Firebase (FIREBASE_OPSAETNING.md, trin 3–4). Ellers kan ingen logge ind.'
+                         : 'Microsoft-loginets client secret er udløbet ('+u+'). Login virker ikke, før en ny er sat ind (FIREBASE_OPSAETNING.md, trin 3–4).';
+    $('besked').appendChild(d); }
   $('hold').onchange=tegn; $('soeg').oninput=tegn; $('opdater').onclick=hent; $('csv').onclick=csv;
   document.addEventListener('DOMContentLoaded',hent);
 })();

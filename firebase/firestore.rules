@@ -7,8 +7,11 @@ service cloud.firestore {
     function mail() { return request.auth.token.email.lower(); }
     function laerer() { return logget() && exists(/databases/$(database)/documents/laerere/$(mail())); }
     // Kun skolekonti må gemme. Til konceptet: alle, der er logget ind.
-    // Til elever: ret til fx   return logget() && mail().matches('.*@djh[.]dk$');
+    // KUN SKOLEKONTI (når DJH har godkendt Firebase som databehandler): byt de to linjer om, og ret domænet.
+    //   function skole() { return logget() && mail().matches('.*@djh[.]dk$'); }
     function skole() { return logget(); }
+    // Holdkode: tom, eller en kode, som en lærer har oprettet i «hold» (fx K1-7QX4).
+    function holdOk(h) { return h == '' || (h.matches('^[A-Z0-9]{1,6}-[A-Z0-9]{4}$') && exists(/databases/$(database)/documents/hold/$(h))); }
 
     match /forloeb/{uid} {
       allow get: if logget() && (request.auth.uid == uid || laerer());
@@ -18,10 +21,24 @@ service cloud.firestore {
         && request.resource.data.email == mail()
         && request.resource.data.anlaeg is string
         && request.resource.data.navn is string && request.resource.data.navn.size() <= 80
-        && request.resource.data.hold is string && request.resource.data.hold.size() <= 40
+        && request.resource.data.hold is string && holdOk(request.resource.data.hold)
         && request.resource.data.data is map
         && request.resource.data.opdateret == request.time;
       allow delete: if logget() && request.auth.uid == uid;
+    }
+
+    // Hold: læreren opretter dem på lærersiden; eleven må kun slå én kode op (ikke liste alle hold).
+    match /hold/{kode} {
+      allow get: if logget();
+      allow list: if laerer();
+      allow create: if laerer() && kode.matches('^[A-Z0-9]{1,6}-[A-Z0-9]{4}$')
+        && request.resource.data.keys().hasOnly(['navn', 'laerer', 'anlaeg', 'oprettet'])
+        && request.resource.data.navn is string && request.resource.data.navn.size() > 0 && request.resource.data.navn.size() <= 40
+        && request.resource.data.laerer == mail()
+        && request.resource.data.anlaeg is string
+        && request.resource.data.oprettet == request.time;
+      allow update: if false;
+      allow delete: if laerer() && resource.data.laerer == mail();
     }
 
     match /laerere/{email} {
