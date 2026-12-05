@@ -32,6 +32,9 @@ td.tom{color:#A9B6C2}
 .besked.fejl{background:#FBEAEA;border-color:#E9A8A8}
 .kilde{font-size:12.5px;color:var(--muted)}
 #holdKort h2{font-size:16px;margin:0 0 6px} #holdKort table{margin-top:8px} #holdKort code{font-size:15px;font-weight:700;letter-spacing:.04em}
+#spmKort h2{font-size:16px;margin:0 0 6px} #spmKort td{white-space:normal;vertical-align:top} #spmKort td.q{min-width:260px;max-width:420px}
+.maal{display:inline-block;width:70px;height:8px;background:#E6ECF1;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden} .maal i{display:block;height:100%}
+#spmKort .fs{color:var(--hp)} #spmKort small{color:var(--muted)}
 #holdKort td button{padding:3px 8px;font-size:13px} .nyKode{margin-top:8px;padding:10px 12px;background:#E8F5EE;border:1px solid #9BD3B4;border-radius:6px}
 </style>
 </head>
@@ -56,7 +59,13 @@ td.tom{color:#A9B6C2}
   <table><thead><tr><th>Kode</th><th>Hold</th><th>Elever</th><th>Oprettet af</th><th></th></tr></thead><tbody id="holdTb"></tbody></table>
 </div>
 <div class="kort ruller" id="tabelKort" hidden><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div class="kort ruller" id="spmKort" hidden>
+  <h2>Spørgsmål, eleverne falder over</h2>
+  <p class="kilde" style="margin:0 0 8px">Første gang hver elev mødte spørgsmålet. «Rigtigt i 1. forsøg» = valgte det rigtige svar med det samme. Det sværeste står øverst. Følger hold- og søgefeltet ovenfor.</p>
+  <table><thead><tr><th>Opgave</th><th>Trin</th><th>Spørgsmål</th><th>Svaret</th><th>Rigtigt i 1. forsøg</th><th>Hyppigste forkerte svar</th></tr></thead><tbody id="spmTb"></tbody></table>
+</div>
 <p class="kilde">Kun elever, der har logget ind med skolekontoen, er med. ✓ = løst (dato i værktøjstip), «3/7» = nået til trin 3 af 7, quiz = rigtige/klik.
+Spørgsmålsoversigten tæller kun svar fra turen efter december 2026 (ældre svar blev ikke gemt pr. spørgsmål). Ændres et spørgsmål i opgaver.csv, starter dets tal forfra.
 Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette sit forløb under «Mit forløb».</p>
 </div>
 <script>
@@ -98,7 +107,36 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
       td(d?d.toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'}):'–');
       tb.appendChild(r); });
     if(!v.length){ var r=document.createElement('tr'), d=document.createElement('td'); d.colSpan=ids.length+5; d.className='tom'; d.textContent=elever.length?'Ingen elever passer til filteret.':'Ingen elever har gemt et forløb endnu.'; r.appendChild(d); tb.appendChild(r); }
-    $('tElever').textContent=v.length; $('tLoest').textContent=loest; $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–'; $('tAktiv').textContent=aktiv; }
+    $('tElever').textContent=v.length; $('tLoest').textContent=loest; $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–'; $('tAktiv').textContent=aktiv;
+    tegnSpm(v); }
+  /* spørgsmålsoversigt: e.spm["t05:1"]={h,f,r,v} – h skal passe til spørgsmålets nuværende fingeraftryk */
+  function spmTal(v){ var ud=[];
+    Object.keys(OPG).forEach(function(id){ var o=OPG[id]; (o.spm||[]).forEach(function(s){
+      var n=0, foerst=0, loest=0, valg={};
+      v.forEach(function(e){ var x=(e.spm||{})[id+':'+s.i]; if(!x || x.h!==s.h) return;
+        n++; if(x.r) loest++; if(x.r && x.f===1) foerst++;
+        Object.keys(x.v||{}).forEach(function(k){ valg[k]=(valg[k]||0)+(+x.v[k]||0); }); });
+      var top=Object.keys(valg).sort(function(a,b){ return valg[b]-valg[a]; });
+      ud.push({id:id, titel:o.titel, maerke:o.maerke, trin:s.i+1, q:s.q, svar:s.svar, n:n, foerst:foerst, loest:loest,
+               forkerte:top.map(function(k){ return {t:s.forkerte[+k]||'(svar fjernet)', n:valg[k]}; }), pct:n?foerst/n:2}); }); });
+    return ud.sort(function(a,b){ return a.pct-b.pct || b.n-a.n; }); }
+  function tegnSpm(v){ var tb=$('spmTb'), alle=spmTal(v), l=alle.filter(function(s){ return s.n; }); tb.innerHTML=''; $('spmKort').hidden=!alle.length;
+    var r0=null; if(l.length<alle.length){ r0=document.createElement('tr'), d0=document.createElement('td'); d0.colSpan=6; d0.className='tom';
+      d0.textContent=(l.length?'Desuden ':'')+(alle.length-l.length)+' spørgsmål, som ingen af de viste elever har svaret på endnu.'; r0.appendChild(d0); }
+    l.forEach(function(s){ var r=document.createElement('tr');
+      function td(t,c){ var d=document.createElement('td'); if(c) d.className=c; if(t!=null) d.textContent=t; r.appendChild(d); return d; }
+      var a=td(s.titel); if(s.maerke){ a.appendChild(document.createElement('br')); var m=document.createElement('small'); m.textContent=s.maerke; a.appendChild(m); }
+      td(String(s.trin));
+      var q=td(s.q,'q'); q.appendChild(document.createElement('br')); var sv=document.createElement('small'); sv.textContent='Rigtigt: '+s.svar; q.appendChild(sv);
+      td(s.n?s.n+(s.n===1?' elev':' elever')+(s.loest<s.n?' ('+(s.n-s.loest)+' ikke løst)':''):'–',s.n?'':'tom');
+      var p=td(null,s.n?'':'tom');
+      if(s.n){ var pc=Math.round(100*s.foerst/s.n), b=document.createElement('span'); b.className='maal'; var i=document.createElement('i'); i.style.width=pc+'%'; i.style.background=pc<50?'var(--hp)':pc<75?'#E58A00':'var(--ok)'; b.appendChild(i); p.appendChild(b); p.appendChild(document.createTextNode(pc+' % ('+s.foerst+'/'+s.n+')')); }
+      else p.textContent='–';
+      var f=td(null,s.forkerte.length?'':'tom');
+      if(s.forkerte.length) s.forkerte.slice(0,2).forEach(function(x,j){ if(j) f.appendChild(document.createElement('br')); var e=document.createElement('span'); e.className='fs'; e.textContent='«'+x.t+'»'; f.appendChild(e); f.appendChild(document.createTextNode(' – '+x.n+(x.n===1?' gang':' gange'))); });
+      else f.textContent=s.n?'Ingen':'–';
+      tb.appendChild(r); });
+    if(r0) tb.appendChild(r0); }
   function csv(){ var ids=kolonner(), rk=[['Navn','Hold','E-mail'].concat(ids.map(function(i){ return (OPG[i]||{}).titel||EKSTRA[i]||i; })).concat(['Quiz rigtige','Quiz klik','Sidst aktiv'])];
     vist().forEach(function(e){ var q=quiz(e); rk.push([e.navn,holdNavn(e.hold),e.email].concat(ids.map(function(i){ var c=celle(e,i); return c.c==='ok'?e.missioner[i]:c.c==='gang'?c.t:''; })).concat([q.r,q.f,e.opdateret])); });
     var txt='﻿'+rk.map(function(r){ return r.map(function(v){ v=String(v==null?'':v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';'); }).join('\r\n');

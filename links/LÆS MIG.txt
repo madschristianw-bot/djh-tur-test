@@ -60,6 +60,9 @@ opgaver.csv
   margin     hvor tæt eleven skal kigge (grader), normalt 25
   efter      forklaringen, der vises, når stedet er fundet
   spm/svar/forkerte   spørgsmålet, det rigtige svar og de forkerte svar (adskilt med |)
+             Lærersiden viser pr. spørgsmål, hvor mange der svarer rigtigt i 1. forsøg, og
+             hvilke forkerte svar de vælger. Svarene hører til opgave + trinnummer. Ændres
+             spm, svar eller forkerte, eller flyttes trinnet, starter spørgsmålets tal forfra.
 
 panoramaer.csv  (navnetabellen – bruges ved flytning til den ægte tur, se FLYTNING_JANUAR.md)
   test       test-turens panoramanavn (det, alle de andre tabeller skriver)

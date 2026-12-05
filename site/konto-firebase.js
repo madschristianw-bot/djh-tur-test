@@ -72,7 +72,7 @@
                           F.getDocs(F.collection(app.db,'laerere')).catch(function(){ return {docs:[]}; })]).then(function(r){
         var lae={}; r[1].docs.forEach(function(d){ lae[d.id]=1; });
         var elever=r[0].docs.map(function(d){ var x=d.data(), dd=x.data||{};
-          return {navn:x.navn||'', email:x.email||'', hold:x.hold||'', opdateret:tid(x.opdateret), missioner:dd.missioner||{}, opgaveTrin:dd.opgaveTrin||{}, quiz:dd.quiz||{}}; })
+          return {navn:x.navn||'', email:x.email||'', hold:x.hold||'', opdateret:tid(x.opdateret), missioner:dd.missioner||{}, opgaveTrin:dd.opgaveTrin||{}, quiz:dd.quiz||{}, spm:dd.spm||{}}; })
           .filter(function(e){ return !lae[e.email]; });   /* lærernes egne forløb tæller ikke som elever */
         return {anlaeg:ANLAEG, elever:elever}; }); }).catch(function(e){ throw fejl(e); }); }
   };

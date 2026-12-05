@@ -34,6 +34,11 @@ class T(unittest.TestCase):
         self.assertEqual(d['opgaveTrin'], {'t01': 3, 't02': 2})
         self.assertEqual(d['missioner'], {'t04': '2026-12-03'})
         self.assertEqual(d['quiz']['t01'], {'rigtige': 2, 'forsoeg': 3})
+        # svar pr. spørgsmål: flest klik vinder; et ændret spørgsmål (nyt fingeraftryk) erstatter det gamle
+        self.kald('forloeb', 'PUT', h, {'data': {'spm': {'t05:1': {'h': 'aaa', 'f': 3, 'r': 1, 'v': {'0': 2}}, 't05:2': {'h': 'bbb', 'f': 2, 'r': 1, 'v': {'1': 1}}}}})
+        d = self.kald('forloeb', 'PUT', h, {'data': {'spm': {'t05:1': {'h': 'aaa', 'f': 1, 'r': 0, 'v': {}}, 't05:2': {'h': 'ccc', 'f': 1, 'r': 1, 'v': {}}}}})[1]['data']
+        self.assertEqual(d['spm']['t05:1']['f'], 3)
+        self.assertEqual(d['spm']['t05:2']['h'], 'ccc')
         self.kald('forloeb', 'PUT', h, {'data': {}, 'navn': '', 'hold': ''})   # en ny computer uden navn og hold
         g = self.kald('forloeb', 'GET', h)[1]
         self.assertEqual((g['navn'], g['hold']), ('Ida', 'K1'))   # bevares, når de ikke sendes med igen

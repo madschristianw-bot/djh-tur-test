@@ -38,7 +38,7 @@ def bruger(header, miljo):
 
 def flet(a, b):
     """Fletter to forløb (fx serverens og browserens), så intet arbejde går tabt.
-    opgaveTrin: højeste trin · missioner: begge, tidligste dato · quiz: den med flest forsøg · andet: b vinder."""
+    opgaveTrin: højeste trin · missioner: begge, tidligste dato · quiz og spm: den med flest forsøg · andet: b vinder."""
     a, b = (a if isinstance(a, dict) else {}), (b if isinstance(b, dict) else {})
     ud = dict(a); ud.update(b)
     t = dict(a.get('opgaveTrin') or {})
@@ -51,7 +51,11 @@ def flet(a, b):
     for k, v in (b.get('quiz') or {}).items():
         if isinstance(v, dict) and (k not in q or (v.get('forsoeg') or 0) >= (q[k].get('forsoeg') or 0)): q[k] = v
     s = dict(a.get('svar') or {}); s.update({k: v for k, v in (b.get('svar') or {}).items() if v not in (None, '')})
-    for navn, val in (('opgaveTrin', t), ('missioner', m), ('quiz', q), ('svar', s)):
+    p = dict(a.get('spm') or {})
+    for k, v in (b.get('spm') or {}).items():
+        g = p.get(k)
+        if isinstance(v, dict) and (not isinstance(g, dict) or g.get('h') != v.get('h') or (v.get('f') or 0) >= (g.get('f') or 0)): p[k] = v
+    for navn, val in (('opgaveTrin', t), ('missioner', m), ('quiz', q), ('svar', s), ('spm', p)):
         if val: ud[navn] = val
         else: ud.pop(navn, None)
     return ud
@@ -74,7 +78,7 @@ def _anlaeg(query):
 def resume(ent):
     d = json.loads(ent.get('data') or '{}')
     return {'navn': ent.get('navn', ''), 'email': ent.get('email', ''), 'hold': ent.get('hold', ''), 'opdateret': ent.get('opdateret', ''),
-            'missioner': d.get('missioner') or {}, 'opgaveTrin': d.get('opgaveTrin') or {}, 'quiz': d.get('quiz') or {}}
+            'missioner': d.get('missioner') or {}, 'opgaveTrin': d.get('opgaveTrin') or {}, 'quiz': d.get('quiz') or {}, 'spm': d.get('spm') or {}}
 
 
 def haandter(rute, metode, header, krop, query, lager, miljo):

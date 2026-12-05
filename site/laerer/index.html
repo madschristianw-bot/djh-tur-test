@@ -32,6 +32,9 @@ td.tom{color:#A9B6C2}
 .besked.fejl{background:#FBEAEA;border-color:#E9A8A8}
 .kilde{font-size:12.5px;color:var(--muted)}
 #holdKort h2{font-size:16px;margin:0 0 6px} #holdKort table{margin-top:8px} #holdKort code{font-size:15px;font-weight:700;letter-spacing:.04em}
+#spmKort h2{font-size:16px;margin:0 0 6px} #spmKort td{white-space:normal;vertical-align:top} #spmKort td.q{min-width:260px;max-width:420px}
+.maal{display:inline-block;width:70px;height:8px;background:#E6ECF1;border-radius:4px;vertical-align:middle;margin-right:6px;overflow:hidden} .maal i{display:block;height:100%}
+#spmKort .fs{color:var(--hp)} #spmKort small{color:var(--muted)}
 #holdKort td button{padding:3px 8px;font-size:13px} .nyKode{margin-top:8px;padding:10px 12px;background:#E8F5EE;border:1px solid #9BD3B4;border-radius:6px}
 </style>
 </head>
@@ -56,12 +59,18 @@ td.tom{color:#A9B6C2}
   <table><thead><tr><th>Kode</th><th>Hold</th><th>Elever</th><th>Oprettet af</th><th></th></tr></thead><tbody id="holdTb"></tbody></table>
 </div>
 <div class="kort ruller" id="tabelKort" hidden><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<div class="kort ruller" id="spmKort" hidden>
+  <h2>Spørgsmål, eleverne falder over</h2>
+  <p class="kilde" style="margin:0 0 8px">Første gang hver elev mødte spørgsmålet. «Rigtigt i 1. forsøg» = valgte det rigtige svar med det samme. Det sværeste står øverst. Følger hold- og søgefeltet ovenfor.</p>
+  <table><thead><tr><th>Opgave</th><th>Trin</th><th>Spørgsmål</th><th>Svaret</th><th>Rigtigt i 1. forsøg</th><th>Hyppigste forkerte svar</th></tr></thead><tbody id="spmTb"></tbody></table>
+</div>
 <p class="kilde">Kun elever, der har logget ind med skolekontoen, er med. ✓ = løst (dato i værktøjstip), «3/7» = nået til trin 3 af 7, quiz = rigtige/klik.
+Spørgsmålsoversigten tæller kun svar fra turen efter december 2026 (ældre svar blev ikke gemt pr. spørgsmål). Ændres et spørgsmål i opgaver.csv, starter dets tal forfra.
 Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette sit forløb under «Mit forløb».</p>
 </div>
 <script>
 (function(){
-  var OPG={"t01": {"titel": "Find vej i maskinrummet", "trin": 5}, "t02": {"titel": "Følg kølemidlet rundt", "trin": 7}, "t03": {"titel": "Fejlfinding: højt tryk i receiveren", "trin": 5}, "t04": {"titel": "Kompressoren melder fejl: find årsagen", "trin": 5}, "t05": {"titel": "Aflæs og vurder: kompressoren (Basis)", "trin": 3}, "t06": {"titel": "Aflæs og vurder: kompressoren (Ekspert)", "trin": 4}};   /* {id:{titel,trin}} – indsættes af byg_test.py */
+  var OPG={"t01": {"titel": "Find vej i maskinrummet", "trin": 5, "maerke": "Basis · Find og forklar", "spm": []}, "t02": {"titel": "Følg kølemidlet rundt", "trin": 7, "maerke": "Basis · Følg kølemidlet", "spm": [{"i": 0, "h": "a2c9dd", "q": "Hvad sker der med gassen i MT-kompressoren?", "svar": "Tryk og temperatur stiger", "forkerte": ["Gassen bliver til væske", "Trykket falder"]}, {"i": 1, "h": "49535a", "q": "Hvorfor kondenserer CO₂ ikke i gaskøleren en varm sommerdag?", "svar": "Gassen er varmere end det kritiske punkt (31 °C)", "forkerte": ["Trykket er for lavt", "Ventilatorerne står stille"]}, {"i": 2, "h": "fd98c4", "q": "Hvad sker der med trykket efter højtryksventilen?", "svar": "Det falder til receivertrykket", "forkerte": ["Det stiger til gaskølertrykket", "Det er uændret"]}, {"i": 3, "h": "cccc48", "q": "Hvad sendes ud til fordamperne fra receiveren?", "svar": "Væske", "forkerte": ["Flashgas", "Olie"]}, {"i": 4, "h": "6228c5", "q": "Hvad gør ekspansionsventilen foran fordamperen?", "svar": "Drøvler væsken ned på fordampningstrykket", "forkerte": ["Hæver trykket", "Skiller olie fra kølemidlet"]}, {"i": 5, "h": "194f1d", "q": "Hvilket trykniveau er det laveste i anlægget?", "svar": "LT", "forkerte": ["MT", "Receiver"]}, {"i": 6, "h": "aec8d9", "q": "Hvor sender LT-kompressorerne gassen hen?", "svar": "Til MT-kompressorernes sugeside", "forkerte": ["Direkte til gaskøleren", "Til receiveren"]}]}, "t03": {"titel": "Fejlfinding: højt tryk i receiveren", "trin": 5, "maerke": "Ekspert · Fejlsøgning", "spm": [{"i": 0, "h": "3c838e", "q": "Hvilket manometer viser receivertrykket?", "svar": "Rec", "forkerte": ["HP", "MT"]}, {"i": 1, "h": "bc7cda", "q": "Hvad sker der med receivertrykket, hvis bypass-ventilen sidder fast i lukket stilling?", "svar": "Det stiger", "forkerte": ["Det falder", "Det er uændret"]}, {"i": 2, "h": "929592", "q": "Hvor suger IT-kompressorerne fra?", "svar": "Receiverens gasside", "forkerte": ["LT-fordamperne", "Gaskøleren"]}, {"i": 3, "h": "396741", "q": "Hvorfor giver en snavset gaskøler mere flashgas?", "svar": "Gassen kommer varmere ud af gaskøleren", "forkerte": ["Trykket i gaskøleren falder", "Der kommer olie i receiveren"]}, {"i": 4, "h": "80754e", "q": "Hvad beskytter receiveren, hvis trykket bliver farligt højt?", "svar": "Sikkerhedsventilen (PRV)", "forkerte": ["Højtryksventilen", "Olieseparatoren"]}]}, "t04": {"titel": "Kompressoren melder fejl: find årsagen", "trin": 5, "maerke": "Ekspert · Fejlsøgning", "spm": [{"i": 0, "h": "5c9731", "q": "Hvor skal du lede efter årsagen?", "svar": "Ved fordamperne og ULS-modulet", "forkerte": ["I gaskøleren på taget", "I el-tavlen"]}, {"i": 1, "h": "7e0243", "q": "Hvad skal ULS-modulet tage sig af?", "svar": "Væskerester i sugegassen fra MT-fordamperne", "forkerte": ["Olien fra olieseparatoren", "Højtryksgassen fra kompressorerne"]}, {"i": 2, "h": "3cd262", "q": "Hvordan regner du overhedningen ud?", "svar": "SH = S2 − T0", "forkerte": ["SH = Pe − Pc", "SH = Sd − Ss"]}, {"i": 3, "h": "22b9e9", "q": "Hvad gør du?", "svar": "Finder ud af, hvorfor olien ikke kommer retur (B-662, V-661, oliefilter)", "forkerte": ["Fylder olie på og starter igen", "Skifter kompressoren"]}, {"i": 4, "h": "74afd8", "q": "Hvilket manometer viser sugetrykket for MT-kompressorerne?", "svar": "MT", "forkerte": ["Rec", "HP", "LT"]}]}, "t05": {"titel": "Aflæs og vurder: kompressoren (Basis)", "trin": 3, "maerke": "Basis · Aflæs og vurder", "spm": [{"i": 0, "h": "a5fc10", "q": "Hvordan kører anlægget ved 10 °C ude?", "svar": "Subkritisk: CO₂ kondenserer i gaskøleren", "forkerte": ["Transkritisk: gassen kan ikke kondensere", "Anlægget står stille"]}, {"i": 1, "h": "8c45d7", "q": "Hvad er MT-sugetrykket i «Drift»?", "svar": "Ca. 28 bar", "forkerte": ["Ca. 42 bar", "Ca. 13 bar"]}, {"i": 2, "h": "ad0ad4", "q": "Hvad betyder det for MT-kompressoren?", "svar": "Den skal løfte gassen meget højere op: ca. 91 bar i stedet for ca. 47 bar", "forkerte": ["Sugetrykket stiger til 91 bar", "Kompressoren får mindre at lave"]}]}, "t06": {"titel": "Aflæs og vurder: kompressoren (Ekspert)", "trin": 4, "maerke": "Ekspert · Aflæs og vurder", "spm": [{"i": 0, "h": "ca0d26", "q": "Hvad er MT-kompressorens trykforhold ved 10 °C ude?", "svar": "Ca. 1,7", "forkerte": ["Ca. 19", "Ca. 0,6"]}, {"i": 1, "h": "6612af", "q": "Hvad er trykforholdet ved 30 °C ude?", "svar": "Ca. 3,2", "forkerte": ["Ca. 1,7", "Ca. 63"]}, {"i": 2, "h": "015032", "q": "Hvad er LT-kompressorernes trykforhold?", "svar": "Ca. 2,1, og det er det samme sommer og vinter", "forkerte": ["Ca. 6,8, fordi de trykker op til højtrykket", "Det stiger, når det bliver varmt ude"]}, {"i": 3, "h": "74d4fd", "q": "Manometret for højtrykket viser 90 bar en dag med 30 °C ude. Er det en fejl?", "svar": "Nej, det er normal transkritisk drift", "forkerte": ["Ja, højtrykket må aldrig over 73,8 bar", "Ja, sikkerhedsventilen burde have åbnet"]}]}};   /* {id:{titel,trin}} – indsættes af byg_test.py */
   var EKSTRA={m00:'Mission 0',m01:'Mission 1',m02:'Mission 2',m03:'Mission 3',m04:'Mission 4',fotoquiz:'Fotoquiz'};
   var $=function(i){ return document.getElementById(i); }, elever=[], sort={k:'hold',op:1}, HOLD={}, holdListe=[], mig='';
   function holdNavn(k){ return !k ? '' : HOLD[k] ? HOLD[k]+' ('+k+')' : k; }
@@ -98,7 +107,36 @@ Data ligger i skolens database (Azure eller Firebase). Eleven kan selv slette si
       td(d?d.toLocaleString('da-DK',{dateStyle:'short',timeStyle:'short'}):'–');
       tb.appendChild(r); });
     if(!v.length){ var r=document.createElement('tr'), d=document.createElement('td'); d.colSpan=ids.length+5; d.className='tom'; d.textContent=elever.length?'Ingen elever passer til filteret.':'Ingen elever har gemt et forløb endnu.'; r.appendChild(d); tb.appendChild(r); }
-    $('tElever').textContent=v.length; $('tLoest').textContent=loest; $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–'; $('tAktiv').textContent=aktiv; }
+    $('tElever').textContent=v.length; $('tLoest').textContent=loest; $('tQuiz').textContent=F?Math.round(100*R/F)+' %':'–'; $('tAktiv').textContent=aktiv;
+    tegnSpm(v); }
+  /* spørgsmålsoversigt: e.spm["t05:1"]={h,f,r,v} – h skal passe til spørgsmålets nuværende fingeraftryk */
+  function spmTal(v){ var ud=[];
+    Object.keys(OPG).forEach(function(id){ var o=OPG[id]; (o.spm||[]).forEach(function(s){
+      var n=0, foerst=0, loest=0, valg={};
+      v.forEach(function(e){ var x=(e.spm||{})[id+':'+s.i]; if(!x || x.h!==s.h) return;
+        n++; if(x.r) loest++; if(x.r && x.f===1) foerst++;
+        Object.keys(x.v||{}).forEach(function(k){ valg[k]=(valg[k]||0)+(+x.v[k]||0); }); });
+      var top=Object.keys(valg).sort(function(a,b){ return valg[b]-valg[a]; });
+      ud.push({id:id, titel:o.titel, maerke:o.maerke, trin:s.i+1, q:s.q, svar:s.svar, n:n, foerst:foerst, loest:loest,
+               forkerte:top.map(function(k){ return {t:s.forkerte[+k]||'(svar fjernet)', n:valg[k]}; }), pct:n?foerst/n:2}); }); });
+    return ud.sort(function(a,b){ return a.pct-b.pct || b.n-a.n; }); }
+  function tegnSpm(v){ var tb=$('spmTb'), alle=spmTal(v), l=alle.filter(function(s){ return s.n; }); tb.innerHTML=''; $('spmKort').hidden=!alle.length;
+    var r0=null; if(l.length<alle.length){ r0=document.createElement('tr'), d0=document.createElement('td'); d0.colSpan=6; d0.className='tom';
+      d0.textContent=(l.length?'Desuden ':'')+(alle.length-l.length)+' spørgsmål, som ingen af de viste elever har svaret på endnu.'; r0.appendChild(d0); }
+    l.forEach(function(s){ var r=document.createElement('tr');
+      function td(t,c){ var d=document.createElement('td'); if(c) d.className=c; if(t!=null) d.textContent=t; r.appendChild(d); return d; }
+      var a=td(s.titel); if(s.maerke){ a.appendChild(document.createElement('br')); var m=document.createElement('small'); m.textContent=s.maerke; a.appendChild(m); }
+      td(String(s.trin));
+      var q=td(s.q,'q'); q.appendChild(document.createElement('br')); var sv=document.createElement('small'); sv.textContent='Rigtigt: '+s.svar; q.appendChild(sv);
+      td(s.n?s.n+(s.n===1?' elev':' elever')+(s.loest<s.n?' ('+(s.n-s.loest)+' ikke løst)':''):'–',s.n?'':'tom');
+      var p=td(null,s.n?'':'tom');
+      if(s.n){ var pc=Math.round(100*s.foerst/s.n), b=document.createElement('span'); b.className='maal'; var i=document.createElement('i'); i.style.width=pc+'%'; i.style.background=pc<50?'var(--hp)':pc<75?'#E58A00':'var(--ok)'; b.appendChild(i); p.appendChild(b); p.appendChild(document.createTextNode(pc+' % ('+s.foerst+'/'+s.n+')')); }
+      else p.textContent='–';
+      var f=td(null,s.forkerte.length?'':'tom');
+      if(s.forkerte.length) s.forkerte.slice(0,2).forEach(function(x,j){ if(j) f.appendChild(document.createElement('br')); var e=document.createElement('span'); e.className='fs'; e.textContent='«'+x.t+'»'; f.appendChild(e); f.appendChild(document.createTextNode(' – '+x.n+(x.n===1?' gang':' gange'))); });
+      else f.textContent=s.n?'Ingen':'–';
+      tb.appendChild(r); });
+    if(r0) tb.appendChild(r0); }
   function csv(){ var ids=kolonner(), rk=[['Navn','Hold','E-mail'].concat(ids.map(function(i){ return (OPG[i]||{}).titel||EKSTRA[i]||i; })).concat(['Quiz rigtige','Quiz klik','Sidst aktiv'])];
     vist().forEach(function(e){ var q=quiz(e); rk.push([e.navn,holdNavn(e.hold),e.email].concat(ids.map(function(i){ var c=celle(e,i); return c.c==='ok'?e.missioner[i]:c.c==='gang'?c.t:''; })).concat([q.r,q.f,e.opdateret])); });
     var txt='﻿'+rk.map(function(r){ return r.map(function(v){ v=String(v==null?'':v); return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; }).join(';'); }).join('\r\n');

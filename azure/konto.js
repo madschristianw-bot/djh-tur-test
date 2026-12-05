@@ -17,10 +17,10 @@
   function saet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function ryd(){ LOKALE.forEach(function(k){ try{ localStorage.removeItem(k); }catch(e){} }); }
 
-  /* samme regler som api/kerne.py: højeste trin, alle løste (tidligste dato), quiz med flest forsøg */
+  /* samme regler som api/kerne.py: højeste trin, alle løste (tidligste dato), quiz og spørgsmål med flest forsøg */
   function flet(a,b){ a=a||{}; b=b||{}; var ud={}, k;
     for(k in a) ud[k]=a[k]; for(k in b) ud[k]=b[k];
-    var t={}, m={}, q={}, s={};
+    var t={}, m={}, q={}, s={}, p={};
     for(k in (a.opgaveTrin||{})) t[k]=a.opgaveTrin[k];
     for(k in (b.opgaveTrin||{})) if(typeof b.opgaveTrin[k]==='number') t[k]=Math.max(b.opgaveTrin[k], typeof t[k]==='number'?t[k]:0);
     for(k in (a.missioner||{})) m[k]=a.missioner[k];
@@ -29,7 +29,9 @@
     for(k in (b.quiz||{})){ var v=b.quiz[k]; if(v && (!(k in q) || (v.forsoeg||0)>=((q[k]||{}).forsoeg||0))) q[k]=v; }
     for(k in (a.svar||{})) s[k]=a.svar[k];
     for(k in (b.svar||{})) if(b.svar[k]!==null && b.svar[k]!=='') s[k]=b.svar[k];
-    [['opgaveTrin',t],['missioner',m],['quiz',q],['svar',s]].forEach(function(p){ if(Object.keys(p[1]).length) ud[p[0]]=p[1]; else delete ud[p[0]]; });
+    for(k in (a.spm||{})) p[k]=a.spm[k];
+    for(k in (b.spm||{})){ var w=b.spm[k]; if(w && (!(k in p) || !p[k] || p[k].h!==w.h || (w.f||0)>=(p[k].f||0))) p[k]=w; }
+    [['opgaveTrin',t],['missioner',m],['quiz',q],['svar',s],['spm',p]].forEach(function(p){ if(Object.keys(p[1]).length) ud[p[0]]=p[1]; else delete ud[p[0]]; });
     return ud; }
 
   /* ── Azure Static Web Apps ── */

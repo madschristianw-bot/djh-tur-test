@@ -175,6 +175,10 @@ def main():
     ti = ti.replace('</body>', qr_raekke(d2, tur_map, hashes) + '</body>', 1)   # «Nyt stå-sted» i ret-tilstand (?ret=1)
     pile, opg = gaa_pile(), opgaver()
     opgjson = json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin'])} for o in opg}, ensure_ascii=False)
+    # lærersiden får også spørgsmålene (til oversigten over forkerte svar)
+    laerjson = json.dumps({o['id']: {'titel': o['titel'], 'trin': len(o['trin']), 'maerke': o['maerke'],
+                                     'spm': [{'i': i, 'h': s['h'], 'q': s['spm'], 'svar': s['svar'], 'forkerte': s['forkerte']} for i, s in enumerate(o['trin']) if s.get('h')]}
+                           for o in opg}, ensure_ascii=False)
     mf = d2 / 'mit-forloeb.html'                          # «Mit forløb» får opgavernes titler og antal trin
     if mf.exists():
         mf.write_text(mf.read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson), encoding='utf8')
@@ -191,7 +195,7 @@ def main():
     def konto_scripts(op):                                # relative stier, så det virker både på GitHub Pages og Azure
         return (f'<script src="{op}konto-firebase.js" defer></script>\n' if fbcfg.exists() else '') + f'<script src="{op}konto.js" defer></script>\n'
     (SITE / 'laerer').mkdir(exist_ok=True)
-    (SITE / 'laerer' / 'index.html').write_text((AZ / 'laerer.html').read_text(encoding='utf8').replace('/*OPGAVER*/{}', opgjson).replace('<!--KONTO-->', konto_scripts('../')), encoding='utf8')
+    (SITE / 'laerer' / 'index.html').write_text((AZ / 'laerer.html').read_text(encoding='utf8').replace('/*OPGAVER*/{}', laerjson).replace('<!--KONTO-->', konto_scripts('../')), encoding='utf8')
     for side in ('mit-forloeb.html', 'fotoquiz.html', 'mission.html'):
         f = d2 / side
         if f.exists() and 'konto.js" defer' not in (s := f.read_text(encoding='utf8')):
@@ -592,6 +596,12 @@ def gaa_pile():
 TYPER = {'mission': 'Mission', 'find-og-forklar': 'Find og forklar', 'følg-kølemidlet': 'Følg kølemidlet', 'aflæs-og-vurder': 'Aflæs og vurder',
          'fejlsøgningscase': 'Fejlsøgning', 'sikkerhedsrunde': 'Sikkerhedsrunde'}   # opgavetyperne fra konceptet «Anlægsrunden 360»
 
+def spm_id(s):
+    """Kort fingeraftryk af et spørgsmål (spørgsmål + svar + forkerte svar). Ændres spørgsmålet, starter statistikken forfra."""
+    import hashlib
+    return hashlib.sha1('|'.join([s['spm'], s['svar']] + s['forkerte']).encode('utf8')).hexdigest()[:6]
+
+
 def opgaver(kladder=False):
     """Opgaverne fra links/opgaver.csv. Et trin peger helst på et sted via «kode» (fra qr-koder.csv), ellers panorama/yaw/pitch.
     Opgaver med status «kladde» vises ikke i turen (kladder=True tager dem med, fx til flyttetjek)."""
@@ -616,6 +626,8 @@ def opgaver(kladder=False):
                           'margin': _tal(r.get('margin'), 25), 'efter': (r.get('efter') or '').strip(),
                           'spm': (r.get('spm') or '').strip(), 'svar': (r.get('svar') or '').strip(),
                           'forkerte': [x.strip() for x in (r.get('forkerte') or '').split('|') if x.strip()]})
+        s = o['trin'][-1]
+        if s['spm'] and s['svar']: s['h'] = spm_id(s)   # spørgsmålets fingeraftryk: lærersiden tæller kun svar på den nuværende udgave
     for o in ud.values():
         o['maerke'] = ' · '.join(x for x in ({'basis': 'Basis', 'ekspert': 'Ekspert'}.get(o['niveau'], ''), TYPER.get(o['type'], '')) if x)
     return [o for o in ud.values() if o['trin']]
@@ -735,8 +747,8 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
       (fundet?'<p class="ok">✓ Fundet!</p>'+(quizMangler(s)?quizHtml(s):(s.efter?'<p class="efter">'+esc(s.efter)+'</p>':'')):'<p class="trin" style="margin:0 0 8px">Brug pilene, plantegningen eller rørdiagrammet nederst til venstre.</p>')+
       '<div class="rk">'+(fundet?(quizMangler(s)?'':'<button type="button" class="prim videre">Næste trin →</button>'):'<button type="button" class="hjaelp">Vis vej</button>')+'<button type="button" class="andre">Andre opgaver</button></div>';
     Array.prototype.forEach.call(bd.querySelectorAll('.svar'),function(b){ b.onclick=function(){
-      if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true); vis(); }
-      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false); } }; });
+      if(b.dataset.r==='1'){ quizOk[opg.id+':'+trin]=true; gemPoint(true,s); vis(); }
+      else { b.classList.add('forkert'); b.disabled=true; b.textContent='✗ '+b.textContent; gemPoint(false,s,b.dataset.f); } }; });
     var v=bd.querySelector('.videre'); if(v) v.onclick=function(){ trin++; fundet=false; gemTrin(); if(trin>=opg.trin.length) loest(); vis(); };
     var h=bd.querySelector('.hjaelp'); if(h) h.onclick=function(){ B.gaa(s.p,s.yaw,s.pitch); };
     bd.querySelector('.andre').onclick=function(){ opg=null; vis(); };
@@ -746,8 +758,13 @@ body.djhVindue #djhPile,body.djhVindue #djhOpg,body.djhVindue #djhPlan{display:n
   function quizMangler(s){ return s.spm && s.svar && !quizOk[opg.id+':'+trin]; }
   function bland(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), x=a[i]; a[i]=a[j]; a[j]=x; } return a; }
   function quizHtml(s){ return '<p class="spm"><b>Spørgsmål:</b> '+esc(s.spm)+'</p><div class="svarliste">'+
-      bland([{t:s.svar,r:1}].concat(s.forkerte.map(function(f){ return {t:f,r:0}; }))).map(function(o){ return '<button type="button" class="svar" data-r="'+o.r+'">'+esc(o.t)+'</button>'; }).join('')+'</div>'; }
-  function gemPoint(rigtig){ var d=laes(); d.quiz=d.quiz||{}; var q=d.quiz[opg.id]=d.quiz[opg.id]||{rigtige:0,forsoeg:0}; q.forsoeg++; if(rigtig) q.rigtige++; gem(d); }
+      bland([{t:s.svar,r:1,f:''}].concat(s.forkerte.map(function(f,i){ return {t:f,r:0,f:i}; }))).map(function(o){ return '<button type="button" class="svar" data-r="'+o.r+'" data-f="'+o.f+'">'+esc(o.t)+'</button>'; }).join('')+'</div>'; }
+  function gemPoint(rigtig,s,f){ var d=laes(); d.quiz=d.quiz||{}; var q=d.quiz[opg.id]=d.quiz[opg.id]||{rigtige:0,forsoeg:0}; q.forsoeg++; if(rigtig) q.rigtige++;
+    /* pr. spørgsmål (til lærersiden): første gang eleven møder spørgsmålet. f = antal klik, v = valgte forkerte svar, r = 1 når løst. Låses, når det er løst. */
+    if(s && s.h){ d.spm=d.spm||{}; var k=opg.id+':'+trin, x=d.spm[k];
+      if(!x || x.h!==s.h) x=d.spm[k]={h:s.h,f:0,r:0,v:{}};
+      if(!x.r){ x.f++; if(rigtig) x.r=1; else x.v[f]=(x.v[f]||0)+1; } }
+    gem(d); }
   /* guidet rundtur: turen flytter sig selv fra trin til trin og læser teksten op (browserens danske stemme) */
   var guide=null, SS=window.speechSynthesis;
   function stemme(){ if(!SS) return null; var v=SS.getVoices().filter(function(x){ return /^da/i.test(x.lang); }); return v[0]||null; }

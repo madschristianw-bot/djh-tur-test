@@ -18,6 +18,7 @@
 
 ## Efter (Mads, 5 min)
 1. Lærersiden → «Opdatér». Kollegaen står under holdet med de løste trin og quiz-svar.
+   Nederst under «Spørgsmål, eleverne falder over» står de spørgsmål, kollegaen har svaret på, med «Rigtigt i 1. forsøg» og de forkerte svar, der blev valgt. (Bed gerne kollegaen svare forkert én gang med vilje.)
 2. Vælg holdet i filteret, og hent CSV. Åbn i Excel.
 3. Kollegaen tæller i kolonnen «Elever» ud for holdkoden.
 4. Prøv at åbne lærersiden med kollegaens konto: der skal stå «Kun for lærere».
