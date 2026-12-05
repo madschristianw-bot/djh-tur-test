@@ -273,29 +273,32 @@ def plantegning(tur, d2, qr):
     csvf = LINKS / 'plantegning.csv'
     if not csvf.exists():
         rows = beregn_punkter(tur)
-        navne = {r['panorama']: f'Punkt {i + 1}' for i, r in enumerate(rows)}
+        pnavne = {r['panorama']: f'Punkt {i + 1}' for i, r in enumerate(rows)}
         with open(csvf, 'w', encoding='utf-8-sig', newline='') as fh:
             w = csv.writer(fh, delimiter=';')
             w.writerow(['panorama', 'navn', 'x', 'y', 'retning'])
             for r in rows:
-                w.writerow([r['panorama'], navne[r['panorama']], str(r['x']).replace('.', ','), str(r['y']).replace('.', ','), str(r['retning']).replace('.', ',')])
+                w.writerow([r['panorama'], pnavne[r['panorama']], str(r['x']).replace('.', ','), str(r['y']).replace('.', ','), str(r['retning']).replace('.', ',')])
         print(f'  plantegning: skrev {csvf.name} ud fra turens afstande (skønnet placering – ret gerne)')
     tal = lambda v: float((v or '0').replace(',', '.'))
     punkter, steder = [], []
     koder = {q['kode'].strip() for q in qr}
-    for r in tabel('plantegning.csv'):
+    raa = tabel('plantegning.csv', oversaet=False)      # som filen står (test-navne) – ret-tilstanden (?ret=1) skriver den tilbage
+    for i, r in enumerate(tabel('plantegning.csv')):
         pn = r['panorama'].strip()
         kode = (r.get('kode') or '').strip()
         if kode:                                          # «stå ved»-punkt: går til en QR-kode (panorama + retning)
             if kode not in koder:
                 print(f'  plantegning: ukendt kode {kode!r} (står ikke i qr-koder.csv)'); continue
-            steder.append({'k': kode, 'p': pn, 'navn': r['navn'].strip(), 'x': tal(r['x']), 'y': tal(r['y']), 't': (r.get('tryk') or '').strip()})
+            steder.append({'i': i, 'k': kode, 'p': pn, 'navn': r['navn'].strip(), 'x': tal(r['x']), 'y': tal(r['y']), 't': (r.get('tryk') or '').strip()})
             continue
         ser = [q['titel'].strip() for q in qr if q['panorama'].strip() == pn and not (q.get('hotspot') or '').strip()]
-        punkter.append({'p': pn, 'navn': r['navn'].strip(), 'x': tal(r['x']), 'y': tal(r['y']), 'r': tal(r['retning']), 'ser': ser})
+        punkter.append({'i': i, 'p': pn, 'navn': r['navn'].strip(), 'x': tal(r['x']), 'y': tal(r['y']), 'r': tal(r['retning']), 'ser': ser,
+                        'dj': navne().get(raa[i]['panorama'].strip(), (None, 0))[1]})
     shutil.copy2(billede, d2 / 'plantegning.jpg')
     (d2 / 'plantegning.html').write_text(PLAN_SIDE.replace('__PUNKTER__', json.dumps(punkter, ensure_ascii=False))
-                                         .replace('__STEDER__', json.dumps(steder, ensure_ascii=False)), encoding='utf8')
+                                         .replace('__STEDER__', json.dumps(steder, ensure_ascii=False))
+                                         .replace('__RAA__', json.dumps({'kol': list(raa[0].keys()) if raa else [], 'rk': raa}, ensure_ascii=False)), encoding='utf8')
     return len(punkter) + len(steder)
 
 PLAN_SIDE = r"""<!doctype html><html lang="da"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -313,12 +316,24 @@ svg{display:block;width:100vw;height:100vh;cursor:grab;touch-action:none;user-se
 .knap{position:fixed;right:10px;top:10px;display:flex;gap:6px} .knap button{font:inherit;font-size:16px;min-width:36px;height:36px;border:1px solid #14202B;background:#fff;border-radius:4px;cursor:pointer}
 .kilde{position:fixed;left:8px;bottom:6px;font-size:11.5px;color:#5C6E7E;background:#fffc;padding:2px 6px;border-radius:3px}
 html.mini .knap,html.mini .kilde,html.mini .tip{display:none!important}
+/* ret-tilstand (?ret=1): træk punkterne og drej synskeglen, få rækkerne til links/plantegning.csv */
+#ret{display:none;position:fixed;left:8px;top:8px;width:310px;max-height:calc(100vh - 16px);overflow:auto;box-sizing:border-box;background:#fffffff5;border:2px solid #C8287A;border-radius:6px;padding:8px 10px;font-size:13px;box-shadow:0 6px 18px #0003}
+html.ret #ret{display:block} html.ret .kilde{display:none} html.ret .pkt,html.ret .sted{cursor:move}
+#ret b{color:#C8287A} #ret p{margin:4px 0 6px} #ret button{font:inherit;font-size:13px;padding:4px 8px;margin:2px 2px 2px 0;border:1px solid #14202B;background:#fff;border-radius:4px;cursor:pointer}
+#ret input{width:70px;font:inherit} #ret textarea{width:100%;box-sizing:border-box;font:11px/1.3 Consolas,monospace;height:90px;margin-top:4px} #ret .st{color:#5C6E7E}
+.pkt.valgt circle.ring{stroke:#C8287A;stroke-width:4px!important} #retlinje{stroke:#C8287A;stroke-dasharray:4 3;pointer-events:none} #haand{fill:#C8287A;stroke:#fff;cursor:crosshair}
 </style></head><body>
 <svg id="s" role="img" aria-label="Plantegning med turens punkter i maskinrummet"><image href="plantegning.jpg" x="0" y="0" width="2048" height="953"/>
-<rect id="rum" x="525" y="108" width="111" height="118" rx="4"/><g id="g"></g><g id="gs"></g><path id="kegle" d=""/></svg>
+<rect id="rum" x="525" y="108" width="111" height="118" rx="4"/><g id="g"></g><g id="gs"></g><path id="kegle" d=""/><line id="retlinje"/><circle id="haand" r="0"/></svg>
 <div class="knap"><button id="ind" title="Zoom ind">+</button><button id="ud" title="Zoom ud">−</button><button id="alt" title="Maskinrummet / hele kortet">⤢</button></div>
 <div class="kilde">● sted i turen · ◆ stå ved en komponent (farve = trykniveau) · Kort: videncentrets 360-tur (DJHOversigt). Placeringerne er skønnet.</div>
 <div class="tip" id="tip"></div>
+<div id="ret" role="region" aria-label="Ret kortet"><b>Ret kortet</b>
+  <p>1) Træk ● og ◆ på plads. 2) Klik på et ● og træk det lyserøde håndtag, så synskeglen peger rigtigt.
+  I turen: stå ved punktet, kig på noget, og klik på kortet dér, hvor det er. 3) Hent filen og læg den i <code>links/</code>.</p>
+  <div>Valgt: <span id="retNavn">–</span><br>Retning <input id="retR" type="number" step="1" disabled> °</div>
+  <div><button id="retKop" type="button">Kopiér rækkerne</button><button id="retHent" type="button">Hent plantegning.csv</button><button id="retNul" type="button">Fortryd alt</button></div>
+  <div class="st" id="retSt">Ingen ændringer.</div><textarea id="retTxt" readonly aria-label="Rækkerne til plantegning.csv"></textarea></div>
 <script>
 var PUNKTER=__PUNKTER__;
 var STEDER=__STEDER__;   /* «stå ved»-punkter: rækker med kode i links/plantegning.csv */
@@ -357,7 +372,7 @@ PUNKTER.forEach(function(p,i){
   var a=document.createElementNS(NS,'g'); a.setAttribute('class','pkt'); a.setAttribute('tabindex','0'); a.setAttribute('role','button');
   a.setAttribute('aria-label',p.navn+(p.ser.length?': '+p.ser.join(', '):''));
   a.innerHTML='<circle class="ring" cx="'+p.x+'" cy="'+p.y+'" r="8"/><text x="'+p.x+'" y="'+p.y+'">'+(i+1)+'</text>';
-  function gaa(){ if(drag&&drag.moved) return; if(parent!==window) parent.postMessage({djhPano:p.p},'*'); }
+  function gaa(){ if((drag&&drag.moved)||retTrukket()) return; vaelg(p); if(parent!==window) parent.postMessage({djhPano:p.p},'*'); }
   a.addEventListener('click',gaa); a.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); gaa(); } });
   a.addEventListener('pointermove',function(e){ if(drag&&drag.moved) return;
     tip.innerHTML='<b>'+p.navn+'</b>'+(p.ser.length?'<div>Her ser du: '+p.ser.join(', ')+'</div>':'')+'<div class="k">Klik: gå hertil i 360-turen</div>';
@@ -372,7 +387,7 @@ STEDER.forEach(function(s){
   var a=document.createElementNS(NS,'g'); a.setAttribute('class','sted'); a.setAttribute('tabindex','0'); a.setAttribute('role','button');
   a.setAttribute('aria-label','Stå ved '+s.navn); a.dataset.x=s.x; a.dataset.y=s.y;
   a.innerHTML='<path fill="'+(TRYK[s.t]||'#14202B')+'" d=""/>';
-  function gaa(){ if(drag&&drag.moved) return; if(parent!==window) parent.postMessage({djhTur:s.k},'*'); }
+  function gaa(){ if((drag&&drag.moved)||retTrukket()) return; if(parent!==window) parent.postMessage({djhTur:s.k},'*'); }
   a.addEventListener('click',gaa); a.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); gaa(); } });
   a.addEventListener('pointermove',function(e){ if(drag&&drag.moved) return;
     tip.innerHTML='<b>Stå ved: '+s.navn+'</b><div class="k">Klik: gå derhen i 360-turen</div>';
@@ -391,6 +406,66 @@ function tegnPos(pos){ var m={djhPos:pos};
   var p=h[1], a=(p.r+(m.djhPos.yaw||0))*Math.PI/180, b=35*Math.PI/180, L=(Math.max(R,2.5)*3+14)*K;
   function q(v){ return (p.x+L*Math.sin(v)).toFixed(1)+','+(p.y-L*Math.cos(v)).toFixed(1); }
   kegle.setAttribute('d','M'+p.x+','+p.y+' L'+q(a-b)+' A'+L+','+L+' 0 0 1 '+q(a+b)+' Z');
+}
+/* ── ret-tilstand (?ret=1) ── */
+var RAA=__RAA__, RET=Q.get('ret')==='1', valgt=null, ed=null, trukket=0, LS='djhPlanRet';
+function retTrukket(){ return Date.now()-trukket<300; }
+function vaelg(p){ if(!RET) return; valgt=p; Object.keys(EL).forEach(function(k){ EL[k][0].classList.toggle('valgt',EL[k][1]===p); });
+  document.getElementById('retNavn').textContent=p.navn; var i=document.getElementById('retR'); i.disabled=false; i.value=Math.round(p.r); tegnHaand(); }
+function liveYaw(p){ return sidstePos && sidstePos.pano===p.p && sidstePos.yaw!=null ? sidstePos.yaw : 0; }
+function tegnHaand(){ var l=document.getElementById('retlinje'), h=document.getElementById('haand');
+  if(!RET||!valgt){ h.setAttribute('r',0); l.setAttribute('x1',0); l.setAttribute('x2',0); l.setAttribute('y1',0); l.setAttribute('y2',0); return; }
+  var a=(valgt.r+liveYaw(valgt))*Math.PI/180, L=(Math.max(R,2.5)*3+14)*K*1.7, x=valgt.x+L*Math.sin(a), y=valgt.y-L*Math.cos(a);
+  l.setAttribute('x1',valgt.x); l.setAttribute('y1',valgt.y); l.setAttribute('x2',x); l.setAttribute('y2',y); l.style.strokeWidth=(2*K)+'px';
+  h.setAttribute('cx',x); h.setAttribute('cy',y); h.setAttribute('r',6*K); h.style.strokeWidth=(2*K)+'px'; }
+function peg(xy){ /* retning, så keglen (med turens nuværende yaw) peger på xy */
+  var b=Math.atan2(xy[0]-valgt.x,-(xy[1]-valgt.y))*180/Math.PI; valgt.r=Math.round(((b-liveYaw(valgt))%360+360)%360*10)/10;
+  document.getElementById('retR').value=Math.round(valgt.r); opdater(); }
+function tegnEl(o){ var e=o[0], v=o[1];
+  if(e.classList.contains('pkt')){ var c=e.querySelector('circle'), t=e.querySelector('text'); c.setAttribute('cx',v.x); c.setAttribute('cy',v.y); t.setAttribute('x',v.x); t.setAttribute('y',v.y); }
+  else { e.dataset.x=v.x; e.dataset.y=v.y; } }
+function alle(){ return Object.keys(EL).map(function(k){ return EL[k]; }).concat(STED_EL); }
+var ORG={}; alle().forEach(function(o){ ORG[o[1].i]={x:o[1].x,y:o[1].y,r:o[1].r}; });
+function tal(v){ v=Math.round(v*10)/10; return String(v).replace('.',','); }
+function csvTekst(){ var rk=RAA.rk.map(function(r){ var n={}; RAA.kol.forEach(function(k){ n[k]=r[k]==null?'':r[k]; }); return n; });
+  alle().forEach(function(o){ var v=o[1], r=rk[v.i], g=ORG[v.i]; if(!r) return;
+    if(v.x!==g.x||v.y!==g.y){ r.x=tal(v.x); r.y=tal(v.y); }
+    if(v.r!=null && v.r!==g.r) r.retning=tal(((v.r+(v.dj||0))%360+360)%360); });
+  function f(x){ x=String(x); return /[;"\n]/.test(x) ? '"'+x.replace(/"/g,'""')+'"' : x; }
+  return [RAA.kol.map(f).join(';')].concat(rk.map(function(r){ return RAA.kol.map(function(k){ return f(r[k]); }).join(';'); })).join('\n')+'\n'; }
+function opdater(gem){ var n=0, gemt={};
+  alle().forEach(function(o){ var v=o[1], g=ORG[v.i]; if(v.x!==g.x||v.y!==g.y||v.r!==g.r){ n++; gemt[v.i]={p:v.p,k:v.k||'',x:v.x,y:v.y,r:v.r}; } });
+  document.getElementById('retSt').textContent=n ? n+' punkt'+(n>1?'er':'')+' ændret (gemt i denne browser, indtil du henter filen).' : 'Ingen ændringer.';
+  document.getElementById('retTxt').value=csvTekst(); tegnHaand(); if(sidstePos) tegnPos(sidstePos);
+  if(gem!==false) try{ localStorage.setItem(LS,JSON.stringify(gemt)); }catch(e){} }
+if(RET){
+  document.documentElement.classList.add('ret'); document.documentElement.classList.remove('mini');
+  try{ var gl=JSON.parse(localStorage.getItem(LS)||'{}'); alle().forEach(function(o){ var v=o[1], g=gl[v.i];
+    if(g && g.p===v.p && g.k===(v.k||'')){ v.x=g.x; v.y=g.y; if(g.r!=null) v.r=g.r; tegnEl(o); } }); }catch(e){}
+  skaler(); opdater(false);
+  alle().forEach(function(o){ o[0].addEventListener('pointerdown',function(e){ if(e.button!==0) return; e.stopPropagation(); ed={o:o,x:e.clientX,y:e.clientY,moved:false}; }); });
+  document.getElementById('haand').addEventListener('pointerdown',function(e){ if(e.button!==0) return; e.stopPropagation(); ed={haand:true}; });
+  window.addEventListener('pointermove',function(e){ if(!ed) return;
+    if(ed.haand){ peg(pt(e)); return; }
+    if(!ed.moved && Math.abs(e.clientX-ed.x)+Math.abs(e.clientY-ed.y)<4) return; ed.moved=true; tip.style.display='none';
+    var v=ed.o[1], xy=pt(e); v.x=Math.round(xy[0]*10)/10; v.y=Math.round(xy[1]*10)/10; tegnEl(ed.o); skaler(); tegnHaand(); });
+  window.addEventListener('pointerup',function(){ if(!ed) return; if(ed.haand||ed.moved){ trukket=Date.now(); opdater(); } ed=null; });
+  /* klik på kortet: står man i turen ved det valgte punkt, drejes keglen hen mod det, man klikkede på */
+  svg.addEventListener('click',function(e){ if(!valgt || (drag&&drag.moved) || retTrukket()) return; if(e.target.closest && e.target.closest('.pkt,.sted,#haand')) return;
+    if(!(sidstePos && sidstePos.pano===valgt.p)){ document.getElementById('retSt').textContent='Gå til punktet i turen først (klik på det), eller træk i håndtaget.'; return; }
+    peg(pt(e)); });
+  document.getElementById('retR').addEventListener('input',function(){ if(!valgt||this.value==='') return; valgt.r=((+this.value%360)+360)%360; opdater(); });
+  document.getElementById('retKop').onclick=function(){ var t=document.getElementById('retTxt'), v=t.value;
+    function ok(){ document.getElementById('retSt').textContent='Kopieret – sæt ind i links/plantegning.csv (erstat alt).'; }
+    function gammel(){ t.focus(); t.select(); try{ document.execCommand('copy'); ok(); }catch(e){} }
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok,gammel); else gammel(); };
+  document.getElementById('retHent').onclick=function(){ var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob(['\ufeff'+csvTekst()],{type:'text/csv;charset=utf-8'})); a.download='plantegning.csv'; document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); };
+  document.getElementById('retNul').onclick=function(){ if(!confirm('Fortryd alle ændringer på kortet?')) return;
+    alle().forEach(function(o){ var g=ORG[o[1].i]; o[1].x=g.x; o[1].y=g.y; o[1].r=g.r; tegnEl(o); }); skaler(); opdater(); };
+  window.addEventListener('message',function(e){ if(e.data && e.data.djhPos) tegnHaand(); });
+  var oSk=skaler; skaler=function(){ oSk(); tegnHaand(); }; window.addEventListener('resize',tegnHaand);
 }
 </script></body></html>
 """
@@ -655,6 +730,7 @@ PLAN_TUR = """
 #djhPlan .faner button{padding:0 8px;flex:none}
 #djhDelt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#14202B;color:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
+#djhPlan.ret,#djhPlan.ret.stor{left:auto;right:12px;top:12px;bottom:12px;width:min(50vw,900px);height:auto} #djhPlan.ret .fang,#djhPlan.ret + #djhPlanBag{display:none!important} #djhPlan.ret.skjult{top:auto;height:36px}
 @media (max-width:640px){ #djhPlan:not(.stor){width:calc(100vw - 24px)} #djhPlan:not(.stor):not(.skjult){height:170px} #djhPlan .del,#djhPlan:not(.stor) .stoer{display:none} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
 <div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">
@@ -675,7 +751,8 @@ PLAN_TUR = """
   var B=window.DJHBro;   /* broen til 3DVista (tur/djh-bro.js) */
   var HASH=__HASH__;   /* fra links/qr-koder.csv */
   var TITLER=__TITLER__;   /* fra links/qr-koder.csv */
-  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
+  var RET=/[?&]ret=1/.test(location.search);   /* ret-tilstand: tur/index.htm?ret=1 – kortet står ved siden af billedet, og punkterne kan flyttes */
+  var SRC={plan:'../2D/plantegning.html?'+(RET?'ret=1':'mini=1'), rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
   var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen', drift:'Træk i udetemperaturen og se trykkene ændre sig', find:'Skriv et navn, fx «receiver»'};
   var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), FR={}, fane='plan', komp=null, pos={pano:null,yaw:null};
   try{ if(localStorage.getItem('djhPlanFane')==='rd') fane='rd'; }catch(e){}
@@ -694,7 +771,7 @@ PLAN_TUR = """
   function meld(alt){ var her=Object.keys(HASH).filter(function(k){ return medie(HASH[k])===pos.pano; });
     if(FR.rd && FR.rd.contentWindow) FR.rd.contentWindow.postMessage({djhHer:her,komp:komp},'*');
     if(FR.plan && FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); }
-  function mini(f,m){ var r=FR[f]; if(r) try{ r.contentWindow.document.documentElement.classList.toggle('mini',m); r.contentWindow.fitAll(); }catch(e){} }
+  function mini(f,m){ if(RET) m=false; var r=FR[f]; if(r) try{ r.contentWindow.document.documentElement.classList.toggle('mini',m); r.contentWindow.fitAll(); }catch(e){} }
   function visFane(f){ fane=f; try{ localStorage.setItem('djhPlanFane',f); }catch(e){}
     ramme(f); Object.keys(FR).forEach(function(k){ FR[k].hidden=k!==f; });
     Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.setAttribute('aria-selected',String(b.dataset.fane===f)); });
@@ -714,7 +791,7 @@ PLAN_TUR = """
   p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')) stor(false); else skjul(); };
   bag.onclick=function(){ stor(false); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && p.classList.contains('stor')) stor(false); });
-  function gaa(h){ B.gaaHash(h); stor(false); }
+  function gaa(h){ B.gaaHash(h); if(!RET) stor(false); }
   window.addEventListener('message',function(e){ var m=e.data; if(!m) return;
     if(m.djhTur && HASH[m.djhTur]){ komp=m.komp; gaa(HASH[m.djhTur]); }
     else if(m.djhPano){ komp=null; gaa('#media-name='+encodeURIComponent(m.djhPano)); } });
@@ -723,7 +800,8 @@ PLAN_TUR = """
     var n={pano:s.pano, yaw:s.yaw!=null?Math.round(s.yaw):null};
     if(n.pano!==pos.pano){ if(pos.pano!==null) komp=null; pos=n; meld(); } else if(n.yaw!==pos.yaw){ pos=n; if(FR.plan&&FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); } }catch(e){} },250);
   /* vis kortet, når turen er indlæst (skjult på små skærme, indtil man åbner det) */
-  window.addEventListener('load',function(){ setTimeout(function(){ if(innerWidth>640) stor(false); else skjul(); },1500); });
+  if(RET){ p.classList.add('ret'); fane='plan'; }
+  window.addEventListener('load',function(){ setTimeout(function(){ if(RET) stor(true); else if(innerWidth>640) stor(false); else skjul(); },1500); });
 })();
 </script>
 """

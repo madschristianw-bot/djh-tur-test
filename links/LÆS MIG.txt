@@ -32,7 +32,12 @@ plantegning.csv
              Udfyldt med en kode fra qr-koder.csv = et «stå ved»-punkt (◆), der går
              til komponenten og kigger på den (fx gaskoeler, mt-fordamper).
   tryk       farven på ◆: hoj (rød), rec (orange), mt (blå) eller lt (lyseblå)
-  Placeringerne på taget, på loftet og i butikken er skønnet – ret gerne x/y.
+  Placeringerne og retningerne på taget, på loftet og i butikken er skønnet ud fra turens
+  egne gå-linjer (naboer og afstande). Maskinrummet er målt.
+  Nemmest at rette i ret-tilstanden: åbn tur/index.htm?ret=1 (eller 2D/plantegning.html?ret=1),
+  træk ● og ◆ på plads, drej keglen med håndtaget, og tryk «Hent plantegning.csv».
+  Den hentede fil erstatter denne (samme kolonner, test-navne). Ændringerne gemmes i
+  browseren, indtil du henter filen.
 
 panoramaer.csv  (navnetabellen – bruges ved flytning til den ægte tur, se FLYTNING_JANUAR.md)
   test       test-turens panoramanavn (det, alle de andre tabeller skriver)

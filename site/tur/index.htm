@@ -59,6 +59,7 @@
 #djhPlan .faner button{padding:0 8px;flex:none}
 #djhDelt{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:60;background:#14202B;color:#fff;font:14px "Segoe UI",system-ui,sans-serif;padding:8px 14px;border-radius:6px;display:none}
 #djhPlanBag{position:fixed;inset:0;background:#0007;z-index:39;display:none} #djhPlan.stor + #djhPlanBag{display:block}
+#djhPlan.ret,#djhPlan.ret.stor{left:auto;right:12px;top:12px;bottom:12px;width:min(50vw,900px);height:auto} #djhPlan.ret .fang,#djhPlan.ret + #djhPlanBag{display:none!important} #djhPlan.ret.skjult{top:auto;height:36px}
 @media (max-width:640px){ #djhPlan:not(.stor){width:calc(100vw - 24px)} #djhPlan:not(.stor):not(.skjult){height:170px} #djhPlan .del,#djhPlan:not(.stor) .stoer{display:none} #djhPlan.stor{left:2vw;width:96vw;bottom:2vh;height:90vh} }
 </style>
 <div id="djhPlan" class="skjult" role="region" aria-label="Plantegning og rørdiagram">
@@ -79,7 +80,8 @@
   var B=window.DJHBro;   /* broen til 3DVista (tur/djh-bro.js) */
   var HASH={"rack": "#media-name=p05_anlaeg05", "mt-kompressor": "#media-name=p05_anlaeg05&yaw=21.78&pitch=-37.35", "mt-kompressor-model": "#media-name=p05_anlaeg05&yaw=21.78&pitch=-37.35", "lt-kompressor": "#media-name=p05_anlaeg05&yaw=13.48&pitch=-0.4", "it-kompressor": "#media-name=p05_anlaeg05&yaw=-62.71&pitch=-33.26", "instrumentmanifold": "#media-name=p05_anlaeg05&yaw=-22.92&pitch=39.17", "receiver": "#media-name=p03_anlaeg03a&yaw=-1.54&pitch=5.82", "hojtryksventil": "#media-name=p04_anlaeg04a&yaw=0.38&pitch=26.03", "bypass": "#media-name=p04_anlaeg04a&yaw=-19.54&pitch=1.36", "uls": "#media-name=p02_anlaeg02a&yaw=-18.46&pitch=-0.17", "taget": "#media-name=p06_tag01", "gaskoeler": "#media-name=p08_tag03&yaw=150.94&pitch=-24.52", "de-superheater": "#media-name=p08_tag03&yaw=-153.56&pitch=-35.24", "loftet": "#media-name=p09_overbutik01", "lt-fordamper": "#media-name=p12_butik01&yaw=-47.8&pitch=-20.2", "mt-fordamper": "#media-name=p14_butik04&yaw=-47.53&pitch=25.26"};   /* fra links/qr-koder.csv */
   var TITLER={"rack": "Køleracket – kompressorerne", "mt-kompressor": "MT-kompressorerne", "mt-kompressor-model": "MT-kompressor – åbn 3D-modellen", "lt-kompressor": "LT-kompressorerne", "it-kompressor": "IT-kompressorerne (parallel)", "instrumentmanifold": "Instrumentmanifolden", "receiver": "Receiveren", "hojtryksventil": "Højtryksventilen", "bypass": "Bypass-ventil (flashgas)", "uls": "ULS-modulet", "taget": "Taget – ved trappen", "gaskoeler": "Gaskøleren på taget", "de-superheater": "De-superheateren på taget", "loftet": "Loftet over butikken", "lt-fordamper": "LT-fordamperen (frysemøbler)", "mt-fordamper": "MT-fordamperen (kølediske)"};   /* fra links/qr-koder.csv */
-  var SRC={plan:'../2D/plantegning.html?mini=1', rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
+  var RET=/[?&]ret=1/.test(location.search);   /* ret-tilstand: tur/index.htm?ret=1 – kortet står ved siden af billedet, og punkterne kan flyttes */
+  var SRC={plan:'../2D/plantegning.html?'+(RET?'ret=1':'mini=1'), rd:'../2D/roerdiagram.html?plan=1&mini=1', drift:'../2D/driftsbillede.html?mini=1'};
   var HJ={plan:'Klik på et punkt for at gå derhen', rd:'Klik på en komponent for at gå derhen', drift:'Træk i udetemperaturen og se trykkene ændre sig', find:'Skriv et navn, fx «receiver»'};
   var p=document.getElementById('djhPlan'), bag=document.getElementById('djhPlanBag'), FR={}, fane='plan', komp=null, pos={pano:null,yaw:null};
   try{ if(localStorage.getItem('djhPlanFane')==='rd') fane='rd'; }catch(e){}
@@ -98,7 +100,7 @@
   function meld(alt){ var her=Object.keys(HASH).filter(function(k){ return medie(HASH[k])===pos.pano; });
     if(FR.rd && FR.rd.contentWindow) FR.rd.contentWindow.postMessage({djhHer:her,komp:komp},'*');
     if(FR.plan && FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); }
-  function mini(f,m){ var r=FR[f]; if(r) try{ r.contentWindow.document.documentElement.classList.toggle('mini',m); r.contentWindow.fitAll(); }catch(e){} }
+  function mini(f,m){ if(RET) m=false; var r=FR[f]; if(r) try{ r.contentWindow.document.documentElement.classList.toggle('mini',m); r.contentWindow.fitAll(); }catch(e){} }
   function visFane(f){ fane=f; try{ localStorage.setItem('djhPlanFane',f); }catch(e){}
     ramme(f); Object.keys(FR).forEach(function(k){ FR[k].hidden=k!==f; });
     Array.prototype.forEach.call(p.querySelectorAll('.faner button'),function(b){ b.setAttribute('aria-selected',String(b.dataset.fane===f)); });
@@ -118,7 +120,7 @@
   p.querySelector('.vis').onclick=function(){ if(p.classList.contains('stor')) stor(false); else if(p.classList.contains('skjult')) stor(false); else skjul(); };
   bag.onclick=function(){ stor(false); };
   document.addEventListener('keydown',function(e){ if(e.key==='Escape' && p.classList.contains('stor')) stor(false); });
-  function gaa(h){ B.gaaHash(h); stor(false); }
+  function gaa(h){ B.gaaHash(h); if(!RET) stor(false); }
   window.addEventListener('message',function(e){ var m=e.data; if(!m) return;
     if(m.djhTur && HASH[m.djhTur]){ komp=m.komp; gaa(HASH[m.djhTur]); }
     else if(m.djhPano){ komp=null; gaa('#media-name='+encodeURIComponent(m.djhPano)); } });
@@ -127,7 +129,8 @@
     var n={pano:s.pano, yaw:s.yaw!=null?Math.round(s.yaw):null};
     if(n.pano!==pos.pano){ if(pos.pano!==null) komp=null; pos=n; meld(); } else if(n.yaw!==pos.yaw){ pos=n; if(FR.plan&&FR.plan.contentWindow) FR.plan.contentWindow.postMessage({djhPos:pos},'*'); } }catch(e){} },250);
   /* vis kortet, når turen er indlæst (skjult på små skærme, indtil man åbner det) */
-  window.addEventListener('load',function(){ setTimeout(function(){ if(innerWidth>640) stor(false); else skjul(); },1500); });
+  if(RET){ p.classList.add('ret'); fane='plan'; }
+  window.addEventListener('load',function(){ setTimeout(function(){ if(RET) stor(true); else if(innerWidth>640) stor(false); else skjul(); },1500); });
 })();
 </script>
 

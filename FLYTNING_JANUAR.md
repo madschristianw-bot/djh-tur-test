@@ -63,16 +63,20 @@ python -I byg_test.py "C:\DJH\co2-tur-export"
 cd site; python -I -m http.server 8765
 ```
 - Åbn `http://localhost:8765/tur/index.htm` og tjek:
-  - Kortet følger med, når du går rundt (punktet lyser, keglen drejer).
+  - Kortet følger med, når du går rundt (punktet lyser, keglen drejer). Peger keglen forkert, rettes det i trin 9.
   - Klik på ● og ◆ på kortet og på komponenter i rørdiagrammet.
   - En opgave kan løses, «Vis vej» virker, og en QR-adresse åbner det rigtige sted.
   - Login og lærerside (Firebase skal kende `localhost`, det gør den).
 - **Virker kortet slet ikke?** Åbn browserens konsol (F12) og skriv `DJHBro.sted()`.
   - Giver det `null`, mens turen vises, har 3DVista ændret sit JavaScript. Ret i `lag/djh-bro.js` (kun den fil).
 
-**9. Kortet**
-- Ret punkternes `x`/`y` i `links/plantegning.csv`, hvis standpladserne er flyttet.
-- Ret `retning`, hvis synskeglen peger forkert. Den drejes automatisk med `drej` fra trin 5.
+**9. Kortet (ret-tilstand)**
+- Åbn `http://localhost:8765/tur/index.htm?ret=1`. Kortet står til højre for billedet og kan rettes:
+  - Træk ● og ◆ hen, hvor standpladserne og komponenterne er.
+  - Klik på et ● (turen går derhen). Kig på noget, du kan finde på kortet, fx en dør eller gaskøleren, og klik dér på kortet. Så peger synskeglen rigtigt. Du kan også trække i det lyserøde håndtag eller skrive retningen.
+- Tryk «Hent plantegning.csv», og læg filen i `links/` i stedet for den gamle. Byg igen (trin 7).
+- Filen skrives med test-navnene, og `drej` fra trin 5 er regnet med. Navnetabellen virker derfor stadig.
+- Ændringerne gemmes i browseren, indtil du henter filen. «Fortryd alt» starter forfra.
 
 **10. Udgiv**
 - Commit og push → GitHub Pages som test.
