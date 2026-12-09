@@ -8,7 +8,17 @@ Laget oven på turen bliver ved med at virke, når test-turen udskiftes med den 
 - denne mappe (`3Dvista tour test`)
 - Python
 
-**Det tager ca.:** 1 time oven i selve arbejdet i 3DVista.
+**Det tager ca.:** 1 time oven i selve arbejdet i 3DVista. Generalprøven 5. december 2026 (en kunstig eksport med 14 nye navne) gik sådan:
+
+| Trin | Tid | Bemærkning |
+|---|---|---|
+| 4. flyttetjek | 1 min | viser præcis, hvilke navne der mangler |
+| 5. navnetabel | ca. 10 min | 14 navne skrives ind i Excel |
+| 7. byg | 1 min | |
+| 6. + 8. retninger og afprøvning | 20–30 min | kortet, rørdiagrammet, QR og opgaver virkede med de nye navne. Er billederne nye, skal hvert sted ses efter |
+| 9. kortet | 0–15 min | kun hvis standpladserne er flyttet |
+
+Det, generalprøven ikke kunne afprøve, er nye billeder. Er de taget fra andre steder eller drejet, er det trin 6 og 9, der tager tiden.
 
 ## Sådan hænger det sammen
 
@@ -27,6 +37,7 @@ Laget oven på turen bliver ved med at virke, når test-turen udskiftes med den 
 - Gå-pile og klik-knapper laves i 3DVista.
 - Web-vinduer (2D/3D-modeller) skal have **relative** adresser, fx `kompressor.html`, ikke `C:\…`. Se `3Dvista/test/3DVISTA_NOTER.md`.
 - Brug gerne samme opdeling som test-turen: maskinrum (5), tag (3), loft (3) og butik (3).
+- 2D/3D-siderne (fx `kompressor.html`) behøver ikke at ligge i eksporten. Byggeriet laver selv henvisninger til den nyeste udgave i `2D/`. De skal kun kopieres med, hvis du vil se dem i 3DVistas egen forhåndsvisning.
 
 **2. Hotspots med navn (valgfrit)**
 - QR-koder kan åbne et hotspot med det samme (kolonnen `hotspot` i `qr-koder.csv`). Det kræver, at hotspottet har præcis samme navn i den ægte tur.
@@ -39,12 +50,15 @@ Laget oven på turen bliver ved med at virke, når test-turen udskiftes med den 
 ```powershell
 python -I flyttetjek.py "C:\DJH\co2-tur-export" --liste
 ```
-`--liste` viser alle panoramaer og hotspots i den nye tur. Fejlene viser, hvilke steder der ikke findes.
+`--liste` viser alle panoramaer og hotspots i den nye tur.
+Første gang mangler navnetabellen de nye navne. Så viser flyttetjek kun to lister: test-navnene, der skal oversættes, og den nye turs panoramaer (sorteret). Alle følgefejl i qr-koder, kort og opgaver er skjult, indtil tabellen er udfyldt.
 
 **5. Udfyld navnetabellen `links/panoramaer.csv`** (åbn i Excel)
 - `test`: test-turens navn (står der allerede).
 - `aegte`: navnet i den ægte tur. Tom = samme navn.
 - `drej`: kun hvis billedet er drejet i forhold til test-turen. Ny yaw = gammel yaw + drej. Find den ved at kigge på samme komponent i begge ture og trække den ene yaw fra den anden.
+- Navnene skal staves præcis som i 3DVista: store/små bogstaver, mellemrum og æøå tæller. Kopiér dem fra listen i trin 4.
+- Excel må gemme som «CSV UTF-8» eller som almindelig «CSV (semikolonsepareret)». Begge kan læses. Decimaler i `drej` må skrives med komma.
 - Kør `flyttetjek.py` igen, indtil der er 0 fejl.
 
 **6. Tjek retningerne**
@@ -57,7 +71,8 @@ python -I flyttetjek.py "C:\DJH\co2-tur-export" --liste
 ```powershell
 python -I byg_test.py "C:\DJH\co2-tur-export"
 ```
-- Eksporten gemmes som ny kopi i `kilder/tur`. Derefter er `python -I byg_test.py` uden mappe nok.
+- Eksporten gemmes som ny kopi i `kilder/tur`, og test-turen overskrives. Den ligger stadig i git, hvis den skal bruges igen. Derefter er `python -I byg_test.py` uden mappe nok.
+- Byggeriet kører selv flyttetjek til sidst. Står der «OBS: flyttetjek fandt fejl», virker noget ikke i turen: kør `flyttetjek.py` og ret det.
 - VR-controllernes 3D-modeller (`lib/webxr-input-profiles`, ca. 13 MB) kommer ikke med på hjemmesiden, fordi turen bruges på computer. Skal turen bruges med VR-briller, så byg med `python -I byg_test.py --med-vr`.
 
 **8. Afprøv lokalt** (på en computer)

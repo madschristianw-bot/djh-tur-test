@@ -156,6 +156,23 @@ def main():
     if not (mappe / 'index.htm').exists(): fejl.append('turen: index.htm mangler')
     if not (HER / 'lag' / 'djh-bro.js').exists(): fejl.append('lag/djh-bro.js (broen til 3DVista) mangler')
 
+    # Mangler navnetabellen nye navne, giver det følgefejl i alle tabeller. Vis så kun det, der skal udfyldes.
+    mangler = [t for t, (a, _) in navne.items() if a not in P]
+    if mangler:
+        savnet = {navne[t][0] for t in mangler}
+        foelge = [x for x in fejl if not x.startswith('panoramaer.csv') and any(f'«{a}» findes ikke' in x for a in savnet)]
+        andre = [x for x in fejl if x not in foelge and not x.startswith('panoramaer.csv')]
+        nye = sorted((p for p in panoramaer if p not in oversat_til), key=lambda p: [int(x) if x.isdigit() else x.lower() for x in re.split(r"(\d+)", p)])
+        print(f'\n  Navnetabellen links/panoramaer.csv mangler {len(mangler)} af {len(navne)} navne. Udfyld kolonnen «aegte» (trin 5):')
+        for t in mangler: print(f'    {t:24} -> ?')
+        if nye:
+            print('\n  Panoramaer i den nye tur, som endnu ikke står i tabellen (kopiér navnene præcist):')
+            for p in nye: print(f'    {p}')
+        if foelge: print(f'\n  ({len(foelge)} følgefejl i qr-koder, kort og opgaver er skjult. De forsvinder, når navnetabellen er udfyldt.)')
+        for x in andre: print('  FEJL:     ' + x)
+        print(f'\n{len(mangler) + len(andre)} fejl. Udfyld navnetabellen, og kør flyttetjek igen.')
+        sys.exit(1)
+
     print()
     for a in adv: print('  advarsel: ' + a)
     for f in fejl: print('  FEJL:     ' + f)
