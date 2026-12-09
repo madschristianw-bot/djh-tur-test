@@ -21,9 +21,15 @@ SITE = HER / 'site'
 KILDER = HER / 'kilder'
 STD_TUR = pathlib.Path(os.environ.get('APPDATA', '')) / 'tdv.show' / 'Local Store' / '1F1FF2F0-16B9-C2B4-41B1-5EFEDFF073C0' / 'export'
 
+def laes_csv(f):
+    """UTF-8 (også «CSV UTF-8» fra Excel). Gemmer Excel som almindelig «CSV (semikolonsepareret)», er filen i Windows-tegnsæt."""
+    b = f.read_bytes()
+    try: return b.decode('utf-8-sig')
+    except UnicodeDecodeError: return b.decode('cp1252')
+
 def tabel(navn, oversaet=True):
     f = LINKS / navn
-    rows = list(csv.DictReader(f.read_text(encoding='utf-8-sig').splitlines(), delimiter=';')) if f.exists() else []
+    rows = list(csv.DictReader(laes_csv(f).splitlines(), delimiter=';')) if f.exists() else []
     if oversaet and navn in OVERSAET:
         for r in rows:
             oversaet_raekke(r, *OVERSAET[navn])
@@ -132,6 +138,17 @@ def main():
         t = re.sub(r'href="([\w\-]+\.html)"', lambda m: f'href="../2D/{m.group(1)}"' if m.group(1) in navne2d else m.group(0), t)
         p.write_text(t, encoding='utf8')
     fart_3d(d3)
+    # ── spil/: prototypen «Maskinrummet» (3D, gå rundt) bruger det fælles three.js fra 3D/lib ──
+    ds = SITE / 'spil'
+    if ds.exists(): shutil.rmtree(ds)
+    three = sorted((d3 / 'lib').glob('three.min-*.js'))
+    if (HER / 'spil').exists() and three:
+        ds.mkdir()
+        if (HER / 'spil' / 'tekstur').exists(): shutil.copytree(HER / 'spil' / 'tekstur', ds / 'tekstur')
+        foto = spil_fotos(tur, ds / 'foto')
+        for p in (HER / 'spil').glob('*.html'):
+            (ds / p.name).write_text(p.read_text(encoding='utf8').replace('__THREE__', '../3D/lib/' + three[0].name)
+                                     .replace('__FOTO__', json.dumps(foto, ensure_ascii=False)), encoding='utf8')
     # 2D-siderne får en knap til deres 3D-model (links/2d-3d.csv)
     n3 = 0
     for r in tabel('2d-3d.csv'):
@@ -247,6 +264,7 @@ def main():
 h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{margin:0;padding-left:20px}} a{{color:#1F5FA8}} .stor{{font-size:18px;font-weight:600}} .kilde{{font-size:13px;color:#5C6E7E;margin-top:28px}}</style></head>
 <body><main><h1>DJH 360-tur og modeller</h1><p>Test af maskinstuen ved køleracket.</p>
 <p class="stor"><a href="tur/index.htm">▶ Start 360-turen</a> · <a href="2D/roerdiagram.html">Rørdiagrammet</a> · <a href="qr/">QR-koder til udskrift</a></p>
+<p><a href="spil/maskinrum.html">🎮 Maskinrummet – gå rundt og find fejlen</a> (prototype)</p>
 <h2>3D-modeller</h2><ul>{liste("3D", d3.iterdir())}</ul>
 <h2>2D-modeller</h2><ul>{liste("2D", d2.iterdir())}</ul>
 <p class="kilde">Bygget {datetime.date.today().strftime("%d-%m-%Y")}.</p></main></body></html>
@@ -256,7 +274,12 @@ h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{m
     print(f'2D: {len(navne2d)} filer ({n3} med 3D-knap) · 3D: {len(navne3d)} filer · QR: {len(koder)} koder · rørdiagram til tur: {len(tur_map)} komponenter')
     print(f'tur: {sum(1 for _ in dt.rglob("*") if _.is_file())} filer, {nstub} 2D-sider henviser til 2D-mappen')
     print(f'plantegning: {npl} punkter (links/plantegning.csv) · gå-pile: {len(pile)} (links/gaa-pile.csv) · opgaver: {len(opg)} (links/opgaver.csv)')
+    if (SITE / 'spil' / 'foto').exists(): print(f"spil: {len(list((SITE / 'spil' / 'foto').iterdir()))} rigtige fotos i maskinrummet")
     print(f'site i alt: {mb:.0f} MB -> {SITE}')
+    # flyttetjek til sidst: bygget lykkes også med fejl i tabellerne, men så virker noget ikke i turen
+    tj = subprocess.run([sys.executable, '-I', str(HER / 'flyttetjek.py'), str(tur)], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    if tj.returncode:
+        print('  OBS: flyttetjek fandt fejl (' + (tj.stdout.strip().splitlines() or ['?'])[-1] + '). Kør:  python -I flyttetjek.py')
 
 # ── plantegningen: videncentrets kort (kilder/plantegning-videncenter.jpg) med turens panoramaer som punkter ──
 # Punkternes placering står i links/plantegning.csv. Findes den ikke, regnes den ud fra turens egne afstande og
@@ -619,6 +642,46 @@ def gaa_pile():
 
 TYPER = {'mission': 'Mission', 'find-og-forklar': 'Find og forklar', 'følg-kølemidlet': 'Følg kølemidlet', 'aflæs-og-vurder': 'Aflæs og vurder',
          'fejlsøgningscase': 'Fejlsøgning', 'sikkerhedsrunde': 'Sikkerhedsrunde'}   # opgavetyperne fra konceptet «Anlægsrunden 360»
+
+SPIL_STEDER = ('p01_anlaeg01a', 'p02_anlaeg02a', 'p03_anlaeg03a', 'p04_anlaeg04a', 'p05_anlaeg05')   # maskinrummets standpladser (test-navne)
+
+def spil_fotos(tur, ud):
+    """Spillets «rigtige foto»: de seks terningeflader (1024 px) for maskinrummets standpladser, sat sammen af turens fliser.
+    Panoramaerne findes via navnetabellen, så det også virker med den ægte tur. Kræver Pillow; ellers springes fotoene over."""
+    try:
+        from PIL import Image
+    except ImportError:
+        print('  spil: Pillow mangler (pip install pillow) – spillet laves uden de rigtige fotos')
+        return []
+    lok = (tur / 'locale' / 'da.txt').read_text(encoding='utf8', errors='ignore') if (tur / 'locale' / 'da.txt').exists() else ''
+    pid = {m.group(2).strip(): m.group(1) for m in re.finditer(r'^(panorama_[0-9A-F_]+)\.label = (.*)$', lok, re.M)}
+    plan = {(r.get('panorama') or '').strip(): r for r in tabel('plantegning.csv') if not (r.get('kode') or '').strip()}
+    n, res = navne(), []
+    for test in SPIL_STEDER:
+        aegte = n.get(test, (test, 0))[0]
+        mappe = tur / 'media' / f'{pid.get(aegte, "")}_0'
+        r = plan.get(aegte)
+        if aegte not in pid or not mappe.exists() or not r or not (r.get('retning') or '').strip():
+            continue
+        # det fliseniveau, hvis flader er tættest på 1024 px
+        niveauer = []
+        for lv in sorted(p for p in (mappe / 'f').iterdir() if p.is_dir()):
+            fl = list(lv.glob('*_*.webp'))
+            if not fl: continue
+            ts = Image.open(lv / '0_0.webp').size[0]
+            rk = max(int(p.stem.split('_')[0]) for p in fl) + 1
+            niveauer.append((abs(rk * ts - 1024) + (0 if rk * ts >= 1024 else 5000), lv.name, ts, rk))
+        if not niveauer: continue
+        _, lv, ts, rk = min(niveauer)
+        (ud / test[:3]).mkdir(parents=True, exist_ok=True)
+        for face in 'fblrud':
+            im = Image.new('RGB', (rk * ts, rk * ts))
+            for p in (mappe / face / lv).glob('*_*.webp'):
+                rr, cc = (int(x) for x in p.stem.split('_'))
+                im.paste(Image.open(p).convert('RGB'), (cc * ts, rr * ts))
+            im.resize((1024, 1024)).save(ud / test[:3] / f'{face}.jpg', quality=80)
+        res.append({'id': test[:3], 'retning': float(r['retning'].replace(',', '.')), 'navn': (r.get('navn') or test).strip()})
+    return res
 
 def spm_id(s):
     """Kort fingeraftryk af et spørgsmål (spørgsmål + svar + forkerte svar). Ændres spørgsmålet, starter statistikken forfra."""
