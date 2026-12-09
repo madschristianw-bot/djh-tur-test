@@ -104,7 +104,7 @@ R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
 R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=0.9;
 var S=new THREE.Scene(); S.background=new THREE.Color(0xdfe3e6);
 var cam=new THREE.PerspectiveCamera(70,1,0.05,80);
-S.add(new THREE.HemisphereLight(0xffffff,0x7a8086,0.35));
+S.add(new THREE.HemisphereLight(0xffffff,0x7a8086,0.18));
 /* omgivelseslys til de blanke metaller (kobber, stål, messing): et lille, lyst rum med loftslamper og vindue */
 (function(){ var pm=new THREE.PMREMGenerator(R), es=new THREE.Scene();
   es.add(new THREE.Mesh(new THREE.BoxGeometry(16,3.2,6),new THREE.MeshBasicMaterial({color:0x2e3134,side:THREE.BackSide})));
@@ -138,17 +138,22 @@ function vej(m,pts,r,tryk){ for(var i=1;i<pts.length;i++) roer(m,pts[i-1],pts[i]
 
 /* ── rørværktøj: ét sammenhængende rør med bøjninger (radius), isolering, tape, mærker og bærere ── */
 var V3=THREE.Vector3;
-M.iso=std(0x1a1b1d,{r:0.88}); M.galv=std(0xc9ced3,{r:0.28,m:0.85}); M.malet=std(0xb8bdc1,{r:0.45,m:0.25});
+var isoT=(function(){ var c=document.createElement('canvas'); c.width=32; c.height=256; var g=c.getContext('2d'); g.fillStyle='#2a2b2e'; g.fillRect(0,0,32,256);
+  for(var i=0;i<500;i++){ var v=34+Math.random()*16|0; g.fillStyle='rgb('+v+','+v+','+(v+2)+')'; g.fillRect(Math.random()*32,Math.random()*256,1.5,1.5); }
+  g.fillStyle='#121314'; g.fillRect(0,0,32,3); g.fillStyle='#3a3c40'; g.fillRect(0,3,32,1);
+  var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(1,0.5); t.encoding=THREE.sRGBEncoding; return t; })();
+M.iso=std(0xffffff,{r:0.82,map:isoT}); M.galv=std(0xc9ced3,{r:0.28,m:0.85}); M.malet=std(0xb8bdc1,{r:0.45,m:0.25});
 M.kobber=std(0xc47c4a,{r:0.3,m:0.9}); M.messing=std(0xc9a13b,{r:0.3,m:0.85}); M.staal=std(0xaab2ba,{r:0.32,m:0.75});
 function bane(pts,bue){   /* knækpunkter → punkter med runde bøjninger */
-  var V=pts.map(function(p){ return new V3(p[0],p[1],p[2]); }), U=[V[0].clone()];
+  var V=pts.map(function(p){ return new V3(p[0],p[1],p[2]); }), U=[V[0].clone()], knaek=[];
   for(var i=1;i<V.length-1;i++){ var A=V[i-1],B=V[i],C=V[i+1], d1=B.clone().sub(A), d2=C.clone().sub(B), l1=d1.length(), l2=d2.length();
     d1.divideScalar(l1); d2.divideScalar(l2); var vink=Math.acos(Math.max(-1,Math.min(1,d1.dot(d2))));
     if(vink<0.01){ U.push(B.clone()); continue; }
     var rr=Math.min(bue,l1*0.5,l2*0.5), p1=B.clone().addScaledVector(d1,-rr), p2=B.clone().addScaledVector(d2,rr), n=Math.max(5,Math.round(vink/0.14));
+    knaek.push([p1,d1],[p2,d2]);
     for(var k=0;k<=n;k++){ var t=k/n, a=(1-t)*(1-t), b=2*(1-t)*t, c=t*t;
       U.push(new V3(a*p1.x+b*B.x+c*p2.x, a*p1.y+b*B.y+c*p2.y, a*p1.z+b*B.z+c*p2.z)); } }
-  U.push(V[V.length-1].clone()); return U; }
+  U.push(V[V.length-1].clone()); U.knaek=knaek; return U; }
 function roerGeo(P,r,rad){ var n=P.length, T=[], N=[], Bn=[], pos=[], nor=[], uv=[], idx=[], s=0, i, j;
   for(i=0;i<n;i++){ var t; if(i===0) t=P[1].clone().sub(P[0]); else if(i===n-1) t=P[n-1].clone().sub(P[n-2]);
     else t=P[i+1].clone().sub(P[i]).normalize().add(P[i].clone().sub(P[i-1]).normalize()); T.push(t.normalize()); }
@@ -167,6 +172,7 @@ function ring(A,d,r,b,m,aaben){ var c=new THREE.Mesh(new THREE.CylinderGeometry(
 function ror(pts,o){ var P=bane(pts,o.bue!==undefined?o.bue:Math.max(0.05,o.r*2.6)), rad=o.rad||(o.r>0.03?18:12);
   var m=new THREE.Mesh(roerGeo(P,o.r,rad),o.m); S.add(m); if(o.tryk) roerListe.push({mesh:m,m:o.m,tryk:o.tryk}); if(o.dele) o.dele.push(m);
   function ende(e){ var i=e?P.length-1:0, j=e?P.length-2:1; return {p:P[i],d:P[i].clone().sub(P[j]).normalize()}; }
+  if(o.m===M.kobber||o.m===M.galv) P.knaek.forEach(function(k){ ring(k[0],k[1],o.r*1.16,0.028,o.m); });   /* muffer ved bøjningerne */
   (o.prop||[]).forEach(function(e){ var E=ende(e), c=new THREE.Mesh(new THREE.CircleGeometry(o.r,rad),o.m); c.position.copy(E.p);
     c.quaternion.setFromUnitVectors(new V3(0,0,1),E.d); S.add(c); if(o.tryk) roerListe.push({mesh:c,m:o.m,tryk:o.tryk}); });
   (o.haette||[]).forEach(function(e){ var E=ende(e); ring(E.p.clone().addScaledVector(E.d,0.012),E.d,o.r*1.35,0.05,MRK.haette); });
@@ -213,13 +219,17 @@ var gulvT=maleTex(256,function(g,s){ g.fillStyle='#c9cdd0'; g.fillRect(0,0,s,s);
 
 /* gulv, vægge og loft */
 var gulv=boks(L,0.02,W,std(0xffffff,{r:0.35,map:gulvT}),L/2,-0.01,W/2);
-boks(L,H,0.1,M.vaeg,L/2,H/2,-0.05); boks(L,H,0.1,M.vaeg,L/2,H/2,W+0.05);
-boks(0.1,H,W,M.vaeg,-0.05,H/2,W/2); boks(0.1,H,W,M.vaeg,L+0.05,H/2,W/2);
-boks(L,0.04,W,std(0xffffff,{r:0.9,map:loftT}),L/2,H+0.02,W/2);
+[boks(L,H,0.1,M.vaeg,L/2,H/2,-0.05), boks(L,H,0.1,M.vaeg,L/2,H/2,W+0.05), boks(0.1,H,W,M.vaeg,-0.05,H/2,W/2), boks(0.1,H,W,M.vaeg,L+0.05,H/2,W/2),
+ boks(L,0.04,W,std(0xffffff,{r:0.9,map:loftT}),L/2,H+0.02,W/2), gulv].forEach(function(m){ m.userData.ingenSkygge=true; });
 [0.12,W-0.12].forEach(function(z){ boks(L,0.08,0.02,M.hvid,L/2,0.04,z<1?0.01:W-0.01); });   /* fodpaneler */
 /* LED-paneler i loftet og lys */
-for(var lx=2.4;lx<L;lx+=3.0) [1.6,3.8].forEach(function(lz){ boks(0.6,0.02,0.6,std(0xffffff,{em:0xffffff}),lx,H-0.005,lz); });
-[3,8,12.5].forEach(function(x){ var p=new THREE.PointLight(0xffffff,0.35,9,1.6); p.position.set(x,H-0.3,2.6); S.add(p); });
+for(var lx=2.4;lx<L;lx+=3.0) [1.6,3.8].forEach(function(lz){ boks(0.6,0.02,0.6,std(0xffffff,{em:0xffffff}),lx,H-0.005,lz).userData.ingenSkygge=true; });
+/* skygger: blødt lys oppefra (loftspanelerne) – giver dybde under rør, kompressorer og beholdere */
+R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFShadowMap;
+var loftLys=new THREE.DirectionalLight(0xffffff,1.0); loftLys.position.set(L/2-1.5,9,3.6); loftLys.target.position.set(L/2,0,2.0); S.add(loftLys); S.add(loftLys.target);
+loftLys.castShadow=true; loftLys.shadow.mapSize.set(4096,2048); loftLys.shadow.radius=3; loftLys.shadow.bias=-0.0004; loftLys.shadow.normalBias=0.015;
+(function(c){ c.left=-8.5; c.right=8.5; c.top=3.6; c.bottom=-3.6; c.near=1; c.far=16; c.updateProjectionMatrix(); })(loftLys.shadow.camera);
+[3,8,12.5].forEach(function(x){ var p=new THREE.PointLight(0xffffff,0.22,9,1.6); p.position.set(x,H-0.3,2.6); S.add(p); });
 
 /* aluminiumspladen under og rundt om racket (man kan gå på den) */
 boks(12.4,0.05,2.3,std(0xffffff,{r:0.35,m:0.6,map:riflet}),7.35,0.025,1.6);
@@ -266,17 +276,33 @@ skilt('V-622',5.9,2.12,1.78,0,{sw:0.16,px:70});
 cyl(0.2,0.9,M.sort,6.95,0.62,1.5); cyl(0.16,0.7,M.sort,7.5,0.52,1.75);
 
 /* kompressorer: grønne, halvhermetiske, i to etager */
-var komp={MT:[],IT:[],LT:[]};
+var komp={MT:[],IT:[],LT:[]}, BOLT=new THREE.CylinderGeometry(0.009,0.009,0.014,6);
 function kompressor(gr,x,y){ var g=new THREE.Group();   /* lokal +x = endedækslet, der vender ud mod gangen (som på fotoene) */
-  var motor=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.42,24),M.groen); motor.rotation.z=Math.PI/2; motor.position.x=-0.25; g.add(motor);
-  for(var i=0;i<4;i++){ var rib=new THREE.Mesh(new THREE.CylinderGeometry(0.168,0.168,0.025,24),M.groenM); rib.rotation.z=Math.PI/2; rib.position.x=-0.42+i*0.11; g.add(rib); }
-  var hus=new THREE.Mesh(new THREE.BoxGeometry(0.3,0.34,0.36),M.groen); hus.position.set(0.1,0.02,0); g.add(hus);
-  var daeksel=new THREE.Mesh(new THREE.CylinderGeometry(0.2,0.2,0.07,8),M.groenM); daeksel.rotation.z=Math.PI/2; daeksel.rotation.x=Math.PI/8; daeksel.position.set(0.28,0.03,0); g.add(daeksel);
-  var nav=new THREE.Mesh(new THREE.CylinderGeometry(0.06,0.06,0.04,16),M.groen); nav.rotation.z=Math.PI/2; nav.position.set(0.33,0.03,0); g.add(nav);
-  [-0.09,0.09].forEach(function(z){ var top=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.08,0.13),M.groenM); top.position.set(0.08,0.23,z); g.add(top); });
-  var klemkasse=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.1,0.16),M.moerk); klemkasse.position.set(-0.28,0.2,0); g.add(klemkasse);
-  var lampe=new THREE.Mesh(new THREE.SphereGeometry(0.018,10,8),std(0x22cc44,{em:0x22aa33})); lampe.position.set(-0.2,0.26,0.0); g.add(lampe);
-  var fod=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.04,0.3),M.moerk); fod.position.set(-0.05,-0.18,0); g.add(fod);
+  function okt(r,l,m,px,py,pz){ var c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,l,8),m); c.rotation.set(0,Math.PI/8,Math.PI/2,'ZYX'); c.position.set(px,py,pz); g.add(c); return c; }
+  function bolt(px,py,pz,ax){ var b=new THREE.Mesh(BOLT,M.groenM); b.position.set(px,py,pz); if(ax==='x') b.rotation.z=Math.PI/2; g.add(b); }
+  var motor=new THREE.Mesh(new THREE.CylinderGeometry(0.155,0.155,0.4,28),M.groen); motor.rotation.z=Math.PI/2; motor.position.x=-0.25; g.add(motor);
+  for(var i=0;i<7;i++){ var rib=new THREE.Mesh(new THREE.CylinderGeometry(0.166,0.166,0.018,28),M.groenM); rib.rotation.z=Math.PI/2; rib.position.x=-0.42+i*0.05; g.add(rib); }
+  var mEnde=new THREE.Mesh(new THREE.SphereGeometry(0.155,24,12,0,Math.PI*2,0,Math.PI/2),M.groen); mEnde.rotation.z=Math.PI/2; mEnde.scale.set(1,0.35,1); mEnde.position.x=-0.45; g.add(mEnde);
+  okt(0.19,0.24,M.groen,0.12,0.0,0);                       /* krumtaphuset */
+  okt(0.205,0.035,M.groenM,0.26,0.0,0);                    /* flange */
+  okt(0.2,0.045,M.groen,0.295,0.0,0);                      /* endedækslet */
+  for(var b=0;b<16;b++){ var a=b/16*Math.PI*2; bolt(0.322,Math.cos(a)*0.178,Math.sin(a)*0.178,'x'); }
+  var nav=new THREE.Mesh(new THREE.CylinderGeometry(0.036,0.04,0.025,20),M.groen); nav.rotation.z=Math.PI/2; nav.position.set(0.328,0,0); g.add(nav);
+  var hul=new THREE.Mesh(new THREE.CircleGeometry(0.013,14),M.sort); hul.rotation.y=Math.PI/2; hul.position.set(0.342,0,0); g.add(hul);
+  [-0.095,0.095].forEach(function(z){ var cy=new THREE.Mesh(new THREE.CylinderGeometry(0.078,0.086,0.07,8),M.groen); cy.position.set(0.1,0.2,z); g.add(cy);
+    var hd=new THREE.Mesh(new THREE.CylinderGeometry(0.085,0.085,0.04,8),M.groenM); hd.position.set(0.1,0.255,z); g.add(hd);
+    for(var k=0;k<6;k++){ var a=k/6*Math.PI*2; bolt(0.1+Math.cos(a)*0.068,0.28,z+Math.sin(a)*0.068); } });
+  var klemkasse=new THREE.Mesh(new THREE.BoxGeometry(0.15,0.09,0.15),M.groenM); klemkasse.position.set(-0.3,0.2,0); g.add(klemkasse);
+  var kLaag=new THREE.Mesh(new THREE.BoxGeometry(0.16,0.015,0.16),M.moerk); kLaag.position.set(-0.3,0.25,0); g.add(kLaag);
+  var lampe=new THREE.Mesh(new THREE.SphereGeometry(0.016,10,8),std(0x22cc44,{em:0x22aa33})); lampe.position.set(-0.22,0.26,0.07); g.add(lampe);
+  var sk=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,0.012,16),std(0x6fa8c8,{r:0.15,m:0.2})); sk.rotation.z=Math.PI/2; sk.position.set(0.24,-0.1,0.12); g.add(sk);   /* skueglas til olien */
+  var varme=new THREE.Mesh(new THREE.TorusGeometry(0.15,0.005,6,28,Math.PI),std(0xc8102e,{r:0.5})); varme.rotation.set(0,Math.PI/2,Math.PI); varme.position.set(0.31,-0.03,0); g.add(varme);   /* rødt varmekabel */
+  /* lys sadel (som på fotoene): topplade, skrå forplade med ovale huller og gul mærkat */
+  var sadel=new THREE.Mesh(new THREE.BoxGeometry(0.74,0.025,0.44),M.ramme); sadel.position.set(-0.04,-0.2,0); g.add(sadel);
+  var forpl=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.11,0.44),M.ramme); forpl.position.set(0.335,-0.26,0); forpl.rotation.z=-0.25; g.add(forpl);
+  [-0.12,0.12].forEach(function(z){ var o=new THREE.Mesh(new THREE.BoxGeometry(0.004,0.025,0.11),M.sort); o.position.set(0.348,-0.25,z); o.rotation.z=-0.25; g.add(o); });
+  var gm=new THREE.Mesh(new THREE.PlaneGeometry(0.06,0.025),std(0xf4d000,{r:0.5})); gm.rotation.y=Math.PI/2; gm.position.set(0.35,-0.29,0.0); gm.rotation.x=-0.25; g.add(gm);
+  [-0.18,0.18].forEach(function(z){ var sp=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.11,0.02),M.ramme); sp.position.set(-0.04,-0.26,z); g.add(sp); });
   /* magnetventil-spole til effektregulering på topstykket og serviceventil på trykstudsen */
   var spole=new THREE.Mesh(new THREE.BoxGeometry(0.075,0.075,0.065),M.sort); spole.position.set(0.17,0.37,-0.09); g.add(spole);
   var spind=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.07,10),M.galv); spind.position.set(0.17,0.3,-0.09); g.add(spind);
@@ -292,7 +318,13 @@ function kompressor(gr,x,y){ var g=new THREE.Group();   /* lokal +x = endedæksl
   if(gr==='LT') ror([[sx,y+0.29,2.1],[sx,y+0.42,2.1],[x-0.36,y+0.42,2.1],[x-0.36,y+0.42,2.28],[x-0.36,1.4,2.28]],{r:0.015,m:M.galv,tryk:tr,dele:k.dele,bue:0.06});
   else if(gr==='MT') ror([[sx,y+0.29,2.1],[sx,0.86,2.1],[sx,0.86,2.25],[sx,1.04,2.25]],{r:0.015,m:M.galv,tryk:tr,dele:k.dele,bue:0.05});
   else ror([[sx,y+0.29,2.1],[sx,0.84,2.1],[sx,0.84,2.34],[sx,0.96,2.34]],{r:0.015,m:M.galv,tryk:tr,dele:k.dele,bue:0.05});
+  var bY=gr==='LT'?2.18:1.13, cx=x+0.0, kab=new THREE.CatmullRomCurve3([new V3(cx,y+0.25,1.65),new V3(cx+0.04,y+0.42,1.5),new V3(cx+0.1,(y+0.42+bY)/2,1.15),new V3(cx+0.18,bY+0.03,0.93),new V3(cx+0.3,bY+0.03,0.9)]);
+  var km=new THREE.Mesh(new THREE.TubeGeometry(kab,24,0.009,6,false),M.sort); S.add(km);
+  var kab2=new THREE.CatmullRomCurve3([new V3(sx+0.2,y+0.36,2.02),new V3(sx+0.28,y+0.5,1.8),new V3(x+0.22,y+0.35,1.6),new V3(x+0.12,y+0.27,1.62)]);
+  S.add(new THREE.Mesh(new THREE.TubeGeometry(kab2,20,0.005,6,false),std(0x7d8389,{r:0.6})));   /* grå kabel fra spolen */
   komp[gr].push(k); return k; }
+/* kabelbakker (trådbakke) bag kompressorerne */
+[1.13,2.18].forEach(function(y){ boks(4.9,0.012,0.16,std(0xb7bdc2,{m:0.75,r:0.35}),10.25,y,0.9); [0.82,0.98].forEach(function(z){ boks(4.9,0.04,0.006,M.galv,10.25,y+0.02,z); }); });
 var YMT=2.55, ZMT=0.92, YLT=2.45, ZLT=1.1, YVK=2.42, ZVK=1.24, YBK=2.79;   /* samlerørenes højde og placering (skønnet efter fotoene) */
 [9.9,10.75,11.6,12.45].forEach(function(x){ kompressor('MT',x,0.42); });
 [8.2,9.05].forEach(function(x){ kompressor('IT',x,0.42); });
@@ -638,6 +670,8 @@ function loop(nu){ var dt=Math.min(0.05,(nu-sidst)/1000); sidst=nu; gaa(dt);
   sigt(); R.render(S,cam); requestAnimationFrame(loop); }
 
 document.getElementById('startKnap').onclick=function(){ document.getElementById('start').style.display='none'; cv.focus(); laas(); };
+S.traverse(function(o){ if(!o.isMesh) return; var u=o.userData, mm=o.material;
+  o.castShadow=!(u.ingenSkygge||u.gennem||mm.transparent||mm.isMeshBasicMaterial); o.receiveShadow=!mm.isMeshBasicMaterial; });
 nyRunde(); vis.Rec=41; vis.HP=90; tegnManometre();
 requestAnimationFrame(loop);
 
