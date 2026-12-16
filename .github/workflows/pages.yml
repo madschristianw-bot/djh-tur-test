@@ -28,5 +28,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: site
+      # Med mange filer når GitHub ikke altid at registrere artefaktet, før deploy-pages leder efter det.
+      # Derfor et nyt forsøg efter en kort pause, hvis det første fejler.
       - id: deployment
+        uses: actions/deploy-pages@v4
+        continue-on-error: true
+      - if: steps.deployment.outcome == 'failure'
+        run: sleep 45
+      - id: deployment2
+        if: steps.deployment.outcome == 'failure'
         uses: actions/deploy-pages@v4
