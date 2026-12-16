@@ -621,7 +621,7 @@
     }
    ],
    "link": {
-    "tekst": "Se oliereturneringen i 3D",
+    "tekst": "Se hele oliesystemet i 3D (med –R24)",
     "href": "3d/olieudskiller-3d.html"
    }
   },
@@ -667,7 +667,7 @@
     }
    ],
    "link": {
-    "tekst": "Se olieudskilleren og oliereturneringen i 3D",
+    "tekst": "Se hele oliesystemet i 3D: udskiller, reservoir og –R24",
     "href": "3d/olieudskiller-3d.html"
    }
   },
@@ -1646,7 +1646,7 @@
   "oliereservoir": {
    "navn": "Oliereservoir",
    "betegnelse": "–R29",
-   "tekst": "Samler olien fra udskilleren. Det holdes på et tryk lidt over sugetrykket af differenstrykventilen –R24, så olien kan løbe ud til olieniveauregulatorerne.",
+   "tekst": "Samler olien fra udskilleren. Differenstrykventilen –R24 holder det ca. 1,4 bar over sugetrykket, så OM3-regulatorerne kan presse olien ind i krumtaphusene. Henry SH-9109-CE: 7,0 liter, MWP 40 bar, −10 til +110 °C, 3/8″ flare.",
    "tjek": [
     "Olieniveau i skueglassene",
     "Ventilerne er åbne"
@@ -1659,10 +1659,14 @@
   },
   "pdc": {
    "navn": "Differenstrykventil",
-   "betegnelse": "–R24 (PDC)",
-   "tekst": "Udlufter oliereservoiret til sugeledningen og holder et fast trykfald, så reservoiret har et passende overtryk i forhold til krumtaphusene.",
+   "betegnelse": "–R24 (PDC) · formodet Henry S-9104H",
+   "tekst": "Fjederbelastet kontraventil fra toppen af oliereservoiret til sugeledningen. Den åbner, når reservoirtrykket er 1,4 bar (20 psi) over sugetrykket, og holder dermed reservoiret på sugetryk + 1,4 bar. Indstillingen er fast. Data: 3/8″ flare, MWP 40 bar, passer til reservoiret SH-9109. Der findes også en udgave på 0,35 bar (S-9104). Eksempel: ved 1,0 bar sugetryk ligger reservoiret på ca. 2,4 bar. Typen er ikke aflæst på anlægget, så tjek mærkningen.",
    "tjek": [
-    "Er reservoirtrykket lidt over sugetrykket?"
+    "Mål reservoirtryk og sugetryk samtidig: forskellen skal være ca. 1,4 bar",
+    "Næsten samme tryk: –R24 lukker ikke tæt, og OM3 fylder for langsomt",
+    "Reservoirtrykket nærmer sig trykgassen: –R24 åbner ikke, og olien kan ikke løbe fra udskilleren",
+    "Pilen på ventilen peger mod suget",
+    "Aflæs typen på ventilen og ret dataene her, hvis det ikke er S-9104H"
    ],
    "model3d": "3d/olieudskiller-3d.html"
   },

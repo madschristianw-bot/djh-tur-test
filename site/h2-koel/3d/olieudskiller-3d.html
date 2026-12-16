@@ -3,21 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Olieudskiller og oliereturnering i 3D – H2 køl</title>
+<title>Oliesystemet i 3D: olieudskiller, reservoir og differenstrykventil – H2 køl</title>
 <link rel="stylesheet" href="faelles.css">
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>Olieudskiller og oliereturnering i 3D<span>Henry S-5582 (–R35) · KP 77 (–R36) styrer magnetventil –R31 · oliereservoir SH-9109 (–R29) · OM3 på kompressorerne</span></h1>
+  <h1>Oliesystemet i 3D<span>Olieudskiller –R35 · KP 77 (–R36) og magnetventil –R31 · oliereservoir –R29 · differenstrykventil –R24 (PDC) · OM3 –Q1/–Q2 · efter rørdiagrammet «H2 anlæg 2017»</span></h1>
   <a class="back" href="../index.html#olieudskiller">← Tilbage til rundturen</a>
 </header>
 <div class="rum">
-  <div class="scene" id="scene"><canvas id="c3d" aria-label="3D-model af olieudskilleren og oliereturneringen. Træk for at dreje, knib eller rul for at zoome."></canvas>
+  <div class="scene" id="scene"><canvas id="c3d" aria-label="3D-model af oliesystemet: tre kompressorer, olieudskiller, oliereservoir, differenstrykventil og olieniveauregulatorer. Træk for at dreje, knib eller rul for at zoome."></canvas>
     <div class="status" id="status"></div>
     <div class="hint">Træk: drej · knib/rul: zoom · tryk på en del: forklaring</div></div>
   <aside>
-    <div class="panel" id="del"><h3>Tryk på en del</h3><p class="tekst">Følg olien fra trykgassen, ned i udskilleren, gennem svømmerventilen og magnetventilen –R31, til reservoiret og videre ud til kompressorerne.</p></div>
+    <div class="panel" id="del"><h3>Tryk på en del</h3><p class="tekst">Følg olien rundt: kompressorerne pumper olie med trykgassen ud. Udskilleren fanger den, reservoiret gemmer den, og OM3-regulatorerne fylder den tilbage i krumtaphusene. Brug «Følg olien» nedenfor, hvis du vil have det trin for trin.</p></div>
+
+    <div class="panel ctrl">
+      <h3>Følg olien trin for trin</h3>
+      <div class="trin"><button type="button" class="rkb" id="trinTil" aria-label="Forrige trin">◀</button><button type="button" class="rkb" id="trinFrem">Start ▶</button><b id="trinNr"></b></div>
+      <p class="tekst" id="trinTekst">Ni trin fra kompressor til kompressor. Kameraet flytter sig selv.</p>
+    </div>
+
     <div class="panel ctrl">
       <h3>Situation</h3>
       <div class="rk" style="margin-top:0">
@@ -25,143 +32,407 @@
         <button type="button" data-sit="kold">Kold start</button>
         <button type="button" data-sit="r31" class="fejl">–R31 åbner ikke</button>
         <button type="button" data-sit="svoemmer" class="fejl">Svømmer hænger åben</button>
+        <button type="button" data-sit="r24luk" class="fejl">–R24 sidder fast lukket</button>
+        <button type="button" data-sit="r24aaben" class="fejl">–R24 står åben</button>
+        <button type="button" data-sit="r33" class="fejl">–R33 glemt lukket</button>
+        <button type="button" id="nulstil">Nulstil</button>
       </div>
-      <div class="mr"><span>Udskillerens temperatur (KP 77)</span><b id="tTal"></b></div><div class="bar"><i id="tBar" style="background:#D62828"></i></div>
-      <div class="mr"><span>Olie i udskilleren</span><b id="sTal"></b></div><div class="bar"><i id="sBar"></i></div>
-      <div class="mr"><span>Olie i reservoiret</span><b id="rTal"></b></div><div class="bar"><i id="rBar"></i></div>
-      <div class="mr"><span>Magnetventil –R31</span><b id="r31Tal"></b></div>
       <p class="tekst" id="forkl"></p>
-      <div class="legend"><span><i style="background:#D62828"></i>trykgas</span><span><i style="background:#8B5A2B"></i>olie</span><span><i style="background:#E58A00"></i>kondenseret kølemiddel</span></div>
     </div>
+
+    <div class="panel ctrl">
+      <h3>Tryk (bar overtryk, R134a)</h3>
+      <div class="tal4">
+        <div class="mr"><span>Trykgas P<sub>d</sub></span><b id="pdTal"></b></div>
+        <div class="mr"><span>Sugetryk P<sub>s</sub></span><b id="psTal"></b></div>
+        <div class="mr"><span>Reservoir P<sub>res</sub></span><b id="presTal"></b></div>
+        <div class="mr"><span>Udskiller → res.</span><b id="dpsTal"></b></div>
+      </div>
+      <div class="mr"><span>Δp over –R24 (reservoir − sug)</span><b id="dpTal"></b></div>
+      <div class="bar maal"><i id="dpBar" style="background:#C8287A"></i><span class="mk" style="left:46.7%"></span></div>
+      <div class="mr" style="font-size:12px;color:var(--ui-muted)"><span>0</span><span>åbner ved 1,4 bar</span><span>3 bar</span></div>
+      <div class="mr"><span>–R24</span><b id="r24Tal"></b></div>
+      <div class="mr"><span>Magnetventil –R31</span><b id="r31Tal"></b></div>
+    </div>
+
+    <div class="panel ctrl">
+      <h3>Olie og temperatur</h3>
+      <div class="mr"><span>Udskillerens temperatur (KP 77)</span><b id="tTal"></b></div><div class="bar"><i id="tBar" style="background:#D62828"></i></div>
+      <div class="mr"><span>Væske i udskilleren (2,1 l)</span><b id="sTal"></b></div><div class="bar"><i id="sBar"></i></div>
+      <div class="mr"><span>Olie i reservoiret (7,0 l)</span><b id="rTal"></b></div><div class="bar"><i id="rBar"></i></div>
+      <div class="mini">
+        <div><div class="mr"><span>Komp 1</span><b id="k1Tal"></b></div><div class="bar"><i id="k1Bar"></i></div></div>
+        <div><div class="mr"><span>Komp 2+3</span><b id="k2Tal"></b></div><div class="bar"><i id="k2Bar"></i></div></div>
+        <div><div class="mr"><span>Til kond.</span><b id="tabTal"></b></div><div class="bar"><i id="tabBar" style="background:#D62828"></i></div></div>
+      </div>
+      <div class="legend"><span><i style="background:#D62828"></i>trykgas</span><span><i style="background:#1F5FA8"></i>sugegas</span><span><i style="background:#C8287A"></i>gas fra reservoiret</span><span><i style="background:#8B5A2B"></i>olie</span><span><i style="background:#E58A00"></i>flydende kølemiddel</span></div>
+    </div>
+
+    <div class="panel" id="r24kort">
+      <h3>Data: differenstrykventil –R24</h3>
+      <table class="datakort">
+        <tr><td>Funktion</td><td>Udlufter oliereservoiret til sugeledningen og holder reservoiret et fast tryk over sugetrykket (PDC = pressure differential control).</td></tr>
+        <tr><td>Type (formodet)</td><td>Henry Technologies S-9104H, reservoir-trykventil, der hører til Henry-reservoiret SH-9109</td></tr>
+        <tr><td>Åbner ved</td><td><b>Δp 1,4 bar (20 psi)</b>, fast indstillet fra fabrikken og ikke justerbar</td></tr>
+        <tr><td>Andre udgaver</td><td>S-9104: 0,35 bar (5 psi)</td></tr>
+        <tr><td>Tilslutning</td><td>3/8″ flare (samme som reservoiret)</td></tr>
+        <tr><td>Maks. driftstryk</td><td>40 bar (samme som reservoiret)</td></tr>
+        <tr><td>Strømningsretning</td><td>Fra reservoirets top til sugeledningen. Pilen på ventilen skal pege mod suget.</td></tr>
+        <tr><td>Eksempel</td><td>Sugetryk 1,0 bar ⇒ reservoiret ligger på ca. 2,4 bar. Trykgassen ligger på ca. 9 bar.</td></tr>
+        <tr><td>Hvorfor 1,4 bar?</td><td>Trykket skal være højt nok til, at OM3 kan presse olien ind i krumtaphusene, og lavt nok til, at der stadig er et stort trykfald fra udskilleren, så olien kan løbe over i reservoiret.</td></tr>
+        <tr><td>Tjek</td><td>Mål reservoirtryk og sugetryk samtidig. Forskellen skal være ca. 1,4 bar.</td></tr>
+      </table>
+      <p class="obs">Typen er ikke aflæst på anlægget. Ventilen er valgt, fordi Henry-reservoiret SH-9109 normalt bruges sammen med S-9104H (1,4 bar). Kontrollér mærkningen på –R24, før tallene bruges til fejlfinding.</p>
+      <div class="rk"><button type="button" id="tilR24">Zoom ind på –R24</button></div>
+    </div>
+
     <div class="panel ctrl">
       <h3>Se ind</h3>
-      <label for="snit">Snit: skær beholderne igennem</label><input id="snit" type="range" min="0" max="100" value="55">
+      <label for="snit">Snit: skær beholdere og ventiler igennem</label><input id="snit" type="range" min="0" max="100" value="55">
       <div class="rk">
         <button type="button" id="play" aria-pressed="true">Pause</button>
         <button type="button" id="flowBtn" aria-pressed="true">Vis strømning</button>
         <button type="button" id="navnBtn" aria-pressed="false">Navne</button>
+        <button type="button" id="oversigt">Oversigt</button>
       </div>
       <label for="fart">Tempo (tiden er sat op)</label><input id="fart" type="range" min="25" max="400" value="100">
     </div>
-    <div class="panel"><h3>Sammenlign</h3><p class="tekst">CO₂-anlægget i test-turen har samme princip, men med en optisk niveauføler (I-661) og magnetventil V-661 i stedet for svømmer og termostat, og COM 20C i stedet for OM3. <a href="../../3D/olieudskiller-3d.html">Se CO₂-anlæggets oliesystem i 3D →</a></p></div>
-    <p class="kilde">Modellen er forenklet og ikke målfast. Komponentnumre fra rørdiagrammet «H2 anlæg 2017». Tiden går hurtigere end i virkeligheden.</p>
+    <div class="panel"><h3>Sammenlign</h3><p class="tekst">CO₂-anlægget i test-turen bruger samme princip, men styrer det på en anden måde. Udskilleren tømmes af en optisk niveauføler (I-661) og magnetventil V-661 i stedet for svømmer og termostat. Krumtaphusene fyldes af COM 20C i stedet for OM3. <a href="../../3D/olieudskiller-3d.html">Se CO₂-anlæggets oliesystem i 3D →</a></p></div>
+    <p class="kilde">Modellen er forenklet og ikke målfast. Trykkene er typiske værdier for R134a: fordampning ca. −10 °C, kondensering ca. 40 °C. Komponentnumre stammer fra rørdiagrammet «H2 anlæg 2017». Tiden går hurtigere end i virkeligheden. Kilder til –R24-data: forhandlerdata for Henry S-9104H/S-9104.</p>
   </aside>
 </div>
 </div>
+<style>.rkb{appearance:none;border:1px solid var(--ui-rule);background:#fff;border-radius:var(--radius);padding:7px 12px;font:inherit;font-size:14px;cursor:pointer;min-height:40px}.rkb:hover{border-color:var(--ui-accent)}</style>
 <script src="lib/three.min.js"></script>
 <script src="lib/OrbitControls.js"></script>
 <script src="faelles.js"></script>
 <script>
 (function(){
 var DELE = {
-  uds: ['Olieudskiller –R35 (Henry S-5582)', 'Sidder i trykgasledningen efter kompressorerne og før kondensatoren. MWP 31 bar, 2,1 liter, 1/2″ (12 mm). Den skal forfyldes med olie inden opstart, ellers kan svømmeren ikke lukke tæt.', '../index.html#olieudskillerskilt', 'Typeskiltet i rundturen'],
-  net: ['Trådnet (demister)', 'Trykgassen bremses og skifter retning. Oliedråberne rammer nettet, samles og drypper ned i bunden.'],
-  svoem: ['Svømmer og nåleventil', 'Svømmeren løfter sig, når der står olie nok i bunden, og åbner nåleventilen til olieudløbet. Når olien er presset ud, synker den og lukker, før der slipper trykgas med.', '../index.html#modelolieudskiller', 'Se den skårne udskiller'],
-  kp77: ['Termostat KP 77 (–R36, TC)', 'Føleren ligger på udskilleren. Termostaten slutter først, når udskilleren er varm (her 40 °C). Så holdes –R31 lukket ved kold start, hvor der kan kondensere kølemiddel i udskilleren, og det kølemiddel skal ikke sendes med olien til reservoiret.', '../index.html#olieudskiller', 'KP 77 i rundturen'],
-  kapillar: ['Kapillarrør og føler', 'Termostatens føler, spændt fast mod udskillerens væg under isoleringen.'],
-  r31: ['Magnetventil –R31', 'Danfoss-magnetventil i olieretur-ledningen. Den får spænding gennem KP 77 og åbner, når udskilleren er varm.'],
-  res: ['Oliereservoir –R29 (Henry SH-9109)', '7 liter, MWP 40 bar. Det samler olien og har et lidt højere tryk end krumtaphusene, så olien kan løbe ud til OM3-regulatorerne.', '../index.html#oliereservoir', 'Typeskiltet i rundturen'],
-  r24: ['Differenstrykventil –R24 (PDC)', 'Udlufter reservoiret til sugeledningen og holder et fast overtryk i reservoiret i forhold til sugetrykket.'],
-  om3: ['Olieniveauregulator OM3 (–Q1/–Q2)', 'Sidder i kompressorens skueglashul. Når niveauet falder, åbner den og lukker olie ind fra reservoiret (gennem magnetventilerne –R16/–R17).', '../index.html#om3', 'OM3 i rundturen'],
-  trykind: ['Trykgas fra kompressorerne', 'Varm trykgas med lidt olie i form af tåge og dråber.'],
-  trykud: ['Trykgas til kondensatoren (–R37)', 'Næsten olieren gas går videre til kondensatoren.'],
-  olie: ['Olie i bunden', 'Den udskilte olie. Når niveauet når svømmeren, åbner den.']
+  komp1: ['Kompressor 1 (–R21)', 'Blå stempelkompressor, 400 V, maks. 6 A, på frekvensomformer (VLT FC 103, 35–60 Hz). Lidt olie følger altid med trykgassen ud. Det er den olie, udskilleren skal fange.', 'kompressor-3d.html', 'Se kompressoren skåret op i 3D'],
+  komp23: ['Kompressor 2 og 3 (–R22, –R23)', 'Danfoss SC15/15G, 230 V. Også de pumper olie ud med trykgassen.', '../index.html#sc15', 'Typeskiltet i rundturen'],
+  kontra: ['Kontraventiler –K5, –K3, –K4', 'Én i hver kompressors trykrør. Når en kompressor står stille, forhindrer ventilen, at trykgas og olie fra de andre løber baglæns ind i den.'],
+  trykind: ['Fælles trykgasrør', 'Varm trykgas (ca. 9 bar, 60–80 °C) med olietåge og dråber fra alle tre kompressorer.'],
+  pd: ['Manometer, trykgas (P<sub>d</sub>)', 'Viser kondenseringstrykket. Ved 40 °C kondensering er R134a ca. 9,2 bar overtryk.'],
+  uds: ['Olieudskiller –R35 (Henry S-5582)', 'MWP 31 bar, 2,1 liter. Gassen kommer ind gennem det indvendige rør, bremses og vender. Oliedråberne bliver fanget i nettet og drypper ned i bunden. Udskilleren skal forfyldes med olie før opstart, ellers kan svømmeren ikke lukke tæt fra starten.', '../index.html#olieudskillerskilt', 'Typeskiltet i rundturen'],
+  net: ['Trådnet (demister)', 'Trykgassen ændrer retning, og farten falder. Oliedråberne rammer nettet, løber sammen og drypper ned.'],
+  svoem: ['Svømmer og nåleventil', 'Svømmeren løfter sig med væskestanden og åbner nåleventilen. Trykgassens tryk presser olien op gennem stigrøret og ud af flare-studsen på toppen. Når olien er presset ud, synker svømmeren og lukker, før der slipper trykgas med.', '../index.html#modelolieudskiller', 'Se den skårne udskiller'],
+  isol: ['Isolering', 'Holder udskilleren varm. Så kondenserer der ikke kølemiddel i den, mens anlægget kører, og KP 77 måler rigtigt.'],
+  trykud: ['Trykgas til kondensatoren –R37', 'Gassen er næsten fri for olie, når den går videre til kondensatoren. Hvis udskilleren løber fuld, følger olien med herud.'],
+  kp77: ['Termostat KP 77 (–R36, TC)', 'Føleren sidder på udskilleren. Kontakten slutter først, når udskilleren er varm (ca. 40 °C). Indtil da holder den –R31 lukket. Ved kold start kan kølemiddel kondensere i udskilleren, og det kølemiddel må ikke sendes med olien over i reservoiret.', '../index.html#olieudskiller', 'KP 77 i rundturen'],
+  kapillar: ['Kapillarrør og føler', 'KP 77\'s føler er spændt fast på udskillerens væg under isoleringen. Hvis kapillarrøret knækker, mister termostaten fyldningen og holder –R31 lukket.'],
+  r31: ['Magnetventil –R31', 'Danfoss-magnetventil i olieretur-ledningen. Den får spænding gennem KP 77 og åbner, når udskilleren er varm. Spolen lyser i modellen, når den er åben.'],
+  r32: ['Afspærringsventil –R32', 'Håndventil før reservoiret. Den bruges ved service og skal stå åben under drift.'],
+  oliRor: ['Olieretur-ledning', '3/8″ ledning fra udskillerens flare-studs over –R31 og –R32 til toppen af reservoiret. Den er varm at røre ved, når der løber olie, og meget varm, hvis der slipper trykgas med.'],
+  res: ['Oliereservoir –R29 (Henry SH-9109-CE)', '7,0 liter, MWP 40 bar, −10 til +110 °C, 3/8″ flare. Det er lageret, der udligner, når olien er ude i systemet. De to skueglas viser, om niveauet ligger rigtigt: olie i det nederste og ikke helt fuldt i det øverste.', '../index.html#oliereservoir', 'Typeskiltet i rundturen'],
+  pres: ['Manometer, reservoirtryk (P<sub>res</sub>)', 'Skal ligge ca. 1,4 bar over sugetrykket. Ved 1,0 bar sugetryk er det ca. 2,4 bar. Når du sammenligner det med sugetrykket, kan du se, om –R24 virker.'],
+  udluftRor: ['Udluftningsledning', 'Fra toppen af reservoiret over manometeret til –R24 og videre til sugeledningen. Den gas, der følger med olien ind i reservoiret, skal ud denne vej, ellers stiger reservoirtrykket.'],
+  r24: ['Differenstrykventil –R24 (PDC)', 'Fjederbelastet kontraventil fra reservoirets top til sugeledningen. Den åbner, når reservoirtrykket er 1,4 bar højere end sugetrykket, og lukker igen under. Den holder altså reservoiret på sugetryk + 1,4 bar, uanset hvad sugetrykket er. Formodet type: Henry S-9104H, 3/8″ flare, MWP 40 bar. Se datakortet i panelet til højre.'],
+  r24fjeder: ['–R24: fjeder', 'Fjederen trykker tallerkenen mod sædet. Fjederkraften svarer til 1,4 bar, og indstillingen er fast.'],
+  r24tal: ['–R24: tallerken og sæde', 'Reservoirtrykket virker oven på tallerkenen, sugetrykket nedenunder. Når forskellen overstiger 1,4 bar, løfter tallerkenen sig fra sædet, og gassen strømmer til suget.'],
+  sug: ['Sugeledning', 'Sugegas fra fordamperne (–R11 og –R44) gennem sugeakkumulatoren –R5. Her ender udluftningen fra –R24.', 'sugeakkumulator-3d.html', 'Sugeakkumulatoren i 3D'],
+  ps: ['Manometer, sugetryk (P<sub>s</sub>)', 'Ved −10 °C fordampning er R134a ca. 1,0 bar overtryk. Reservoirtrykket skal ligge ca. 1,4 bar højere.'],
+  r33: ['Afspærringsventil –R33', 'Håndventil efter reservoiret. Hvis den er glemt lukket efter service, er reservoiret fuldt, mens kompressorerne løber tør.'],
+  k6: ['–K6 i olieledningen', 'Sidder efter –R33 i ledningen til regulatorerne. Det er typisk et oliefilter eller skueglas, der beskytter OM3\'s små ventilsæder mod snavs. Tjek på anlægget, hvad der er monteret.'],
+  oliefoed: ['Olieledning til regulatorerne', 'Fører olie med reservoirtryk ud til OM3-regulatorerne. Trykforskellen til krumtaphuset (ca. 1,4 bar) presser olien ind.'],
+  r16: ['Magnetventil –R16 (kompressor 1)', 'Åbner olietilførslen til OM3 –Q1, når kompressor 1 kører. Den forhindrer, at krumtaphuset fyldes op med olie, mens kompressoren står stille.'],
+  r17: ['Magnetventil –R17 (kompressor 2/3)', 'Åbner olietilførslen til OM3 –Q2. Rørdiagrammet viser –Q2 forbundet til både –R22 og –R23. Tjek på anlægget, hvordan kompressor 2 får olie.'],
+  om3: ['Olieniveauregulator OM3 (–Q1/–Q2)', 'Emerson TraxOil OM3 er monteret i kompressorens skueglashul. Den måler niveauet elektronisk og åbner sin indbyggede magnetventil, når det falder under midten af skueglasset. Den kan kun fylde olie på, hvis der er overtryk i olieledningen i forhold til krumtaphuset. Det overtryk skaber –R24.', '../index.html#om3', 'OM3 i rundturen'],
+  olie: ['Olie i udskilleren', 'Den udskilte olie samles i bunden. Hvis der er kondenseret kølemiddel, blandes det med olien (POE-olie og R134a kan blandes), og farven bliver lysere i modellen.'],
+  tavle: ['Montagepladen', 'Komponenterne sidder på den mørke plade i maskinrummet ligesom på det rigtige anlæg.']
 };
-var V = H2D.start({dele:DELE, kamera:[.45,1.05,2.25], maal:[.38,.3,0], snitMaks:.12});
-var S=V.S, M={
-  uds: V.mat('#2f63b8',{m:.35,r:.35,klip:1}), res: V.mat('#2f63b8',{m:.35,r:.35,klip:1}), staal: V.mat('#c3ccd3',{m:.85,r:.3}),
-  cu: V.mat('#b8692e',{m:.8,r:.35}), net: new THREE.MeshStandardMaterial({color:'#aab4bc', metalness:.8, roughness:.4, wireframe:true}),
-  hvid: V.mat('#eceae4',{r:.6}), spole: V.mat('#2a72c8',{r:.4}), olie: V.mat('#8B5A2B',{r:.25,klip:1}), olieR: V.mat('#8B5A2B',{r:.25,klip:1}),
-  sort: V.mat('#1b2229',{r:.7}), kap: V.mat('#d9dde0',{m:.9,r:.25}), komp: V.mat('#1b2229',{r:.55})
+var V = H2D.start({dele:DELE, kamera:[.08,.95,3.0], maal:[.05,.42,0], snitMaks:.1});
+V.ctl.maxDistance=4.5;
+var S=V.S, mesh=V.mesh, del=V.del;
+var M={
+  blaa: V.mat('#2f63b8',{m:.35,r:.35,klip:1}), blaaH: V.mat('#2f63b8',{m:.35,r:.35}), staal: V.mat('#c3ccd3',{m:.85,r:.3}),
+  cu: V.mat('#b8692e',{m:.8,r:.35}), mes: V.mat('#b9944f',{m:.75,r:.32}), mesK: V.mat('#b9944f',{m:.75,r:.32,klip:1}),
+  net: new THREE.MeshStandardMaterial({color:'#aab4bc', metalness:.8, roughness:.4, wireframe:true}),
+  hvid: V.mat('#eceae4',{r:.6}), olie: V.mat('#8B5A2B',{r:.25,klip:1}), olieR: V.mat('#8B5A2B',{r:.25,klip:1}),
+  sort: V.mat('#1b2229',{r:.55}), isol: V.mat('#2b2f33',{r:.95,klip:1}), sugIsol: V.mat('#25292d',{r:.9}),
+  kap: V.mat('#d9dde0',{m:.9,r:.25}), plade: V.mat('#3b2b24',{r:.85}), glas: V.mat('#cfe6f2',{r:.05,m:.1,t:.55}),
+  roed: V.mat('#c62828',{r:.5}), groen: V.mat('#12A67C',{r:.5})
 };
+function v3(a){ return new THREE.Vector3().fromArray(a); }
+function kurve(p){ return new THREE.CatmullRomCurve3(p.map(v3), false, 'catmullrom', .05); }
 function lathe(r,y0,y1,m){ var p=[]; for(var a=0;a<=8;a++){ var t=a/8*Math.PI/2; p.push(new THREE.Vector2(Math.sin(t)*r, y0-Math.cos(t)*r*.5)); }
-  for(a=0;a<=8;a++){ t=a/8*Math.PI/2; p.push(new THREE.Vector2(Math.cos(t)*r, y1+Math.sin(t)*r*.5)); } return V.mesh(new THREE.LatheGeometry(p,48), m); }
-// udskiller
-var uds=lathe(.08,.14,.5,M.uds); S.add(V.del(uds,'uds',[-.1,.55,0]));
-S.add(V.del(V.roer([[-.5,.62,0],[-.1,.62,0],[0,.62,0],[0,.55,0],[0,.38,0]],.012,M.cu),'trykind',[-.4,.66,0]));
-S.add(V.del(V.roer([[.03,.54,0],[.03,.6,0],[.08,.66,0],[.3,.7,0]],.012,M.cu),'trykud',[.25,.74,0]));
-var net1=V.mesh(new THREE.ConeGeometry(.065,.16,20,4,true), M.net, [0,.38,0], [Math.PI,0,0]); S.add(V.del(net1,'net',[.09,.4,.0]));
-var olie=V.mesh(new THREE.CylinderGeometry(.075,.075,1,40), M.olie, [0,.14,0]); S.add(V.del(olie,'olie'));
-// svømmer på arm, nåleventil i bunden
-var arm=new THREE.Group(); arm.position.set(-.05,.17,0); S.add(arm);
-arm.add(V.mesh(new THREE.BoxGeometry(.09,.006,.008), M.staal, [.045,0,0]));
-var kugle=V.mesh(new THREE.SphereGeometry(.028,24,16), M.staal, [.09,0,0]); arm.add(kugle); V.del(arm,'svoem',[.07,.2,0]);
-var naal=V.mesh(new THREE.CylinderGeometry(.006,.003,.03,12), M.staal, [0,.09,0]); S.add(V.del(naal,'svoem'));
-// termostat KP 77 med kapillar
-var kp=V.mesh(new THREE.BoxGeometry(.1,.11,.05), M.hvid, [-.35,.48,0]); S.add(V.del(kp,'kp77',[-.35,.56,0]));
-S.add(V.mesh(new THREE.CylinderGeometry(.018,.018,.02,16), V.mat('#888',{r:.5}), [-.35,.545,0]));
-S.add(V.del(V.roer([[-.35,.42,0],[-.34,.3,.02],[-.2,.26,.06],[-.08,.28,.06],[-.075,.3,.05]],.003,M.kap),'kapillar',[-.22,.22,.06]));
-// olieretur: bund → –R31 → reservoir
-S.add(V.del(V.roer([[0,.08,0],[0,.03,0],[.05,.02,0],[.25,.02,0]],.006,M.cu),'olie'));
-var r31=new THREE.Group(); r31.position.set(.3,.03,0); S.add(r31);
-r31.add(V.mesh(new THREE.BoxGeometry(.06,.03,.03), V.mat('#b08d57',{m:.7,r:.35}), [0,0,0]));
-r31.add(V.mesh(new THREE.BoxGeometry(.045,.05,.045), M.spole, [0,.04,0]));
-V.del(r31,'r31',[.3,.12,0]);
-S.add(V.del(V.roer([[.33,.02,0],[.5,.02,0],[.55,.05,0],[.58,.7,0],[.62,.74,0],[.7,.72,0],[.7,.66,0]],.006,M.cu),'olie'));
-var res=lathe(.07,.12,.62,M.res); res.position.x=.7; S.add(V.del(res,'res',[.8,.75,0]));
-var resOlie=V.mesh(new THREE.CylinderGeometry(.066,.066,1,40), M.olieR, [.7,.1,0]); S.add(V.del(resOlie,'res'));
-// udluftning til sug via R24
-S.add(V.del(V.roer([[.72,.66,0],[.72,.78,0],[.9,.8,0],[1.05,.8,0]],.005,M.cu),'r24'));
-var r24=V.mesh(new THREE.CylinderGeometry(.02,.02,.06,16), V.mat('#b08d57',{m:.7,r:.35}), [.95,.8,0], [0,0,Math.PI/2]); S.add(V.del(r24,'r24',[.95,.85,0]));
-// reservoir → kompressor (OM3)
-S.add(V.del(V.roer([[.7,.05,0],[.7,.02,0],[.8,.02,0],[1.05,.02,0],[1.1,.05,0]],.006,M.cu),'om3'));
-var komp=V.mesh(new THREE.SphereGeometry(.12,32,20), M.komp, [1.25,.12,0]); komp.scale.set(1,.85,1); S.add(V.del(komp,'om3'));
-var om3=V.mesh(new THREE.BoxGeometry(.06,.05,.05), M.staal, [1.12,.07,0]); S.add(V.del(om3,'om3',[1.12,.16,0]));
+  for(a=0;a<=8;a++){ t=a/8*Math.PI/2; p.push(new THREE.Vector2(Math.cos(t)*r, y1+Math.sin(t)*r*.5)); } return mesh(new THREE.LatheGeometry(p,48), m); }
+function tilfoej(o,k,l){ S.add(del(o,k,l)); return o; }
+function roer(p,r,m,k,l){ return tilfoej(V.roer(p,r,m),k,l); }
+// lille ventilhus langs en akse ('x','y','z')
+function ventilhus(pos, akse, m){ var g=new THREE.Group(); g.position.fromArray(pos);
+  var c=mesh(new THREE.CylinderGeometry(.011,.011,.05,16), m||M.mes); var h1=mesh(new THREE.CylinderGeometry(.01,.01,.012,6), M.mes,[0,.03,0]), h2=mesh(new THREE.CylinderGeometry(.01,.01,.012,6), M.mes,[0,-.03,0]);
+  var a=new THREE.Group(); a.add(c,h1,h2); if(akse==='x') a.rotation.z=Math.PI/2; if(akse==='z') a.rotation.x=Math.PI/2; g.add(a); return g; }
+function haandventil(pos, akse, k, l){ var g=ventilhus(pos, akse); g.add(mesh(new THREE.CylinderGeometry(.004,.004,.03,8), M.staal,[0,.025,0]));
+  var hj=mesh(new THREE.CylinderGeometry(.013,.013,.006,16), M.roed,[0,.042,0]); g.add(hj); g.userData.hjul=hj; return tilfoej(g,k,l); }
+var spoler=[];
+function magnetventil(pos, akse, k, l){ var g=ventilhus(pos, akse); var sp=mesh(new THREE.BoxGeometry(.034,.04,.034), new THREE.MeshStandardMaterial({color:'#2a72c8', roughness:.4, emissive:'#5fb0ff', emissiveIntensity:0}),[0,.035,0]);
+  g.add(sp, mesh(new THREE.BoxGeometry(.02,.016,.018), M.hvid,[0,.062,0])); g.userData.spole=sp; spoler.push(sp); return tilfoej(g,k,l); }
 
-function kurve(p){ return new THREE.CatmullRomCurve3(p.map(function(x){return new THREE.Vector3().fromArray(x);})); }
-var gasInd=V.stroem(kurve([[-.5,.62,0],[0,.62,0],[0,.38,0],[.04,.3,.02],[.05,.45,.03],[.03,.55,0],[.08,.66,0],[.3,.7,0]]),'#D62828',70,.007,.3);
-var draaber=V.stroem(kurve([[-.02,.34,.02],[-.03,.25,.03],[-.03,.15,.03]]),'#8B5A2B',12,.006,.08);
-var oliRet=V.stroem(kurve([[0,.08,0],[0,.03,0],[.05,.02,0],[.5,.02,0],[.55,.05,0],[.58,.7,0],[.62,.74,0],[.7,.72,0],[.7,.6,0]]),'#8B5A2B',30,.006,.18);
-var gasRet=V.stroem(kurve([[0,.08,0],[0,.03,0],[.05,.02,0],[.5,.02,0],[.55,.05,0],[.58,.7,0],[.62,.74,0],[.7,.72,0],[.7,.6,0]]),'#D62828',30,.006,.35);
-var kond=V.stroem(kurve([[.05,.45,.03],[.05,.3,.03],[.05,.14,.03]]),'#E58A00',10,.006,.07);
-var tilKomp=V.stroem(kurve([[.7,.05,0],[.7,.02,0],[.8,.02,0],[1.05,.02,0],[1.1,.05,0]]),'#8B5A2B',14,.006,.1);
-var udluft=V.stroem(kurve([[.72,.66,0],[.72,.78,0],[.9,.8,0],[1.05,.8,0]]),'#D62828',10,.005,.3);
+// ── montageplade
+tilfoej(mesh(new THREE.BoxGeometry(2.5,1.2,.02), M.plade,[0,.6,-.26]),'tavle');
 
-var sit='normal', T=65, sep=.3, resv=.55, kompOlie=.6;
+// ── manometre med levende viser (canvas-tekstur)
+function manometer(pos, min, maks, farve, navn, k){
+  var c=document.createElement('canvas'); c.width=c.height=256; var x=c.getContext('2d'); var tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+  var g=new THREE.Group(); g.position.fromArray(pos);
+  g.add(mesh(new THREE.CylinderGeometry(.042,.042,.022,32), M.staal,[0,0,0],[Math.PI/2,0,0]));
+  g.add(mesh(new THREE.CircleGeometry(.037,40), new THREE.MeshBasicMaterial({map:tex}),[0,0,.0115]));
+  g.add(mesh(new THREE.CircleGeometry(.039,40), V.mat('#ffffff',{t:.25,r:.05}),[0,0,.013]));
+  g.add(mesh(new THREE.CylinderGeometry(.004,.004,.05,8), M.mes,[0,-.06,0]));
+  tilfoej(g,k,[pos[0],pos[1]+.06,pos[2]]);
+  var sidst=-99;
+  g.saet=function(v){ if(Math.abs(v-sidst)<.02) return; sidst=v;
+    x.fillStyle='#fbfbf8'; x.fillRect(0,0,256,256); x.save(); x.translate(128,128);
+    var a0=-Math.PI*1.25, a1=Math.PI*.25; function ang(t){ return a0+(t-min)/(maks-min)*(a1-a0); }
+    x.lineWidth=14; x.strokeStyle=farve; x.beginPath(); x.arc(0,0,100,a0,a1); x.stroke();
+    x.fillStyle='#14202B'; x.font='bold 22px Segoe UI, sans-serif'; x.textAlign='center'; x.textBaseline='middle';
+    var trin=(maks-min)>12?2:1;
+    for(var t=Math.ceil(min); t<=maks; t+=1){ var a=ang(t), lang=(t%trin===0);
+      x.lineWidth=lang?4:2; x.strokeStyle='#14202B'; x.beginPath(); x.moveTo(Math.cos(a)*(lang?78:84),Math.sin(a)*(lang?78:84)); x.lineTo(Math.cos(a)*92,Math.sin(a)*92); x.stroke();
+      if(lang) x.fillText(t, Math.cos(a)*58, Math.sin(a)*58); }
+    x.font='bold 20px Segoe UI, sans-serif'; x.fillText(navn,0,46); x.font='16px Segoe UI, sans-serif'; x.fillStyle='#5C6E7E'; x.fillText('bar',0,70);
+    var a=ang(Math.max(min,Math.min(maks,v))); x.strokeStyle='#C62828'; x.lineWidth=6; x.beginPath(); x.moveTo(-Math.cos(a)*14,-Math.sin(a)*14); x.lineTo(Math.cos(a)*90,Math.sin(a)*90); x.stroke();
+    x.fillStyle='#14202B'; x.beginPath(); x.arc(0,0,10,0,7); x.fill(); x.restore(); tex.needsUpdate=true; };
+  return g; }
+
+// ── kompressorer (venstre)
+var KX=[-.95,-.62,-.29];
+var k1=new THREE.Group(); k1.position.set(KX[0],0,0);
+k1.add(mesh(new THREE.CylinderGeometry(.1,.1,.17,40), M.blaaH,[0,.1,0]), mesh(new THREE.SphereGeometry(.1,40,16,0,Math.PI*2,0,Math.PI/2), M.blaaH,[0,.185,0]));
+k1.add(mesh(new THREE.CylinderGeometry(.115,.115,.012,40), M.sort,[0,.014,0]));
+tilfoej(k1,'komp1',[KX[0],.33,0]);
+[1,2].forEach(function(i){ var k=mesh(new THREE.SphereGeometry(.1,36,20), M.sort,[KX[i],.12,0]); k.scale.set(1.25,1.05,1); tilfoej(k,'komp23', i===2?[KX[2],.3,0]:null);
+  tilfoej(mesh(new THREE.BoxGeometry(.26,.012,.2), M.sort,[KX[i],.006,0]),'komp23'); });
+// trykrør op med kontraventiler, fælles trykgasrør
+var stig=[]; KX.forEach(function(x,i){ var top = i===0 ? .28 : .22;
+  roer([[x+.03,top,.02],[x+.03,.33,.02],[x+.03,.44,.02]],.009,M.cu,'trykind');
+  var kv=ventilhus([x+.03,.36,.02],'y'); kv.add(mesh(new THREE.ConeGeometry(.008,.014,12), M.staal,[0,0,.012],[Math.PI,0,0])); tilfoej(kv,'kontra', i===1?[x+.03,.4,.06]:null);
+  stig.push([[x+.03,top-.02,.02],[x+.03,.44,.02],[x+.06,.44,.02]]); });
+var trykRor=[[KX[0]+.03,.44,.02],[-.1,.44,.02],[.06,.44,.02],[.1,.47,.02],[.11,.62,.02],[.14,.66,0],[.17,.66,0],[.17,.6,0]];
+roer(trykRor,.012,M.cu,'trykind',[-.45,.5,.02]);
+var pd=manometer([-.15,.53,.02],0,16,'#D62828','Pd','pd');
+// ── olieudskiller –R35
+var UX=.2;
+var uds=lathe(.08,.14,.5,M.blaa); uds.position.x=UX; tilfoej(uds,'uds',[UX,.64,.06]);
+roer([[UX-.03,.6,0],[UX-.03,.3,0]],.011,M.cu,'uds');                           // indvendigt indløbsrør
+var net=mesh(new THREE.CylinderGeometry(.072,.072,.07,24,3,true), M.net,[UX,.42,0]); tilfoej(net,'net',[UX+.11,.43,.05]);
+var isol=mesh(new THREE.CylinderGeometry(.095,.095,.3,40,1,true), M.isol,[UX,.22,0]); tilfoej(isol,'isol');
+var olie=mesh(new THREE.CylinderGeometry(.075,.075,1,40), M.olie,[UX,.1,0]); tilfoej(olie,'olie');
+var arm=new THREE.Group(); arm.position.set(UX-.06,.15,-.02); S.add(arm);
+arm.add(mesh(new THREE.BoxGeometry(.085,.005,.007), M.staal,[.042,0,0])); arm.add(mesh(new THREE.SphereGeometry(.026,24,16), M.staal,[.085,0,0])); del(arm,'svoem',[UX+.05,.24,0]);
+var naal=mesh(new THREE.CylinderGeometry(.005,.002,.026,12), M.staal,[UX+.03,.115,.03]); tilfoej(naal,'svoem');
+roer([[UX+.03,.13,.03],[UX+.03,.35,.03],[UX+.03,.58,.03]],.004,M.cu,'svoem');   // stigrør fra nåleventil til flare på toppen
+tilfoej(mesh(new THREE.CylinderGeometry(.01,.01,.014,6), M.mes,[UX+.03,.6,.03]),'oliRor');
+roer([[UX+.03,.53,0],[UX+.03,.72,0],[UX+.06,.82,0],[.3,.86,0],[.5,.86,0]],.012,M.cu,'trykud',[.42,.92,0]);
+tilfoej(mesh(new THREE.ConeGeometry(.022,.05,16), M.roed,[.53,.86,0],[0,0,-Math.PI/2]),'trykud');
+// KP 77 på pladen, kapillarrør ned til udskilleren
+tilfoej(mesh(new THREE.BoxGeometry(.11,.12,.05), M.hvid,[-.02,.86,-.22]),'kp77',[-.02,.95,-.22]);
+tilfoej(mesh(new THREE.CylinderGeometry(.02,.02,.02,16), V.mat('#9aa',{r:.5}),[-.02,.93,-.22]),'kp77');
+var kapP=[[-.02,.8,-.21]]; for(var i=0;i<=24;i++){ var a=i/24*Math.PI*6; kapP.push([-.02+Math.cos(a)*.04, .74-i*.006+Math.sin(a)*.01, -.18+Math.sin(a)*.03]); }
+kapP.push([.06,.5,-.06],[UX-.07,.3,.035]); roer(kapP,.0025,M.kap,'kapillar',[.04,.6,-.1]);
+tilfoej(mesh(new THREE.CylinderGeometry(.006,.006,.05,10), M.kap,[UX-.071,.3,.04]),'kapillar');
+// olieretur: flare → –R31 → –R32 → reservoir
+var RX=.66;
+var oliRetP=[[UX+.03,.6,.03],[UX+.03,.66,.03],[.3,.68,.06],[.38,.68,.06],[.48,.68,.06],[.58,.68,.04],[RX-.03,.66,0],[RX-.03,.56,0]];
+roer(oliRetP,.005,M.cu,'oliRor',[.3,.72,.06]);
+var r31=magnetventil([.38,.68,.06],'x','r31',[.38,.78,.06]);
+var r32=haandventil([.5,.68,.06],'x','r32',[.5,.77,.06]);
+// ── oliereservoir –R29
+var res=lathe(.065,.12,.5,M.blaa); res.position.x=RX; tilfoej(res,'res',[RX+.1,.55,0]);
+var resOlie=mesh(new THREE.CylinderGeometry(.061,.061,1,40), M.olieR,[RX,.1,0]); tilfoej(resOlie,'res');
+var skueglas=[.2,.4].map(function(y){ var g=mesh(new THREE.CylinderGeometry(.016,.016,.01,24), M.glas,[RX,y,.066],[Math.PI/2,0,0]); tilfoej(g,'res');
+  tilfoej(mesh(new THREE.TorusGeometry(.017,.004,8,24), M.staal,[RX,y,.068]),'res'); return g; });
+var glasOlie=new THREE.MeshStandardMaterial({color:'#a8732f', roughness:.2, emissive:'#5a3410', emissiveIntensity:.3}), glasTom=M.glas;
+// udluftning: reservoirtop → manometer → –R24 → sugeledning
+roer([[RX+.03,.56,0],[RX+.03,.72,0],[RX+.07,.76,0],[.8,.76,0],[.86,.72,0],[.86,.63,0]],.005,M.cu,'udluftRor',[.8,.8,0]);
+var pres=manometer([.76,.84,0],0,16,'#C8287A','Pres','pres');
+var R24P=[.86,.56,0];
+var r24=new THREE.Group(); r24.position.fromArray(R24P);
+r24.add(mesh(new THREE.CylinderGeometry(.024,.024,.1,32,1,true), M.mesK,[0,0,0]));
+[.058,-.058].forEach(function(y){ r24.add(mesh(new THREE.CylinderGeometry(.02,.02,.018,6), M.mesK,[0,y,0])); });
+r24.add(mesh(new THREE.CylinderGeometry(.024,.024,.003,32), M.mesK,[0,.05,0]));
+tilfoej(r24,'r24',[R24P[0]+.08,R24P[1]+.05,0]);
+var saede=mesh(new THREE.TorusGeometry(.014,.004,10,28), M.staal,[R24P[0],R24P[1]+.018,0],[Math.PI/2,0,0]); tilfoej(saede,'r24tal');
+var tallerken=mesh(new THREE.CylinderGeometry(.017,.017,.006,28), V.mat('#d6dde2',{m:.85,r:.25}),[R24P[0],R24P[1]+.012,0]); tilfoej(tallerken,'r24tal');
+var fjP=[]; for(i=0;i<=120;i++){ var t=i/120; fjP.push(new THREE.Vector3(Math.cos(t*Math.PI*14)*.011, -t, Math.sin(t*Math.PI*14)*.011)); }
+var fjeder=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(fjP),240,.0018,6,false), V.mat('#9aa6b0',{m:.8,r:.35}));
+fjeder.position.set(R24P[0],R24P[1]+.009,0); tilfoej(fjeder,'r24fjeder');
+var fjBund=R24P[1]-.045;
+// pil på ventilhuset (strømningsretning)
+tilfoej(mesh(new THREE.ConeGeometry(.008,.02,3), M.sort,[R24P[0]+.025,R24P[1]-.01,0],[Math.PI,0,0]),'r24');
+roer([[.86,.49,0],[.86,.4,0],[.86,.35,-.05],[.86,.33,-.13]],.005,M.cu,'udluftRor');
+// ── sugeledning (isoleret) bag kompressorerne
+var sugP=[[1.12,.33,-.13],[.86,.33,-.13],[0,.33,-.13],[KX[0]-.02,.33,-.13]];
+roer(sugP,.017,M.sugIsol,'sug',[1.0,.42,-.13]);
+tilfoej(mesh(new THREE.ConeGeometry(.026,.05,16), V.mat('#1F5FA8',{r:.5}),[1.08,.33,-.13],[0,0,Math.PI/2]),'sug');
+KX.forEach(function(x,i){ roer([[x-.02,.33,-.13],[x-.02,.27,-.1],[x-.02,i===0?.22:.18,-.06]],.011,M.sugIsol,'sug'); });
+var ps=manometer([1.0,.42,-.13],-1,10,'#1F5FA8','Ps','ps');
+// ── reservoir → –R33 → –K6 → olieledning → –R16/–R17 → OM3
+var foedP=[[RX,.08,0],[RX,.03,0],[RX,.03,.12],[RX-.04,.03,.2],[.5,.03,.2],[.3,.03,.2],[0,.03,.2],[KX[0],.03,.2]];
+roer(foedP,.005,M.cu,'oliefoed',[.1,.08,.2]);
+var r33=haandventil([.56,.03,.2],'x','r33',[.56,.1,.2]);
+var k6=new THREE.Group(); k6.position.set(.42,.03,.2); k6.add(mesh(new THREE.CylinderGeometry(.016,.016,.06,20), M.sort,[0,0,0],[0,0,Math.PI/2]));
+k6.add(mesh(new THREE.CylinderGeometry(.009,.009,.004,20), M.glas,[0,0,.016],[Math.PI/2,0,0])); tilfoej(k6,'k6',[.42,.09,.2]);
+var gren=[]; [[KX[0],'r16'],[KX[2],'r17']].forEach(function(a){ var x=a[0];
+  var p=[[x,.03,.2],[x,.03,.16],[x,.07,.13],[x,.08,.105]]; roer(p,.004,M.cu,'oliefoed'); gren.push(p);
+  magnetventil([x,.03,.17],'z',a[1],[x,.1,.2]);
+  var om=new THREE.Group(); om.position.set(x,.085,.1); om.add(mesh(new THREE.CylinderGeometry(.024,.024,.03,6), M.staal,[0,0,0],[Math.PI/2,0,0]));
+  om.add(mesh(new THREE.CylinderGeometry(.016,.016,.004,20), M.glas,[0,0,.016],[Math.PI/2,0,0])); om.add(mesh(new THREE.BoxGeometry(.03,.028,.02), M.sort,[.035,.005,0]));
+  tilfoej(om,'om3',[x,.16,.14]); });
+
+// ── strømme
+var gasStig=stig.map(function(p){ return V.stroem(kurve(p),'#D62828',8,.006,.25); });
+var gasHoved=V.stroem(kurve(trykRor.concat([[.17,.32,0],[.2,.24,.03],[.23,.38,0],[.23,.55,0],[.23,.72,0],[.26,.82,0],[.3,.86,0],[.5,.86,0]])),'#D62828',70,.007,.32);
+var mist=V.stroem(kurve(trykRor.concat([[.17,.32,0]])),'#8B5A2B',18,.005,.32);
+var draaber=V.stroem(kurve([[UX-.02,.3,.03],[UX-.025,.2,.035],[UX-.025,.12,.035]]),'#8B5A2B',12,.006,.08);
+var kondens=V.stroem(kurve([[UX+.04,.48,-.03],[UX+.05,.3,-.03],[UX+.05,.12,-.03]]),'#E58A00',10,.006,.07);
+var oliRetK=kurve([[UX+.03,.12,.03]].concat([[UX+.03,.35,.03]],oliRetP,[[RX-.03,.4,0],[RX-.03,.2,0]]));
+var oliRet=V.stroem(oliRetK,'#8B5A2B',34,.006,.2), gasRet=V.stroem(oliRetK,'#D62828',30,.006,.4), refRet=V.stroem(oliRetK,'#E58A00',14,.006,.2);
+var overloeb=V.stroem(kurve([[UX+.03,.5,0],[UX+.03,.72,0],[UX+.06,.82,0],[.3,.86,0],[.5,.86,0]]),'#8B5A2B',18,.007,.3);
+var udluft=V.stroem(kurve([[RX+.03,.5,0],[RX+.03,.72,0],[RX+.07,.76,0],[.8,.76,0],[.86,.72,0],[.86,.4,0],[.86,.35,-.05],[.86,.33,-.13],[.4,.33,-.13],[0,.33,-.13]]),'#C8287A',16,.006,.25);
+var sugGas=V.stroem(kurve(sugP),'#1F5FA8',40,.007,.25);
+var foed=V.stroem(kurve(foedP),'#8B5A2B',26,.0055,.12);
+var foedG=gren.map(function(p){ return V.stroem(kurve(p),'#8B5A2B',5,.005,.06); });
+var alle=gasStig.concat([gasHoved,mist,draaber,kondens,oliRet,gasRet,refRet,overloeb,udluft,sugGas,foed],foedG);
+
+// ── simulering (enheder: bar overtryk, liter, °C, sekunder simuleret tid)
+var R24AABN=1.4, SEP_MAX=2.1, RES_MAX=7.0;
+var st, sit='normal';
+function nulstil(){ st={T:65, Pd:9.2, Ps:1.0, Pres:2.43, sep:.45, ref:0, res:3.5, k1:1.0, k23:1.0, tab:0, r24loeft:0};
+  if(sit==='kold'){ st.T=12; st.Pd=4.6; st.Pres=st.Ps+1.4; st.sep=.3; } }
 var FORKL={
-  normal:'Udskilleren er varm, så KP 77 holder –R31 åben. Svømmeren åbner, når der står olie nok, og olien presses af trykgassen over i reservoiret og videre til OM3-regulatorerne.',
-  kold:'Anlægget starter koldt. Kølemiddel kan kondensere i den kolde udskiller. KP 77 holder –R31 lukket, til udskilleren er over 40 °C, så der ikke sendes flydende kølemiddel til reservoiret. Imens samles olien i udskilleren.',
-  r31:'Spolen på –R31 er defekt, eller KP 77 slutter ikke. Olien bliver i udskilleren, og når den er fuld, går olien med trykgassen ud i kondensatoren. Reservoiret tømmes, og til sidst mangler kompressorerne olie. Tjek spænding på spolen og termostatens indstilling.',
-  svoemmer:'Svømmeren hænger i åben stilling (snavs eller en udskiller, der ikke blev forfyldt). Når olien er presset ud, fortsætter varm trykgas over i reservoiret. Reservoirtrykket stiger, –R24 blæser gas til suget, og det koster kapacitet og opvarmer sugegassen. Røret til reservoiret er varmt hele tiden.'
+  normal:'Udskilleren er varm, så KP 77 holder –R31 åben. Svømmeren åbner og lukker i takt med olien. Trykgassen (ca. 9 bar) presser olien over i reservoiret. –R24 holder reservoiret ca. 1,4 bar over sugetrykket, så OM3 kan presse olien ind i krumtaphusene.',
+  kold:'Anlægget starter koldt. Den kolde udskiller virker som kondensator, så der samles flydende kølemiddel i bunden, og væsken bliver lysere. Svømmeren kan ikke skelne kølemiddel fra olie. Derfor holder KP 77 –R31 lukket, til udskilleren har nået ca. 40 °C. Derefter koger kølemidlet af, og olien sendes videre.',
+  r31:'Spolen på –R31 er defekt, eller KP 77 slutter ikke (knækket kapillarrør, forkert indstilling). Olien bliver i udskilleren. Når den er fuld, følger olien med trykgassen ud i kondensatoren. Reservoiret bliver tømt, og til sidst mangler kompressorerne olie. Tjek spænding på spolen og om KP 77 slutter.',
+  svoemmer:'Svømmeren hænger i åben stilling, fx på grund af snavs eller fordi udskilleren ikke blev forfyldt. Når olien er presset ud, løber varm trykgas over i reservoiret. –R24 åbner helt og blæser gassen til suget. Det koster kapacitet og opvarmer sugegassen. Olieretur-røret er varmt hele tiden.',
+  r24luk:'–R24 åbner ikke, fx på grund af snavs eller is i ventilen. Reservoirtrykket stiger mod trykgastrykket. Så forsvinder trykfaldet fra udskilleren, og olien kan ikke længere løbe over. Den samles i udskilleren og går til sidst ud i kondensatoren. Samtidig får OM3 alt for højt tryk på olien.',
+  r24aaben:'–R24 lukker ikke tæt (snavs på sædet eller en knækket fjeder). Reservoiret falder næsten ned på sugetryk. Reservoiret er fuldt, men uden overtryk kan OM3 ikke presse olien ind hurtigt nok, og niveauet i krumtaphusene falder.',
+  r33:'Håndventilen –R33 er glemt lukket efter service. Reservoiret fyldes op, mens krumtaphusene løber tør. Når reservoiret er fuldt, kan udskilleren heller ikke komme af med olien.'
 };
-document.querySelectorAll('[data-sit]').forEach(function(b){ b.onclick=function(){
-  sit=b.dataset.sit; document.querySelectorAll('[data-sit]').forEach(function(x){x.setAttribute('aria-pressed', x===b);});
-  if(sit==='kold'){ T=15; sep=.2; } if(sit==='normal'){ T=65; }
-  document.getElementById('forkl').textContent=FORKL[sit]; }; });
-document.getElementById('forkl').textContent=FORKL.normal;
+function vaelg(s){ sit=s; document.querySelectorAll('[data-sit]').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.sit===s); });
+  if(s==='normal'||s==='kold') nulstil(); document.getElementById('forkl').textContent=FORKL[s]; }
+document.querySelectorAll('[data-sit]').forEach(function(b){ b.onclick=function(){ vaelg(b.dataset.sit); }; });
+document.getElementById('nulstil').onclick=function(){ nulstil(); };
+nulstil(); vaelg('normal');
+
+// ── trin for trin
+var TRIN=[
+  ['komp1',[-.55,.5,1.05],[-.6,.18,0],'1/9 · Kompressorerne. Med trykgassen følger lidt olie ud af alle tre kompressorer som tåge og dråber. Uden oliereturnering ville krumtaphusene langsomt blive tømt.'],
+  ['kontra',[-.45,.62,.78],[-.55,.4,0],'2/9 · Kontraventiler –K5, –K3, –K4. Trykrørene samles i ét fælles rør. Kontraventilerne sikrer, at en kompressor, der står stille, ikke får trykgas og olie ind.'],
+  ['uds',[.42,.6,.72],[.2,.36,0],'3/9 · Olieudskiller –R35. Gassen kommer ind gennem det indvendige rør, vender og mister farten. Dråberne fanges i nettet og drypper ned i bunden. Gassen går videre til kondensatoren.'],
+  ['svoem',[.36,.28,.48],[.2,.16,0],'4/9 · Svømmer og nåleventil. Når der står olie nok, åbner nåleventilen. Trykgassen presser olien op gennem stigrøret og ud af toppen.'],
+  ['kp77',[.25,.78,.95],[.25,.66,-.05],'5/9 · KP 77 og –R31. Termostaten måler udskillerens temperatur. Under ca. 40 °C holder den –R31 lukket, så kondenseret kølemiddel ikke sendes videre ved kold start.'],
+  ['res',[.85,.5,.78],[.66,.35,0],'6/9 · Oliereservoir –R29 (7 l). Olien løber ind foroven gennem –R32. Skueglassene viser niveauet.'],
+  ['r24',[1.02,.62,.34],[.86,.55,0],'7/9 · Differenstrykventil –R24. Gassen, der følger med olien, udluftes til suget. Ventilen åbner først, når reservoiret har 1,4 bar mere end suget. Derfor ligger reservoiret altid ca. 1,4 bar over sugetrykket. Sammenlign manometrene Pres og Ps.'],
+  ['k6',[.42,.26,.72],[.5,.05,.18],'8/9 · –R33 og –K6. Olien forlader reservoiret i bunden, gennem håndventilen –R33 og –K6, og løber ud i olieledningen til regulatorerne.'],
+  ['om3',[-.6,.3,.78],[-.62,.08,.12],'9/9 · OM3 –Q1/–Q2 med magnetventilerne –R16/–R17. Når niveauet i krumtaphuset falder, åbner OM3. De 1,4 bar overtryk fra reservoiret presser olien ind. Så er olien tilbage, hvor den startede.']
+];
+var trinNr=-1;
+function visTrin(n){ trinNr=Math.max(0,Math.min(TRIN.length-1,n)); var t=TRIN[trinNr];
+  var k=1.3, pos=t[1].map(function(v,i){ return t[2][i]+(v-t[2][i])*k; });
+  V.flyv(pos,t[2],1.3); V.vis(t[0]); V.marker(t[0]);
+  document.getElementById('trinTekst').textContent=t[3]; document.getElementById('trinNr').textContent=(trinNr+1)+' af '+TRIN.length;
+  document.getElementById('trinFrem').textContent = trinNr===TRIN.length-1 ? 'Forfra ▶' : 'Næste ▶'; }
+document.getElementById('trinFrem').onclick=function(){ visTrin(trinNr>=TRIN.length-1?0:trinNr+1); };
+document.getElementById('trinTil').onclick=function(){ visTrin(trinNr<=0?0:trinNr-1); };
+document.getElementById('tilR24').onclick=function(){ visTrin(6); };
+document.getElementById('oversigt').onclick=function(){ V.flyv([.08,.95,3.0],[.05,.42,0],1.2); V.marker(null); };
 document.getElementById('snit').dispatchEvent(new Event('input'));
+
 function $(i){ return document.getElementById(i); }
+function bar1(v){ return v.toFixed(1).replace('.',',')+' bar'; }
+function lit(v){ return v.toFixed(2).replace('.',',')+' l'; }
+var brun=new THREE.Color('#8B5A2B'), orange=new THREE.Color('#E58A00');
 
 V.loop(function(dt,t){
-  var maal = sit==='kold' ? 70 : 65; T += (maal-T)*.06*dt; if(sit==='kold') T=Math.min(70,T+2.2*dt);
-  var r31aaben = T>40 && sit!=='r31';
-  var svoemAaben = sit==='svoemmer' ? true : sep>.45;
-  var oliestroem = (svoemAaben && r31aaben && sep>.05) ? .18 : 0;
-  var gasstroem = sit==='svoemmer' && r31aaben && sep<=.08;
-  sep = Math.max(.04, Math.min(1, sep + (.05 - oliestroem)*dt));
-  var overloeb = sep>=.98;
-  resv = Math.max(0, Math.min(1, resv + (oliestroem*.6 - .03)*dt));
-  // geometri
-  var hS=.02+sep*.3; olie.scale.y=hS; olie.position.y=.13+hS/2; arm.position.y=.13+hS-.01;
-  arm.rotation.z = svoemAaben ? .25 : -.05; naal.position.y = svoemAaben ? .105 : .09;
-  var hR=resv*.46; resOlie.visible=hR>.003; resOlie.scale.y=Math.max(.001,hR); resOlie.position.y=.12+hR/2;
-  r31.children[1].material.emissive=new THREE.Color('#2a72c8'); r31.children[1].material.emissiveIntensity = r31aaben?.6:0;
-  // strømning
-  var f=V.visFlow; [gasInd,draaber,oliRet,gasRet,kond,tilKomp,udluft].forEach(function(s){ s.synlig=f; });
-  draaber.aktiv=1; oliRet.aktiv = oliestroem>0 ? 1:0; gasRet.aktiv = gasstroem?1:0; udluft.aktiv = gasstroem?1:.15;
-  kond.aktiv = T<35 ? 1:0; tilKomp.aktiv = resv>.02?1:0;
-  // tal og status
-  $('tTal').textContent=Math.round(T)+' °C'; $('tBar').style.width=Math.min(100,T/80*100)+'%';
-  $('sTal').textContent=Math.round(sep*100)+' %'; $('sBar').style.width=(sep*100)+'%';
-  $('rTal').textContent=Math.round(resv*100)+' %'; $('rBar').style.width=(resv*100)+'%';
+  var s=st;
+  // temperatur og tryk
+  if(sit==='kold') s.T=Math.min(65, s.T+1.4*dt); else s.T+=(65-s.T)*Math.min(1,.5*dt);
+  var PdMaal = 4.6 + Math.max(0,Math.min(1,(s.T-12)/53))*4.6; s.Pd += (PdMaal-s.Pd)*Math.min(1,.8*dt);
+  // kondenseret kølemiddel i en kold udskiller
+  if(s.T<35) s.ref=Math.min(.6, s.ref+.02*dt); else if(s.T>40) s.ref=Math.max(0, s.ref-.035*dt);
+  var r31aaben = s.T>=40 && sit!=='r31';
+  var vaeske = s.sep + s.ref;
+  var aabning = sit==='svoemmer' ? 1 : Math.max(0,Math.min(1,(vaeske-.3)/.4));
+  var resFuld = s.res >= RES_MAX-.2;
+  var dpSep = Math.max(0, s.Pd - s.Pres);
+  var flow = (r31aaben && !resFuld) ? Math.min(vaeske/Math.max(dt,1e-3), .08*aabning*Math.sqrt(dpSep)) : 0;
+  var refAndel = vaeske>0 ? s.ref/vaeske : 0;
+  var gasLaek = (sit==='svoemmer' && r31aaben && vaeske<.1) ? 1.2*Math.sqrt(dpSep)/3 : 0;
+  // olie ud af kompressorerne og ind i udskilleren
+  var ud1=.02, ud23=.028, ind=ud1+ud23;
+  s.k1=Math.max(0, s.k1-ud1*dt); s.k23=Math.max(0, s.k23-ud23*dt);
+  s.sep += ind*dt - flow*(1-refAndel)*dt; s.ref = Math.max(0, s.ref - flow*refAndel*dt); s.sep=Math.max(0,s.sep);
+  var over = 0; if(s.sep+s.ref > SEP_MAX-.2){ over = s.sep+s.ref-(SEP_MAX-.2); s.sep-=over; s.tab+=over; }
+  // reservoirets tryk: gas ind (afgasning + evt. trykgas), ud gennem –R24
+  var dp = s.Pres - s.Ps, vent;
+  if(sit==='r24luk') vent=0; else if(sit==='r24aaben') vent=1.5*Math.max(0,dp); else vent=3*Math.max(0,dp-R24AABN);
+  var gasInd = .05 + 2*flow + 6*flow*refAndel + gasLaek*3;
+  s.Pres = Math.max(s.Ps, Math.min(s.Pd, s.Pres + (gasInd - vent)*dt));
+  dp = s.Pres - s.Ps;
+  // OM3 fylder på, når niveauet er under midten
+  var r33aaben = sit!=='r33', tilg = s.res>.05 && r33aaben ? Math.sqrt(Math.max(0,dp)) : 0;
+  var f1 = .05*Math.max(0,Math.min(1,(1-s.k1)/.05))*tilg, f23 = .07*Math.max(0,Math.min(1,(1-s.k23)/.05))*tilg;
+  var maks = s.res/Math.max(dt,1e-3); if(f1+f23>maks){ var k=maks/(f1+f23); f1*=k; f23*=k; }
+  s.k1+=f1*dt; s.k23+=f23*dt; s.res = Math.max(0, Math.min(RES_MAX, s.res + flow*(1-refAndel)*dt - (f1+f23)*dt));
+
+  // ── geometri
+  var hS = Math.min(.42, (s.sep+s.ref)/SEP_MAX*.46); olie.scale.y=Math.max(.001,hS); olie.position.y=.1+hS/2; olie.visible=hS>.002;
+  M.olie.color.copy(brun).lerp(orange, Math.min(1,refAndel*1.6));
+  arm.position.y=.1+Math.max(.04,hS)-.005; arm.rotation.z = sit==='svoemmer' ? .3 : (aabning>.05 ? .12+aabning*.15 : -.06);
+  naal.position.y = aabning>.05 ? .12+aabning*.006 : .115;
+  var hR=s.res/RES_MAX*.44; resOlie.visible=hR>.003; resOlie.scale.y=Math.max(.001,hR); resOlie.position.y=.1+hR/2;
+  skueglas[0].material = (.1+hR > .2) ? glasOlie : glasTom; skueglas[1].material = (.1+hR > .4) ? glasOlie : glasTom;
+  spoler.forEach(function(sp){ sp.material.emissiveIntensity = .9; });
+  r31.userData.spole.material.emissiveIntensity = r31aaben ? .9 : 0;
+  r33.userData.hjul.material = r33aaben ? M.roed : M.groen;
+  // –R24: tallerkenen løfter sig (nedad), fjederen trykkes sammen
+  var loeftMaal = sit==='r24luk' ? 0 : sit==='r24aaben' ? 1 : Math.max(0,Math.min(1,(dp-R24AABN)/.15));
+  s.r24loeft += (loeftMaal-s.r24loeft)*Math.min(1,6*dt||.1);
+  var y0 = R24P[1]+.012 - s.r24loeft*.012; tallerken.position.y=y0;
+  fjeder.position.y=y0-.003; fjeder.scale.y=(y0-.003)-fjBund;
+  pd.saet(s.Pd); pres.saet(s.Pres); ps.saet(s.Ps);
+
+  // ── strømning
+  var f=V.visFlow; alle.forEach(function(x){ x.synlig=f; });
+  gasStig.forEach(function(x){ x.aktiv=1; }); mist.aktiv=1; draaber.aktiv=1;
+  kondens.aktiv = s.T<35 ? 1 : 0;
+  oliRet.aktiv = flow>.004 ? Math.min(1, flow/.05+.3)*(1-refAndel) : 0;
+  refRet.aktiv = flow>.004 && refAndel>.05 ? 1 : 0;
+  gasRet.aktiv = gasLaek>0 ? 1 : 0;
+  overloeb.aktiv = over>0 ? 1 : 0;
+  udluft.aktiv = vent>.01 ? Math.min(1, .25+vent*.8) : 0;
+  foed.aktiv = (f1+f23)>.002 ? Math.min(1,(f1+f23)/.05+.2) : 0;
+  foedG[0].aktiv = f1>.002?1:0; foedG[1].aktiv = f23>.002?1:0;
+
+  // ── tal
+  $('pdTal').textContent=bar1(s.Pd); $('psTal').textContent=bar1(s.Ps); $('presTal').textContent=bar1(s.Pres); $('dpsTal').textContent=bar1(s.Pd-s.Pres);
+  $('dpTal').textContent=bar1(dp); $('dpBar').style.width=Math.min(100,dp/3*100)+'%';
+  $('r24Tal').textContent = sit==='r24luk' ? 'sidder fast lukket (fejl)' : sit==='r24aaben' ? 'står åben (fejl)' : (s.r24loeft>.05 ? 'åbner og udlufter' : 'lukket');
   $('r31Tal').textContent = r31aaben ? 'åben' : (sit==='r31' ? 'lukket (fejl)' : 'lukket (KP 77: for koldt)');
-  if(overloeb) V.status('ALARM: Udskilleren er fuld. Olien går ud i kondensatoren!', true);
-  else if(resv<.1) V.status('Reservoiret er næsten tomt: kompressorerne får snart for lidt olie', true);
-  else if(gasstroem) V.status('Varm trykgas løber til reservoiret: svømmeren lukker ikke', true);
-  else if(!r31aaben && sit==='kold') V.status('Kold start: KP 77 holder –R31 lukket ('+Math.round(T)+' °C)');
+  $('tTal').textContent=Math.round(s.T)+' °C'; $('tBar').style.width=Math.min(100,s.T/80*100)+'%';
+  $('sTal').textContent=lit(s.sep+s.ref)+(s.ref>.02?' (heraf '+lit(s.ref)+' kølemiddel)':''); $('sBar').style.width=Math.min(100,(s.sep+s.ref)/SEP_MAX*100)+'%';
+  $('sBar').style.background = refAndel>.05 ? '#C47A2C' : '';
+  $('rTal').textContent=lit(s.res); $('rBar').style.width=(s.res/RES_MAX*100)+'%';
+  $('k1Tal').textContent=Math.round(s.k1*100)+' %'; $('k1Bar').style.width=Math.min(100,s.k1*100)+'%';
+  $('k2Tal').textContent=Math.round(s.k23*100)+' %'; $('k2Bar').style.width=Math.min(100,s.k23*100)+'%';
+  $('tabTal').textContent=lit(s.tab); $('tabBar').style.width=Math.min(100,s.tab/1.5*100)+'%';
+  ['k1Bar','k2Bar'].forEach(function(id,i){ var v=i?s.k23:s.k1; $(id).style.background = v<.6 ? '#D62828' : ''; });
+
+  // ── status
+  var kMin=Math.min(s.k1,s.k23);
+  if(over>0) V.status('ALARM: Udskilleren er fuld, og olien går med trykgassen ud i kondensatoren!', true);
+  else if(kMin<.6) V.status('ALARM: Krumtaphusene mangler olie ('+Math.round(kMin*100)+' %). OM3 melder lavt niveau.', true);
+  else if(gasLaek>0) V.status('Varm trykgas løber over i reservoiret, fordi svømmeren ikke lukker', true);
+  else if(sit==='r24luk') V.status('–R24 åbner ikke: reservoirtrykket stiger ('+bar1(s.Pres)+'), og trykfaldet fra udskilleren er nu '+bar1(s.Pd-s.Pres), true);
+  else if(sit==='r24aaben') V.status('–R24 står åben: reservoiret har kun '+bar1(dp)+' over suget, så OM3 fylder for langsomt', true);
+  else if(sit==='r33') V.status('–R33 er lukket: reservoiret fyldes op, men der kommer ingen olie ud til kompressorerne', true);
+  else if(s.res<.4) V.status('Reservoiret er næsten tomt', true);
+  else if(!r31aaben && sit==='kold') V.status('Kold start: KP 77 holder –R31 lukket ('+Math.round(s.T)+' °C, åbner ved 40 °C)');
   else if(sit==='svoemmer') V.status('Svømmeren står åben: olien løber ud, og snart følger trykgassen med', true);
   else if(sit==='r31') V.status('–R31 er lukket: olien samles i udskilleren', true);
-  else V.status('Normal drift: olien kommer retur');
+  else V.status('Normal drift: reservoiret ligger '+bar1(dp)+' over sugetrykket, og olien kommer retur');
 });
 })();
 </script>

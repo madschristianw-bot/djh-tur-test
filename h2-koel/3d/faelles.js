@@ -71,7 +71,7 @@ H2D.start = function(o){
   cv.addEventListener('pointerup', function(e){ if(!ned || Math.hypot(e.clientX-ned[0], e.clientY-ned[1])>6) return;
     var r=cv.getBoundingClientRect(); mus.set((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1); ray.setFromCamera(mus, cam);
     var hit=ray.intersectObjects(S.children, true).filter(function(h){ return h.object.userData.del && h.object.visible && (!h.object.material.clippingPlanes || clip.distanceToPoint(h.point)>=-1e-4); })[0];
-    if(hit) V.vis(hit.object.userData.del); });
+    if(hit){ V.vis(hit.object.userData.del); V.marker(hit.object.userData.del); } });
   V.vis = function(k){ var d=V.dele[k]; if(!d) return; var el=document.getElementById('del');
     el.innerHTML='<h3>'+d[0]+'</h3><p class="tekst">'+d[1]+'</p>'+(d[2]?'<p class="tekst"><a href="'+d[2]+'">'+(d[3]||'Se mere')+' →</a></p>':''); };
 
@@ -97,6 +97,20 @@ H2D.start = function(o){
         t.el.style.display = v3.z<1 ? 'block':'none'; t.el.style.left=((v3.x+1)/2*w)+'px'; t.el.style.top=((1-v3.y)/2*h)+'px'; });
       requestAnimationFrame(tik); })(sidst);
   };
+  // marker(): blå kasse om en del (vises, når man trykker på den)
+  var mrk=null, mrkT=0;
+  V.marker = function(k){ if(mrk){ S.remove(mrk); mrk=null; } if(!k) return;
+    var b=new THREE.Box3(), fundet=false; S.updateMatrixWorld(true);
+    S.traverse(function(c){ if(c.isMesh && c.userData.del===k && c.visible){ b.expandByObject(c); fundet=true; } });
+    if(!fundet) return; b.expandByScalar(.012);
+    mrk=new THREE.Box3Helper(b, new THREE.Color('#215E99')); mrk.material.transparent=true; mrk.material.depthTest=false; mrk.renderOrder=9; S.add(mrk); mrkT=0; };
+  V.opd.push(function(){ if(mrk){ mrkT=performance.now()/1000; mrk.material.opacity=.45+.45*Math.sin(mrkT*5); } });
+  // flyv(): kør kameraet blødt hen til en ny position
+  var fly=null;
+  V.flyv = function(pos, maal, sek){ fly={a:cam.position.clone(), b:new THREE.Vector3().fromArray(pos), ta:ctl.target.clone(), tb:new THREE.Vector3().fromArray(maal), t0:performance.now(), d:(sek||1.2)*1000}; };
+  ctl.addEventListener('start', function(){ fly=null; });
+  V.opd.push(function(){ if(!fly) return; var u=Math.min(1,(performance.now()-fly.t0)/fly.d); var e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+    cam.position.lerpVectors(fly.a, fly.b, e); ctl.target.lerpVectors(fly.ta, fly.tb, e); if(u>=1) fly=null; });
   V.status = function(tekst, alarm){ var el=$('status'); if(!el) return; el.textContent=tekst; el.classList.toggle('alarm', !!alarm); };
   return V;
 };
