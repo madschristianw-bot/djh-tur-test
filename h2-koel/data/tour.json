@@ -1,0 +1,1940 @@
+{
+ "titel": "H2 køl · rundtur i anlægget",
+ "undertitel": "Station 4: to kølerum, tre kompressorer (én på VLT), luftkølet kondensator, oliestyring og el-tavler. Orange pile fører dig rundt, og (i) forklarer komponenten og fortæller, hvad du skal tjekke.",
+ "start": "oversigt",
+ "scener": [
+  {
+   "id": "oversigt",
+   "titel": "Anlægget set forfra",
+   "omraade": "Overblik",
+   "billede": "billeder/oversigt-front.jpg",
+   "tekst": "Kølerumsskabet med to rum, regulatortavlen til venstre og kondensatoren på taget. Kompressorer, olieudskiller og krafttavle sidder på bagsiden. Kølemidlet er R134a (se manometeret og typeskiltet på kompressor 2 og 3).",
+   "hotspots": [
+    {
+     "type": "scene",
+     "x": 62,
+     "y": 45,
+     "maal": "kolerum",
+     "titel": "Åbn kølerummene"
+    },
+    {
+     "type": "scene",
+     "x": 13,
+     "y": 62,
+     "maal": "regulatortavle",
+     "titel": "Regulatortavlen"
+    },
+    {
+     "type": "scene",
+     "x": 34,
+     "y": 13,
+     "maal": "maskinrum",
+     "titel": "Bagsiden: maskinrum"
+    },
+    {
+     "type": "info",
+     "x": 24,
+     "y": 46,
+     "komponent": "betjening"
+    },
+    {
+     "type": "scene",
+     "x": 85,
+     "y": 88,
+     "maal": "rordiagram",
+     "titel": "Rørdiagrammet"
+    }
+   ]
+  },
+  {
+   "id": "kolerum",
+   "titel": "Kølerummene med døren åben",
+   "omraade": "Kølerum",
+   "billede": "billeder/kolerum-aaben.jpg",
+   "tekst": "Rum 1 er øverst og rum 2 nederst. Hvert rum har sin egen luftkøler (fordamper med ventilator), sin egen AKV-ventil og sin egen AK-CC 550A. I rørdiagrammet er de –R11 (rum 1) og –R44 (rum 2).",
+   "hotspots": [
+    {
+     "type": "scene",
+     "x": 57,
+     "y": 30,
+     "maal": "rum1",
+     "titel": "Rum 1"
+    },
+    {
+     "type": "scene",
+     "x": 57,
+     "y": 68,
+     "maal": "rum2",
+     "titel": "Rum 2"
+    },
+    {
+     "type": "scene",
+     "x": 22,
+     "y": 62,
+     "maal": "regulatortavle",
+     "titel": "Regulatortavlen"
+    },
+    {
+     "type": "info",
+     "x": 38,
+     "y": 47,
+     "komponent": "betjening"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "oversigt",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "rum1",
+   "titel": "Rum 1: luftkøler",
+   "omraade": "Kølerum",
+   "billede": "billeder/rum1-fordamper.jpg",
+   "tekst": "Luftkøleren i rum 1 (–R11) set fra siden. Kobberbøjningerne er fordamperens rør, og de blå kabler går til afrimningsvarmelegemerne, der sidder i lamelpakken. Ventilatoren suger luften gennem lamellerne.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 45,
+     "y": 40,
+     "komponent": "fordamper"
+    },
+    {
+     "type": "info",
+     "x": 47,
+     "y": 54,
+     "komponent": "afrimning"
+    },
+    {
+     "type": "info",
+     "x": 78,
+     "y": 58,
+     "komponent": "fordamperventilator"
+    },
+    {
+     "type": "info",
+     "x": 72,
+     "y": 31,
+     "komponent": "eldaase"
+    },
+    {
+     "type": "info",
+     "x": 55,
+     "y": 82,
+     "komponent": "drypbakke"
+    },
+    {
+     "type": "scene",
+     "x": 15,
+     "y": 66,
+     "maal": "rum1kp77",
+     "titel": "Termostat i rummet"
+    },
+    {
+     "type": "scene",
+     "x": 30,
+     "y": 90,
+     "maal": "rum1foeler",
+     "titel": "Føler i lamellerne"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "kolerum",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "rum1kp77",
+   "titel": "Rum 1: KP 77-termostat",
+   "omraade": "Kølerum",
+   "billede": "billeder/rum1-kp77.jpg",
+   "tekst": "En Danfoss KP 77-termostat med kapillarrør sidder på væggen i rummet. Kablerne mærket AKS 11 er temperaturfølerne til AK-CC 550A.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 38,
+     "y": 40,
+     "komponent": "kp77rum"
+    },
+    {
+     "type": "info",
+     "x": 62,
+     "y": 62,
+     "komponent": "kapillar"
+    },
+    {
+     "type": "info",
+     "x": 86,
+     "y": 42,
+     "komponent": "aks11"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "rum1",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "rum1foeler",
+   "titel": "Rum 1: følere i lamellerne",
+   "omraade": "Kølerum",
+   "billede": "billeder/rum1-foeler-lameller.jpg",
+   "tekst": "Bag på luftkøleren. Følerne er stukket ind i lamelpakken, så de måler fordamperens temperatur, fx afrimningsføleren S5. Der sidder rim på lamellerne.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 55,
+     "y": 31,
+     "komponent": "s5"
+    },
+    {
+     "type": "info",
+     "x": 72,
+     "y": 55,
+     "komponent": "rim"
+    },
+    {
+     "type": "info",
+     "x": 30,
+     "y": 70,
+     "komponent": "kapillar"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "rum1",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "rum2",
+   "titel": "Rum 2: luftkøler",
+   "omraade": "Kølerum",
+   "billede": "billeder/rum2-fordamper.jpg",
+   "tekst": "Luftkøleren i rum 2 (–R44) er bygget som den i rum 1. Under rørbøjningerne kan man se varmelegemet i rustfrit stål, der holder drypbakken og drænet fri for is.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 35,
+     "y": 42,
+     "komponent": "fordamper"
+    },
+    {
+     "type": "info",
+     "x": 38,
+     "y": 87,
+     "komponent": "afrimning"
+    },
+    {
+     "type": "info",
+     "x": 74,
+     "y": 55,
+     "komponent": "fordamperventilator"
+    },
+    {
+     "type": "info",
+     "x": 67,
+     "y": 26,
+     "komponent": "eldaase"
+    },
+    {
+     "type": "scene",
+     "x": 15,
+     "y": 62,
+     "maal": "rum2kp77",
+     "titel": "Termostat i rummet"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "kolerum",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "rum2kp77",
+   "titel": "Rum 2: KP 77-termostat",
+   "omraade": "Kølerum",
+   "billede": "billeder/rum2-kp77.jpg",
+   "tekst": "Samme type termostat som i rum 1. Kapillarrøret er føleren, og det skal hænge frit i rumluften.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 36,
+     "y": 33,
+     "komponent": "kp77rum"
+    },
+    {
+     "type": "info",
+     "x": 60,
+     "y": 58,
+     "komponent": "kapillar"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "rum2",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "regulatortavle",
+   "titel": "Regulatortavlen",
+   "omraade": "El-tavler",
+   "billede": "billeder/regulatortavle.jpg",
+   "tekst": "Øverst sidder AK-PC 551, som regulerer kondensatortrykket. Nedenunder sidder de to AK-CC 550A, én for hvert kølerum. Der er klemrækker øverst og nederst (X3 og X4). Den interaktive gennemgang af el-diagrammerne finder du under knappen herunder.",
+   "link": {
+    "tekst": "Åbn den interaktive styring af tavle 5",
+    "href": "tavle5/index.html"
+   },
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 62,
+     "y": 41,
+     "komponent": "akpc551"
+    },
+    {
+     "type": "info",
+     "x": 32,
+     "y": 63,
+     "komponent": "akcc550",
+     "note": "Venstre AK-CC 550A er rum 1 (–K1)."
+    },
+    {
+     "type": "info",
+     "x": 60,
+     "y": 63,
+     "komponent": "akcc550",
+     "note": "Højre AK-CC 550A er mærket RUM2 (–K8)."
+    },
+    {
+     "type": "info",
+     "x": 45,
+     "y": 22,
+     "komponent": "klemmer"
+    },
+    {
+     "type": "info",
+     "x": 45,
+     "y": 78,
+     "komponent": "klemmer"
+    },
+    {
+     "type": "info",
+     "x": 12,
+     "y": 33,
+     "komponent": "relae"
+    },
+    {
+     "type": "scene",
+     "x": 94,
+     "y": 50,
+     "maal": "vlt",
+     "titel": "VLT'en"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "oversigt",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "vlt",
+   "titel": "VLT Refrigeration Drive",
+   "omraade": "El-tavler",
+   "billede": "billeder/vlt.jpg",
+   "tekst": "Frekvensomformeren til kompressor 1. Under den sidder prøvebokse med røde målebøsninger, der er mærket med VLT'ens klemnumre (12, 13, 18, 19, 27, 29, 32, 33, 37, 42, 50, 53, 54, 55 …), så man kan måle på indgange og udgange uden at åbne noget.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 30,
+     "y": 35,
+     "komponent": "vlt"
+    },
+    {
+     "type": "info",
+     "x": 33,
+     "y": 74,
+     "komponent": "maalebox"
+    },
+    {
+     "type": "info",
+     "x": 14,
+     "y": 57,
+     "komponent": "hovedafbryder"
+    },
+    {
+     "type": "scene",
+     "x": 78,
+     "y": 45,
+     "maal": "regulatortavle",
+     "titel": "Regulatortavlen"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Maskinrummet"
+    }
+   ]
+  },
+  {
+   "id": "maskinrum",
+   "titel": "Bagsiden: maskinrummet",
+   "omraade": "Maskinrum",
+   "billede": "billeder/maskinrum.jpg",
+   "tekst": "Her sidder det meste af kølekredsen: kondensatoren med to ventilatorer på toppen, krafttavlen, olieudskiller, oliereservoir, receiver og kompressor 1 (blå, 400 V) på hylden. Kompressor 2 og 3 sidder i det nederste rum.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 55,
+     "y": 9,
+     "komponent": "kondensator"
+    },
+    {
+     "type": "scene",
+     "x": 55,
+     "y": 27,
+     "maal": "krafttavle",
+     "titel": "Krafttavlen"
+    },
+    {
+     "type": "scene",
+     "x": 40,
+     "y": 46,
+     "maal": "oliereservoir",
+     "titel": "Oliereservoir"
+    },
+    {
+     "type": "scene",
+     "x": 42,
+     "y": 61,
+     "maal": "receiver",
+     "titel": "Receiver"
+    },
+    {
+     "type": "scene",
+     "x": 66,
+     "y": 57,
+     "maal": "komp1",
+     "titel": "Kompressor 1"
+    },
+    {
+     "type": "scene",
+     "x": 64,
+     "y": 43,
+     "maal": "olieudskiller",
+     "titel": "Olieudskiller"
+    },
+    {
+     "type": "scene",
+     "x": 84,
+     "y": 47,
+     "maal": "manometerpanel",
+     "titel": "Manometre og transmittere"
+    },
+    {
+     "type": "info",
+     "x": 33,
+     "y": 29,
+     "komponent": "magnetventil"
+    },
+    {
+     "type": "info",
+     "x": 63,
+     "y": 67,
+     "komponent": "om3"
+    },
+    {
+     "type": "scene",
+     "x": 55,
+     "y": 84,
+     "maal": "nedre",
+     "titel": "Kompressor 2 og 3"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "oversigt",
+     "titel": "Forsiden"
+    }
+   ]
+  },
+  {
+   "id": "krafttavle",
+   "titel": "Krafttavlen",
+   "omraade": "El-tavler",
+   "billede": "billeder/krafttavle.jpg",
+   "tekst": "Styretransformer, sikringer og kontaktorer. Navnene her (Q1, Q3, Q5, Q6, Q11–Q13, Q15, K2, K4, K10) følger stationens eget el-diagram. De passer ikke en til en med tavle 5-tegningerne, så hav diagrammet for station 4 ved hånden, når du fejlfinder.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 30,
+     "y": 22,
+     "komponent": "t1"
+    },
+    {
+     "type": "info",
+     "x": 14,
+     "y": 27,
+     "komponent": "f1"
+    },
+    {
+     "type": "info",
+     "x": 46,
+     "y": 25,
+     "komponent": "f2"
+    },
+    {
+     "type": "info",
+     "x": 52,
+     "y": 25,
+     "komponent": "f3f4"
+    },
+    {
+     "type": "info",
+     "x": 28,
+     "y": 47,
+     "komponent": "installationsrelae"
+    },
+    {
+     "type": "info",
+     "x": 44,
+     "y": 48,
+     "komponent": "kontaktor"
+    },
+    {
+     "type": "info",
+     "x": 51,
+     "y": 48,
+     "komponent": "kontaktor"
+    },
+    {
+     "type": "info",
+     "x": 30,
+     "y": 72,
+     "komponent": "klemmer"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "komp1",
+   "titel": "Kompressor 1: mærkning",
+   "omraade": "Maskinrum",
+   "billede": "billeder/komp1-skilt.jpg",
+   "tekst": "Kompressor 1 drives af VLT'en. Mærkningen: 400 V 50 Hz, maks. 6 A, 2900 omd/min. OBS: 35–60 Hz. Den må altså ikke køre under 35 Hz, for så smøres den ikke ordentligt, og den må ikke køre over 60 Hz. Grænserne skal stå i VLT'ens parametre (min./maks. frekvens).",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 47,
+     "y": 58,
+     "komponent": "komp1"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se kompressoren i 3D og prøv frekvensen",
+    "href": "3d/kompressor-3d.html"
+   }
+  },
+  {
+   "id": "receiver",
+   "titel": "Receiver (væskebeholder)",
+   "omraade": "Maskinrum",
+   "billede": "billeder/receiver-skilt.jpg",
+   "tekst": "Frigomec RV-140X338, 4,6 liter, fra 2009. Skiltet angiver bl.a. temperaturområde, maks. tilladt tryk (PS) og prøvetryk (PT). I rørdiagrammet er det –R39 med afspærringsventilerne –R40 og –R41.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 55,
+     "y": 45,
+     "komponent": "receiver"
+    },
+    {
+     "type": "info",
+     "x": 58,
+     "y": 63,
+     "komponent": "ps"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "oliereservoir",
+   "titel": "Oliereservoir",
+   "omraade": "Maskinrum",
+   "billede": "billeder/oliereservoir-skilt.jpg",
+   "tekst": "Henry SH-9109-CE: 7,0 liter, MWP 40 bar, 3/8\" flare. Det samler den olie, som olieudskilleren fanger, og fordeler den til kompressorernes olieniveauregulatorer. I rørdiagrammet er det –R29.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 50,
+     "y": 45,
+     "komponent": "oliereservoir"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se oliereturneringen i 3D",
+    "href": "3d/olieudskiller-3d.html"
+   }
+  },
+  {
+   "id": "olieudskiller",
+   "titel": "Olieudskiller med termostat",
+   "omraade": "Maskinrum",
+   "billede": "billeder/olieudskiller.jpg",
+   "tekst": "Olieudskilleren (–R35) sidder isoleret i trykgasledningen. KP 77-termostaten (–R36, TC) har sin føler på udskilleren og åbner magnetventilen i olieretur-ledningen (–R31), når udskilleren er varm nok. På den måde sendes der olie og ikke flydende kølemiddel tilbage til reservoiret.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 77,
+     "y": 12,
+     "komponent": "kp77olie"
+    },
+    {
+     "type": "scene",
+     "x": 55,
+     "y": 63,
+     "maal": "olieudskillerskilt",
+     "titel": "Olieudskiller (skilt)"
+    },
+    {
+     "type": "info",
+     "x": 22,
+     "y": 63,
+     "komponent": "magnetventil",
+     "note": "Her er det magnetventilen i olieretur-ledningen (–R31), som KP 77'eren styrer."
+    },
+    {
+     "type": "info",
+     "x": 66,
+     "y": 78,
+     "komponent": "isolering"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se olieudskilleren og oliereturneringen i 3D",
+    "href": "3d/olieudskiller-3d.html"
+   }
+  },
+  {
+   "id": "olieudskillerskilt",
+   "titel": "Olieudskiller: typeskilt",
+   "omraade": "Maskinrum",
+   "billede": "billeder/olieudskiller-skilt.jpg",
+   "tekst": "Henry S-5582: MWP 31 bar, 2,1 liter, −10/+130 °C, 1/2\" (12 mm) loddestudse. Advarslen nederst siger, at den skal forfyldes med olie inden opstart, ellers kan svømmeren ikke lukke.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 50,
+     "y": 45,
+     "komponent": "olieudskiller"
+    },
+    {
+     "type": "info",
+     "x": 50,
+     "y": 86,
+     "komponent": "forfyldning"
+    },
+    {
+     "type": "scene",
+     "x": 75,
+     "y": 92,
+     "maal": "modelolieudskiller",
+     "titel": "Se en skåret udskiller"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "olieudskiller",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se olieudskilleren i 3D",
+    "href": "3d/olieudskiller-3d.html"
+   }
+  },
+  {
+   "id": "manometerpanel",
+   "titel": "Manometre, transmittere og pressostat",
+   "omraade": "Maskinrum",
+   "billede": "billeder/manometerpanel.jpg",
+   "tekst": "Venstre manometer er sugetrykket (–R13, med R134a-temperaturskala), og højre er kondensatortrykket (–R34, 0–40 bar). Imellem dem sidder tre Danfoss-tryktransmittere med røde mærkater, og til højre sidder en pressostat med reset-knap.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 18,
+     "y": 29,
+     "komponent": "manometerlt"
+    },
+    {
+     "type": "info",
+     "x": 63,
+     "y": 28,
+     "komponent": "manometerht"
+    },
+    {
+     "type": "scene",
+     "x": 50,
+     "y": 46,
+     "maal": "transmitter",
+     "titel": "Tryktransmittere"
+    },
+    {
+     "type": "info",
+     "x": 79,
+     "y": 45,
+     "komponent": "pressostatht"
+    },
+    {
+     "type": "info",
+     "x": 38,
+     "y": 17,
+     "komponent": "betjening"
+    },
+    {
+     "type": "info",
+     "x": 55,
+     "y": 80,
+     "komponent": "komp1"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "transmitter",
+   "titel": "Tryktransmitter AKS 32",
+   "omraade": "Maskinrum",
+   "billede": "billeder/aks32-transmitter.jpg",
+   "tekst": "Mærkaten viser data og stikben for AKS 32: −1 til 12 bar, forsyning 10–30 V DC og udgang 1–5 V DC. Ben 1 er +forsyning, ben 2 er fælles (−) og ben 3 er signal. Der findes også en AKS 32R ved siden af. Den er ratiometrisk: Den forsynes med 5 V, og udgangen er 10–90 % af forsyningen. Bemærk også den sprækkede isolering på sugerøret.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 38,
+     "y": 67,
+     "komponent": "aks32"
+    },
+    {
+     "type": "info",
+     "x": 88,
+     "y": 42,
+     "komponent": "aks32r"
+    },
+    {
+     "type": "info",
+     "x": 60,
+     "y": 48,
+     "komponent": "isolering"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "manometerpanel",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "nedre",
+   "titel": "Nederste rum: kompressor 2 og 3",
+   "omraade": "Maskinrum",
+   "billede": "billeder/nedre-rum.jpg",
+   "tekst": "To hermetiske Danfoss SC15-kompressorer (kompressor 3 er forrest, kompressor 2 bagved) på en fælles sugemanifold. Sugeakkumulatoren står til venstre, og olieniveauregulatoren sidder ved kompressoren. HT-pressostaterne sidder på sidevæggen.",
+   "hotspots": [
+    {
+     "type": "scene",
+     "x": 56,
+     "y": 60,
+     "maal": "sc15",
+     "titel": "Kompressor 3 (typeskilt)"
+    },
+    {
+     "type": "info",
+     "x": 58,
+     "y": 44,
+     "komponent": "komp23"
+    },
+    {
+     "type": "scene",
+     "x": 42,
+     "y": 45,
+     "maal": "sugeakkumulator",
+     "titel": "Sugeakkumulator"
+    },
+    {
+     "type": "info",
+     "x": 58,
+     "y": 30,
+     "komponent": "sugemanifold"
+    },
+    {
+     "type": "scene",
+     "x": 83,
+     "y": 40,
+     "maal": "kp7b",
+     "titel": "HT-pressostater"
+    },
+    {
+     "type": "scene",
+     "x": 72,
+     "y": 75,
+     "maal": "om3",
+     "titel": "Olieniveauregulator"
+    },
+    {
+     "type": "info",
+     "x": 25,
+     "y": 56,
+     "komponent": "serviceventil"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "maskinrum",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "sc15",
+   "titel": "Kompressor 2/3: Danfoss SC15/15G",
+   "omraade": "Maskinrum",
+   "billede": "billeder/sc15-skilt.jpg",
+   "tekst": "SC15/15G, 220–240 V 50 Hz, R134a, LBP/HBP HST, fremstillet i Tyskland. Det er en 1-faset hermetisk stempelkompressor med fast omdrejningstal. Den kobles ind og ud af VLT'ens relæer via kontaktorer.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 30,
+     "y": 30,
+     "komponent": "komp23"
+    },
+    {
+     "type": "info",
+     "x": 40,
+     "y": 45,
+     "komponent": "r134a"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "nedre",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se kompressoren i 3D",
+    "href": "3d/kompressor-3d.html"
+   }
+  },
+  {
+   "id": "kp7b",
+   "titel": "HT-pressostater KP 7B",
+   "omraade": "Maskinrum",
+   "billede": "billeder/kp7b-ht.jpg",
+   "tekst": "To Danfoss KP 7B højtrykspressostater, én for hver af kompressor 2 og 3 (PZHH i rørdiagrammet). Udkoblingstrykket stilles mellem 8 og 32 bar, og differencen er fast 4 bar. Den grønne knap er manuel reset.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 25,
+     "y": 40,
+     "komponent": "kp7b"
+    },
+    {
+     "type": "info",
+     "x": 69,
+     "y": 37,
+     "komponent": "kp7b"
+    },
+    {
+     "type": "info",
+     "x": 41,
+     "y": 20,
+     "komponent": "reset"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "nedre",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "sugeakkumulator",
+   "titel": "Sugeakkumulator S-7045",
+   "omraade": "Maskinrum",
+   "billede": "billeder/sugeakkumulator-skilt.jpg",
+   "tekst": "Henry S-7045: 1,6 liter, maks. arbejdstryk 31 bar (10 bar ved −25 °C), 5/8\" (16 mm). Den beskytter kompressorerne mod væskeslag. I rørdiagrammet er det –R5 på sugeledningen.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 50,
+     "y": 45,
+     "komponent": "sugeakkumulator"
+    },
+    {
+     "type": "scene",
+     "x": 75,
+     "y": 85,
+     "maal": "modelakkumulator",
+     "titel": "Se en skåret akkumulator"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "nedre",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se sugeakkumulatoren i 3D",
+    "href": "3d/sugeakkumulator-3d.html"
+   }
+  },
+  {
+   "id": "om3",
+   "titel": "Olieniveauregulator OM3",
+   "omraade": "Maskinrum",
+   "billede": "billeder/om3-olieniveau.jpg",
+   "tekst": "Emerson OM3, monteret i stedet for kompressorens skueglas. Når olieniveauet falder, åbner den og lukker olie ind fra reservoiret. I rørdiagrammet er det –Q1 og –Q2, med magnetventilerne –R16 og –R17 foran.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 48,
+     "y": 70,
+     "komponent": "om3"
+    },
+    {
+     "type": "info",
+     "x": 42,
+     "y": 88,
+     "komponent": "magnetventil"
+    },
+    {
+     "type": "info",
+     "x": 25,
+     "y": 30,
+     "komponent": "komp23"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "nedre",
+     "titel": "Tilbage"
+    }
+   ]
+  },
+  {
+   "id": "rordiagram",
+   "smaa": true,
+   "titel": "Rørdiagram H2 anlæg 2017",
+   "omraade": "Rørdiagram",
+   "billede": "billeder/rordiagram.jpg",
+   "tekst": "Blad 1 fra Den jydske Haandværkerskole (29-06-2015). Fuldt optrukne linjer er kølemiddelrør, og de stiplede er olieledninger. Tryk på komponentnumrene. Startpunktet er nederst til højre: Væsken løber fra kondensatoren gennem receiveren og ud til AKV-ventilerne.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 20,
+     "y": 29,
+     "komponent": "sugeakkumulator",
+     "note": "–R5"
+    },
+    {
+     "type": "info",
+     "x": 25,
+     "y": 24,
+     "komponent": "transmittersuge",
+     "note": "–R8 og –R12"
+    },
+    {
+     "type": "info",
+     "x": 36,
+     "y": 25,
+     "komponent": "manometerlt",
+     "note": "–R13"
+    },
+    {
+     "type": "info",
+     "x": 28,
+     "y": 51,
+     "komponent": "transmitterpe",
+     "note": "–R9 (rum 1) og –R10 (rum 2)"
+    },
+    {
+     "type": "info",
+     "x": 34,
+     "y": 56,
+     "komponent": "fordamper",
+     "note": "–R11 er rum 1, –R44 er rum 2."
+    },
+    {
+     "type": "info",
+     "x": 34,
+     "y": 77,
+     "komponent": "fordamper",
+     "note": "–R44 er rum 2."
+    },
+    {
+     "type": "info",
+     "x": 41,
+     "y": 61,
+     "komponent": "akv",
+     "note": "–R14 (rum 1)"
+    },
+    {
+     "type": "info",
+     "x": 41,
+     "y": 82,
+     "komponent": "akv",
+     "note": "–R15 (rum 2)"
+    },
+    {
+     "type": "info",
+     "x": 58,
+     "y": 25,
+     "komponent": "komp1",
+     "note": "–R21"
+    },
+    {
+     "type": "info",
+     "x": 58,
+     "y": 40,
+     "komponent": "komp23",
+     "note": "–R22 (komp 2)"
+    },
+    {
+     "type": "info",
+     "x": 58,
+     "y": 54,
+     "komponent": "komp23",
+     "note": "–R23 (komp 3)"
+    },
+    {
+     "type": "info",
+     "x": 61,
+     "y": 16,
+     "komponent": "pressostatht",
+     "note": "–R20, –R26 og –R27 (PZHH) er én pr. kompressor. –F5 sidder ved olieudskilleren."
+    },
+    {
+     "type": "info",
+     "x": 65,
+     "y": 35,
+     "komponent": "kontraventil",
+     "note": "–K3, –K4 og –K5"
+    },
+    {
+     "type": "info",
+     "x": 48,
+     "y": 24,
+     "komponent": "om3",
+     "note": "–Q1 (komp 1) og –Q2 (komp 2 og 3), med magnetventilerne –R16 og –R17"
+    },
+    {
+     "type": "info",
+     "x": 69,
+     "y": 16,
+     "komponent": "transmitterkond",
+     "note": "–R30. –R34 er manometeret."
+    },
+    {
+     "type": "info",
+     "x": 75,
+     "y": 22,
+     "komponent": "olieudskiller",
+     "note": "–R35"
+    },
+    {
+     "type": "info",
+     "x": 78,
+     "y": 34,
+     "komponent": "kp77olie",
+     "note": "–R36 (TC) styrer –R31"
+    },
+    {
+     "type": "info",
+     "x": 72,
+     "y": 46,
+     "komponent": "oliereservoir",
+     "note": "–R29"
+    },
+    {
+     "type": "info",
+     "x": 62,
+     "y": 65,
+     "komponent": "pdc",
+     "note": "–R24"
+    },
+    {
+     "type": "info",
+     "x": 84,
+     "y": 20,
+     "komponent": "kondensator",
+     "note": "–R37"
+    },
+    {
+     "type": "info",
+     "x": 90,
+     "y": 34,
+     "komponent": "receiver",
+     "note": "–R39, med afspærring –R40 og –R41"
+    },
+    {
+     "type": "info",
+     "x": 84,
+     "y": 48,
+     "komponent": "sikkerhedsventil",
+     "note": "–R38"
+    },
+    {
+     "type": "info",
+     "x": 90,
+     "y": 60,
+     "komponent": "toerrefilter",
+     "note": "–R42"
+    },
+    {
+     "type": "info",
+     "x": 90,
+     "y": 74,
+     "komponent": "skueglas",
+     "note": "–R43"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 92,
+     "maal": "oversigt",
+     "titel": "Til anlægget"
+    }
+   ]
+  },
+  {
+   "id": "modelkompressor",
+   "titel": "Skåret kompressor",
+   "omraade": "3D og modeller",
+   "billede": "billeder/model-kompressor.jpg",
+   "tekst": "Undervisningsmodel af en hermetisk stempelkompressor (skænket af Air-Consult ApS i 1987). Snitfladerne er malet røde, så man kan se motor, krumtap, fjederophæng og trykrør inde i kappen.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 55,
+     "y": 38,
+     "komponent": "motor"
+    },
+    {
+     "type": "info",
+     "x": 24,
+     "y": 48,
+     "komponent": "lyddaemper"
+    },
+    {
+     "type": "info",
+     "x": 37,
+     "y": 77,
+     "komponent": "fjedre"
+    },
+    {
+     "type": "info",
+     "x": 48,
+     "y": 83,
+     "komponent": "skueglasolie"
+    },
+    {
+     "type": "scene",
+     "x": 92,
+     "y": 90,
+     "maal": "modelkompressorbund",
+     "titel": "Tæt på bunden"
+    }
+   ],
+   "link": {
+    "tekst": "Se kompressoren i 3D (animeret)",
+    "href": "3d/kompressor-3d.html"
+   }
+  },
+  {
+   "id": "modelkompressorbund",
+   "titel": "Skåret kompressor: bunden",
+   "omraade": "3D og modeller",
+   "billede": "billeder/model-kompressor-bund.jpg",
+   "tekst": "Tæt på bunden: fjederophænget, trykrørsspiralen og oliesumpen med skueglas.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 15,
+     "y": 60,
+     "komponent": "fjedre"
+    },
+    {
+     "type": "info",
+     "x": 50,
+     "y": 60,
+     "komponent": "trykspiral"
+    },
+    {
+     "type": "info",
+     "x": 20,
+     "y": 87,
+     "komponent": "skueglasolie"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "modelkompressor",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se kompressoren i 3D",
+    "href": "3d/kompressor-3d.html"
+   }
+  },
+  {
+   "id": "modelolieudskiller",
+   "titel": "Skåret olieudskiller",
+   "omraade": "3D og modeller",
+   "billede": "billeder/model-olieudskiller.jpg",
+   "tekst": "Inde i olieudskilleren: Trådnettet fanger oliedråberne i trykgassen, olien samles i bunden, og svømmeren åbner for olieudløbet, når der er olie nok.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 33,
+     "y": 35,
+     "komponent": "net"
+    },
+    {
+     "type": "info",
+     "x": 50,
+     "y": 63,
+     "komponent": "svoemmer"
+    },
+    {
+     "type": "info",
+     "x": 52,
+     "y": 9,
+     "komponent": "olieudskiller"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "olieudskillerskilt",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se olieudskilleren i 3D",
+    "href": "3d/olieudskiller-3d.html"
+   }
+  },
+  {
+   "id": "modelakkumulator",
+   "titel": "Skåret sugeakkumulator",
+   "omraade": "3D og modeller",
+   "billede": "billeder/model-sugeakkumulator.jpg",
+   "tekst": "Inde i sugeakkumulatoren: Gassen suges ud gennem toppen af U-røret, så eventuel væske bliver liggende i bunden og når at fordampe. Et lille hul i bunden af U'et suger olien med tilbage.",
+   "hotspots": [
+    {
+     "type": "info",
+     "x": 48,
+     "y": 45,
+     "komponent": "urør"
+    },
+    {
+     "type": "info",
+     "x": 46,
+     "y": 80,
+     "komponent": "oliehul"
+    },
+    {
+     "type": "scene",
+     "x": 6,
+     "y": 8,
+     "maal": "sugeakkumulator",
+     "titel": "Tilbage"
+    }
+   ],
+   "link": {
+    "tekst": "Se sugeakkumulatoren i 3D",
+    "href": "3d/sugeakkumulator-3d.html"
+   }
+  }
+ ],
+ "komponenter": {
+  "betjening": {
+   "navn": "Betjeningskontakter",
+   "betegnelse": "On/Off-omskiftere",
+   "tekst": "Drejeomskiftere til at starte og stoppe de enkelte dele (fx S1 køl rum 1, S3 kondensator, S4 kompressorer). Lampen viser drift.",
+   "tjek": [
+    "Står de i den stilling, du forventer?",
+    "Følger lampen kontakten?"
+   ]
+  },
+  "fordamper": {
+   "navn": "Fordamper (luftkøler)",
+   "betegnelse": "–R11 rum 1, –R44 rum 2",
+   "tekst": "Her fordamper kølemidlet ved lavt tryk og optager varme fra rumluften. Røret ind kommer fra AKV-ventilen, og røret ud går til sugeledningen.",
+   "tjek": [
+    "Rene lameller uden is",
+    "Ens rimdannelse over hele fladen (uens rim tyder på dårlig fordeling eller underfyldning)",
+    "Overhedning ved udløbet"
+   ],
+   "co2": {
+    "href": "../3D/fordamper-3d.html",
+    "tekst": "Fordamperne i 3D"
+   }
+  },
+  "afrimning": {
+   "navn": "Elafrimning",
+   "betegnelse": "Varmelegemer styret af AK-CC 550A",
+   "tekst": "Elvarmelegemer i lamelpakken og under drypbakken. Regulatoren starter afrimningen efter tid eller efter behov og stopper den, når afrimningsføleren S5 når stoptemperaturen.",
+   "tjek": [
+    "Bliver varmelegemerne varme under afrimning?",
+    "Isolationsmåling og modstandsmåling af varmelegemet",
+    "Bliver lamellerne helt isfri?"
+   ]
+  },
+  "fordamperventilator": {
+   "navn": "Fordamperventilator",
+   "betegnelse": "Styret af AK-CC 550A",
+   "tekst": "Blæser luften gennem fordamperen. Den stopper typisk under afrimning og når døren åbnes, og efter afrimning venter den, til vandet er dryppet af.",
+   "tjek": [
+    "Kører den, når den skal?",
+    "Gitter og vinge er fri"
+   ]
+  },
+  "eldaase": {
+   "navn": "Samledåse",
+   "betegnelse": "Ventilator og varme",
+   "tekst": "Her samles kablerne til ventilatormotor og varmelegemer.",
+   "tjek": [
+    "Er forskruningerne tætte?",
+    "Er der fugt i dåsen?"
+   ]
+  },
+  "drypbakke": {
+   "navn": "Drypbakke og afløb",
+   "betegnelse": "Under fordamperen",
+   "tekst": "Opsamler smeltevandet fra afrimningen. Afløbet skal holdes frostfrit.",
+   "tjek": [
+    "Løber vandet væk?",
+    "Er der is i bakken efter afrimning?"
+   ]
+  },
+  "kp77rum": {
+   "navn": "KP 77-termostat",
+   "betegnelse": "Sikkerheds-/frostsikringstermostat (F4)",
+   "tekst": "Mekanisk termostat med kapillarrør. Den virker uafhængigt af regulatoren og bryder køl, hvis rummet bliver for koldt. I tavle 5-gennemgangen er det F4.",
+   "tjek": [
+    "Indstilling (range og diff) passer til rummet",
+    "Kapillarrøret er ikke knækket",
+    "Test: Kobler den ud ved den indstillede temperatur?"
+   ]
+  },
+  "kapillar": {
+   "navn": "Kapillarrør",
+   "betegnelse": "Termostatens føler",
+   "tekst": "Kapillarrøret er fyldt med et medie, der udvider sig med temperaturen. Hvis det knækkes eller klemmes, virker termostaten ikke rigtigt.",
+   "tjek": [
+    "Ingen knæk",
+    "Den rigtige del hænger det rigtige sted"
+   ]
+  },
+  "aks11": {
+   "navn": "Temperaturfølere AKS 11",
+   "betegnelse": "Pt1000 til AK-CC 550A",
+   "tekst": "Kablerne mærket AKS 11 er Danfoss Pt1000-følere: S2 (sugerør), S3 (luft ind), S4 (luft ud) og S5 (afrimning).",
+   "tjek": [
+    "Mål modstanden: ca. 1000 Ω ved 0 °C",
+    "Sammenlign med regulatorens visning"
+   ]
+  },
+  "s5": {
+   "navn": "Afrimningsføler S5",
+   "betegnelse": "I lamelpakken",
+   "tekst": "Måler fordamperens temperatur. AK-CC 550A stopper afrimningen, når S5 når stoptemperaturen, og den kan også bruges til at starte afrimning efter behov.",
+   "tjek": [
+    "Sidder den i den koldeste del af fladen?",
+    "Sidder den fast?"
+   ]
+  },
+  "rim": {
+   "navn": "Rim på lamellerne",
+   "betegnelse": "Driftstilstand",
+   "tekst": "Lidt rim er normalt. For meget rim lukker for luften og giver lavere sugetryk og dårligere køling.",
+   "tjek": [
+    "Bliver lamellerne isfri ved afrimning?",
+    "Er afrimningsintervallet passende?"
+   ]
+  },
+  "akcc550": {
+   "navn": "AK-CC 550A",
+   "betegnelse": "Kølestedsregulator",
+   "tekst": "Styrer rummet: temperatur (S3/S4), overhedning med AKV ud fra Pe og S2, afrimning (S5), ventilator, lys og dør.",
+   "tjek": [
+    "Alarmer i displayet",
+    "Overhedning og temperatur",
+    "Parametre for afrimning"
+   ]
+  },
+  "akpc551": {
+   "navn": "AK-PC 551",
+   "betegnelse": "Kapacitetsregulator (ADAP-KOOL)",
+   "tekst": "Her regulerer den kondensatortrykket. Den måler med en tryktransmitter (–R30) og sender 0–10 V til EC-ventilatorerne. Øverst ses klemmerne til 24 V AC, AO og de analoge indgange.",
+   "tjek": [
+    "Sætpunkt og aktuelt tryk",
+    "0–10 V ud til ventilatorerne"
+   ]
+  },
+  "klemmer": {
+   "navn": "Klemrækker",
+   "betegnelse": "Feltforbindelser",
+   "tekst": "Her mødes ledningerne fra tavlen og fra feltudstyret. Klemnumrene står i el-diagrammet.",
+   "tjek": [
+    "Er alle ledere spændt og mærket?"
+   ]
+  },
+  "relae": {
+   "navn": "Relæer/sokler",
+   "betegnelse": "Hjælperelæer",
+   "tekst": "Hjælperelæer til at adskille signaler, fx dørkontakt eller alarm.",
+   "tjek": [
+    "Trækker de, når de skal?"
+   ]
+  },
+  "vlt": {
+   "navn": "VLT Refrigeration Drive (FC 103)",
+   "betegnelse": "Frekvensomformer til kompressor 1",
+   "tekst": "Regulerer sugetrykket ved at ændre omdrejningstallet på kompressor 1 og kobler kompressor 2 og 3 ind med sine relæer. Klemme 37 er Safe Torque Off.",
+   "tjek": [
+    "Status: Hz, A og sugetryk",
+    "Alarm Log",
+    "Min./maks. frekvens = 35/60 Hz (se kompressor 1)"
+   ],
+   "co2": {
+    "href": "../2D/info-13.html",
+    "tekst": "VFD (frekvensomformer)"
+   }
+  },
+  "maalebox": {
+   "navn": "Prøvebokse med målebøsninger",
+   "betegnelse": "VLT-klemmer ført ud",
+   "tekst": "VLT'ens styreklemmer er ført ud til 4 mm-bøsninger (12, 13, 18, 19, 27, 29, 32, 33, 37, 42, 50, 53, 54, 55 …), så man kan måle sikkert.",
+   "tjek": [
+    "Klemme 12/13 = +24 V DC",
+    "Klemme 53/54 = analog ind fra sugetryktransmitteren"
+   ]
+  },
+  "hovedafbryder": {
+   "navn": "Afbryder og omskifter",
+   "betegnelse": "Forsyning til VLT",
+   "tekst": "Lås og afbryd her, før du arbejder på VLT'en eller kompressor 1. Vent, til DC-mellemkredsen er afladet (se tiden på VLT'ens advarselsskilt).",
+   "tjek": [
+    "Spændingsløs? Mål efter."
+   ]
+  },
+  "kondensator": {
+   "navn": "Luftkølet kondensator",
+   "betegnelse": "–R37",
+   "tekst": "Trykgassen afgiver varme til luften og kondenserer. Den har to EC-ventilatorer, hvis hastighed AK-PC 551 regulerer.",
+   "tjek": [
+    "Rene lameller",
+    "Fri luft ind og ud",
+    "Følger ventilatorerne trykket?"
+   ],
+   "co2": {
+    "href": "../2D/info-16.html",
+    "tekst": "Gaskøleren"
+   }
+  },
+  "magnetventil": {
+   "navn": "Magnetventil",
+   "betegnelse": "Danfoss med blå spole",
+   "tekst": "Åbner eller lukker et rør, når spolen får spænding. Find den rigtige ventil i rørdiagrammet: –R31 er olieretur, og –R16/–R17 er olietilførsel til kompressorerne.",
+   "tjek": [
+    "Kan du mærke, at spolen trækker (med en skruetrækker)?",
+    "Spolespænding passer"
+   ]
+  },
+  "om3": {
+   "navn": "Olieniveauregulator Emerson OM3",
+   "betegnelse": "–Q1 / –Q2",
+   "tekst": "Elektronisk olieniveauregulator med magnetventil, monteret i skueglashullet. Den holder olieniveauet i kompressoren ved at lukke olie ind fra reservoiret.",
+   "tjek": [
+    "Olieniveau midt i skueglasset",
+    "LED-status",
+    "24 V forsyning"
+   ],
+   "co2": {
+    "href": "../3D/olieudskiller-3d.html",
+    "tekst": "Olieniveauregulator COM 20C i 3D"
+   },
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "t1": {
+   "navn": "Styretransformer T1",
+   "betegnelse": "Siemens 4AM4695",
+   "tekst": "Primær 380–420 V, sekundær 230 V (31–32, 1,1 A) og 24 V (33–34, 4,2 A). Den forsyner styrestrømmen.",
+   "tjek": [
+    "Spænding på sekundærsiden",
+    "Sekundærsikring"
+   ]
+  },
+  "f1": {
+   "navn": "F1 motorværn/hovedsikring",
+   "betegnelse": "Forsyning",
+   "tekst": "Beskytter forsyningen og transformatoren mod kortslutning og overbelastning.",
+   "tjek": [
+    "Indstillet strøm",
+    "Udløst?"
+   ]
+  },
+  "f2": {
+   "navn": "F2 automatsikring",
+   "betegnelse": "Flerpolet",
+   "tekst": "Kortslutningsbeskyttelse af en 3-faset gruppe, fx kompressorerne.",
+   "tjek": [
+    "Udløst?"
+   ]
+  },
+  "f3f4": {
+   "navn": "F3 og F4",
+   "betegnelse": "1-polede automatsikringer",
+   "tekst": "Beskytter styrestrømskredse. Bemærk, at F4 her er en sikring og ikke termostaten F4 i tavle 5-tegningen. Brug altid tegningen for den tavle, du står ved.",
+   "tjek": [
+    "Udløst?"
+   ]
+  },
+  "installationsrelae": {
+   "navn": "Installationsrelæer/-kontaktorer",
+   "betegnelse": "K10, Q13, Q11, Q6, Q5, K4, Q3, K2, Q1 (16 A)",
+   "tekst": "Små modulkontaktorer, der slår fx ventilatorer, varme og lys til og fra.",
+   "tjek": [
+    "Trækker de?",
+    "Spolespænding"
+   ]
+  },
+  "kontaktor": {
+   "navn": "Motorkontaktor (Danfoss CI)",
+   "betegnelse": "Q15 / Q12",
+   "tekst": "Kontaktorer til kompressorerne. I løsning 2 brydes spolestrømmen direkte af HT- og oliepressostaterne.",
+   "tjek": [
+    "Brænder kontakterne?",
+    "Spændingsfald over kontakterne"
+   ]
+  },
+  "komp1": {
+   "navn": "Kompressor 1",
+   "betegnelse": "–R21, VLT-drevet, 400 V",
+   "tekst": "Den blå 3-fasede kompressor med variabelt omdrejningstal fra VLT'en. Arbejdsområde 35–60 Hz, maks. 6 A.",
+   "tjek": [
+    "Strøm under 6 A",
+    "Olieniveau (OM3)",
+    "Lyd og vibration ved lav og høj frekvens"
+   ],
+   "co2": {
+    "href": "../3D/kompressor-3d.html",
+    "tekst": "Kompressoren i 3D"
+   },
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "komp23": {
+   "navn": "Kompressor 2 og 3",
+   "betegnelse": "–R22, –R23, Danfoss SC15/15G",
+   "tekst": "1-fasede hermetiske stempelkompressorer med fast omdrejningstal (R134a), som kobles ind efter behov. Kontraventilerne K3 og K4 forhindrer tilbageløb gennem en kompressor, der står stille.",
+   "tjek": [
+    "Starter de uden at klikke på overlast?",
+    "Bliver de for varme?"
+   ],
+   "co2": {
+    "href": "../3D/kompressor-3d.html",
+    "tekst": "Kompressoren i 3D"
+   },
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "receiver": {
+   "navn": "Receiver",
+   "betegnelse": "–R39",
+   "tekst": "Væskebeholderen efter kondensatoren. Den rummer anlæggets fyldning og sikrer ren væske til ekspansionsventilerne.",
+   "tjek": [
+    "Er afspærringsventilerne åbne?",
+    "Er der væske i skueglasset efter receiveren?"
+   ],
+   "co2": {
+    "href": "../2D/receiver.html",
+    "tekst": "Receiveren"
+   }
+  },
+  "ps": {
+   "navn": "PS og PT på typeskiltet",
+   "betegnelse": "Trykudstyrsdirektivet",
+   "tekst": "PS er det maksimalt tilladte tryk, og PT er prøvetrykket. Indstillingen af HT-pressostaten og sikkerhedsventilen skal holdes under PS for den svageste komponent på højtrykssiden.",
+   "tjek": [
+    "Hvilken komponent har den laveste PS?"
+   ]
+  },
+  "oliereservoir": {
+   "navn": "Oliereservoir",
+   "betegnelse": "–R29",
+   "tekst": "Samler olien fra udskilleren. Det holdes på et tryk lidt over sugetrykket af differenstrykventilen –R24, så olien kan løbe ud til olieniveauregulatorerne.",
+   "tjek": [
+    "Olieniveau i skueglassene",
+    "Ventilerne er åbne"
+   ],
+   "co2": {
+    "href": "../2D/oliesystem.html",
+    "tekst": "Oliesystemet"
+   },
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "pdc": {
+   "navn": "Differenstrykventil",
+   "betegnelse": "–R24 (PDC)",
+   "tekst": "Udlufter oliereservoiret til sugeledningen og holder et fast trykfald, så reservoiret har et passende overtryk i forhold til krumtaphusene.",
+   "tjek": [
+    "Er reservoirtrykket lidt over sugetrykket?"
+   ],
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "olieudskiller": {
+   "navn": "Olieudskiller",
+   "betegnelse": "–R35, Henry S-5582",
+   "tekst": "Fjerner olien fra trykgassen, før gassen går til kondensatoren, og sender olien til reservoiret.",
+   "tjek": [
+    "Er olieretur-ledningen varm efter retur?",
+    "Isoleringen er hel"
+   ],
+   "co2": {
+    "href": "../3D/olieudskiller-3d.html",
+    "tekst": "Olieudskiller og oliereturnering i 3D"
+   },
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "kp77olie": {
+   "navn": "KP 77-termostat på olieudskilleren",
+   "betegnelse": "–R36 (TC)",
+   "tekst": "Måler udskillerens temperatur og slipper først olien tilbage (via –R31), når udskilleren er varm. Så risikerer man ikke, at flydende kølemiddel føres med til reservoiret.",
+   "tjek": [
+    "Indstilling",
+    "Føleren ligger fast an mod udskilleren"
+   ],
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "forfyldning": {
+   "navn": "Forfyld med olie",
+   "betegnelse": "Advarselsmærkat",
+   "tekst": "Udskilleren skal have den angivne oliemængde, før den tages i brug, ellers kan svømmeren åbne og sende varm gas til reservoiret.",
+   "tjek": [
+    "Brug den rigtige olietype til R134a (POE)"
+   ]
+  },
+  "isolering": {
+   "navn": "Isolering",
+   "betegnelse": "Sugerør og olieudskiller",
+   "tekst": "På sugerøret forhindrer isoleringen kondens og is. På olieudskilleren holder den udskilleren varm, så kølemidlet ikke kondenserer i den. Revner og huller bør repareres.",
+   "tjek": [
+    "Sprækker og samlinger",
+    "Kondens og is på røret"
+   ]
+  },
+  "manometerlt": {
+   "navn": "Sugemanometer",
+   "betegnelse": "–R13 (PI)",
+   "tekst": "Viser sugetrykket. Den inderste skala viser den tilsvarende fordampningstemperatur for R134a.",
+   "tjek": [
+    "Sammenlign med VLT'ens visning af sugetrykket"
+   ]
+  },
+  "manometerht": {
+   "navn": "Højtryksmanometer",
+   "betegnelse": "–R34 (PI), 0–40 bar",
+   "tekst": "Viser kondensatortrykket.",
+   "tjek": [
+    "Sammenlign med AK-PC 551"
+   ]
+  },
+  "pressostatht": {
+   "navn": "HT-pressostat (PZHH)",
+   "betegnelse": "–R20, –R26, –R27, –F5",
+   "tekst": "Stopper kompressoren, hvis trykket på højtrykssiden bliver for højt. Den har manuel reset.",
+   "tjek": [
+    "Indstilling under PS",
+    "Afprøv udkobling"
+   ]
+  },
+  "aks32": {
+   "navn": "Tryktransmitter AKS 32",
+   "betegnelse": "−1…12 bar, 1–5 V",
+   "tekst": "Forsynes med 10–30 V DC og giver 1–5 V ud. Ben 1 er +, ben 2 er fælles og ben 3 er signal. 1 V svarer til −1 bar og 5 V til 12 bar.",
+   "tjek": [
+    "Mål forsyningen på ben 1–2",
+    "Udgangsspændingen passer med manometeret"
+   ]
+  },
+  "aks32r": {
+   "navn": "Tryktransmitter AKS 32R",
+   "betegnelse": "Ratiometrisk",
+   "tekst": "Forsynes med 5 V fra regulatoren, og udgangen er 10–90 % af forsyningen. Den bruges typisk til AK-regulatorer.",
+   "tjek": [
+    "5 V forsyning",
+    "0,5–4,5 V ud"
+   ]
+  },
+  "transmittersuge": {
+   "navn": "Sugetryktransmittere",
+   "betegnelse": "–R8, –R12",
+   "tekst": "Måler sugetrykket, fx til VLT'ens trykregulering (i tavle 5 kaldet –K16).",
+   "tjek": [
+    "Signal passer med manometeret"
+   ]
+  },
+  "transmitterpe": {
+   "navn": "Fordampertryktransmitter Pe",
+   "betegnelse": "–R9, –R10",
+   "tekst": "Pe til hver AK-CC 550A, som bruges til at beregne overhedningen.",
+   "tjek": [
+    "Pe passer med manometeret"
+   ]
+  },
+  "transmitterkond": {
+   "navn": "Kondensatortryktransmitter",
+   "betegnelse": "–R30",
+   "tekst": "Kondensatortrykket til AK-PC 551 (i tavle 5 kaldet –K18).",
+   "tjek": [
+    "Signal passer med HT-manometeret"
+   ]
+  },
+  "akv": {
+   "navn": "AKV-ekspansionsventil",
+   "betegnelse": "–R14, –R15",
+   "tekst": "Pulsbreddemoduleret ventil, som AK-CC 550A åbner og lukker for at holde overhedningen.",
+   "tjek": [
+    "Klikker regelmæssigt",
+    "Stabil overhedning"
+   ],
+   "co2": {
+    "href": "../3D/akv-3d.html",
+    "tekst": "AKV-ventilen i 3D"
+   }
+  },
+  "kontraventil": {
+   "navn": "Kontraventiler",
+   "betegnelse": "–K3, –K4, –K5",
+   "tekst": "Sidder i trykgasledningen efter hver kompressor og forhindrer gas i at løbe tilbage ind i en kompressor, der står stille.",
+   "tjek": [
+    "Bliver trykrøret på en stoppet kompressor koldt? Så er kontraventilen utæt."
+   ]
+  },
+  "sikkerhedsventil": {
+   "navn": "Sikkerhedsventil",
+   "betegnelse": "–R38",
+   "tekst": "Åbner ved for højt tryk på højtrykssiden. Den er sidste sikkerhed efter pressostaterne.",
+   "tjek": [
+    "Indstillingstryk ≤ PS",
+    "Plombe og udløb"
+   ],
+   "co2": {
+    "href": "../3D/sikkerhedsventil-3d.html",
+    "tekst": "Sikkerhedsventiler i 3D"
+   }
+  },
+  "toerrefilter": {
+   "navn": "Tørrefilter",
+   "betegnelse": "–R42",
+   "tekst": "Fjerner fugt og snavs fra væsken.",
+   "tjek": [
+    "Temperaturfald over filteret (tilstopning)"
+   ]
+  },
+  "skueglas": {
+   "navn": "Skueglas med fugtindikator",
+   "betegnelse": "–R43",
+   "tekst": "Viser, om væsken er boblefri, og om der er fugt i systemet.",
+   "tjek": [
+    "Bobler? Det kan være underfyldning eller et tilstoppet filter.",
+    "Farve på indikatoren"
+   ]
+  },
+  "sugeakkumulator": {
+   "navn": "Sugeakkumulator",
+   "betegnelse": "–R5, Henry S-7045",
+   "tekst": "En beholder på sugeledningen, der fanger flydende kølemiddel, før det når kompressorerne.",
+   "tjek": [
+    "Kondens og is på akkumulatoren tyder på, at der kommer væske med."
+   ],
+   "model3d": "3d/sugeakkumulator-3d.html"
+  },
+  "sugemanifold": {
+   "navn": "Sugemanifold",
+   "betegnelse": "Fælles sugerør",
+   "tekst": "Fordeler suget til kompressor 2 og 3.",
+   "tjek": [
+    "Isolering"
+   ]
+  },
+  "serviceventil": {
+   "navn": "Service-/afspærringsventil",
+   "betegnelse": "Messing",
+   "tekst": "Bruges ved service, til at tilslutte manometre eller til at spærre en del af kredsen af.",
+   "tjek": [
+    "Hætten sidder på og er tæt"
+   ]
+  },
+  "kp7b": {
+   "navn": "KP 7B højtrykspressostat",
+   "betegnelse": "PZHH, 8–32 bar",
+   "tekst": "Stopper kompressoren ved for højt tryk. Differencen er fast 4 bar, og den skal resettes manuelt.",
+   "tjek": [
+    "Indstillet udkoblingstryk",
+    "Afprøv med lukket ventilator"
+   ]
+  },
+  "reset": {
+   "navn": "Manuel reset",
+   "betegnelse": "Grøn knap",
+   "tekst": "Når pressostaten er udløst, skal den nulstilles med hånden, når trykket er faldet 4 bar. Find årsagen først!",
+   "tjek": []
+  },
+  "r134a": {
+   "navn": "R134a",
+   "betegnelse": "Kølemiddel",
+   "tekst": "HFC-kølemiddel, der bruges med POE-olie. Det har en høj GWP (1430), så der skal laves lækagekontrol, og der gælder krav til fyldning efter F-gasforordningen.",
+   "tjek": [
+    "Fyldning og lækagekontrol i logbogen"
+   ]
+  },
+  "motor": {
+   "navn": "Elmotor (stator og rotor)",
+   "betegnelse": "Model",
+   "tekst": "Motoren sidder inde i kappen og køles af sugegassen. Derfor må en hermetisk kompressor ikke køre uden gasstrøm.",
+   "tjek": [],
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "lyddaemper": {
+   "navn": "Lyddæmper/trykkammer",
+   "betegnelse": "Model",
+   "tekst": "Gulmalet hulrum, der dæmper pulsationerne fra stemplet.",
+   "tjek": [],
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "fjedre": {
+   "navn": "Fjederophæng",
+   "betegnelse": "Model",
+   "tekst": "Motor og pumpe hænger i fjedre inde i kappen for at dæmpe vibrationer.",
+   "tjek": [],
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "skueglasolie": {
+   "navn": "Olieskueglas",
+   "betegnelse": "Model",
+   "tekst": "Viser olieniveauet i sumpen. På kompressor 1 er skueglasset skiftet ud med OM3-regulatoren.",
+   "tjek": [],
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "trykspiral": {
+   "navn": "Trykrørsspiral",
+   "betegnelse": "Model",
+   "tekst": "Det fleksible trykrør fra pumpen ud gennem kappen, der optager bevægelserne fra fjederophænget.",
+   "tjek": [],
+   "model3d": "3d/kompressor-3d.html"
+  },
+  "net": {
+   "navn": "Trådnet (demister)",
+   "betegnelse": "Model",
+   "tekst": "Oliedråberne fanges i nettet og drypper ned i bunden.",
+   "tjek": [],
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "svoemmer": {
+   "navn": "Svømmerventil",
+   "betegnelse": "Model",
+   "tekst": "Svømmeren løfter sig, når der er olie nok, og åbner for olieudløbet.",
+   "tjek": [],
+   "model3d": "3d/olieudskiller-3d.html"
+  },
+  "urør": {
+   "navn": "U-rør",
+   "betegnelse": "Model",
+   "tekst": "Gassen tages fra toppen af beholderen gennem U-røret, så væsken bliver i bunden.",
+   "tjek": [],
+   "model3d": "3d/sugeakkumulator-3d.html"
+  },
+  "oliehul": {
+   "navn": "Oliereturhul",
+   "betegnelse": "Model",
+   "tekst": "Et lille hul i bunden af U-røret suger lidt olie med, så olien ikke samler sig i akkumulatoren.",
+   "tjek": [],
+   "model3d": "3d/sugeakkumulator-3d.html"
+  }
+ }
+}

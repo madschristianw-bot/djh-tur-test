@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kompressoren i 3D – H2 køl</title>
+<link rel="stylesheet" href="faelles.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Den hermetiske stempelkompressor i 3D<span>Bygget efter den skårne model (Air-Consult ApS 1987) · kompressor 1 på VLT (35–60 Hz) og kompressor 2 og 3 (Danfoss SC15/15G) i H2 køl</span></h1>
+  <a class="back" href="../index.html#modelkompressor">← Tilbage til rundturen</a>
+</header>
+<div class="rum">
+  <div class="scene" id="scene"><canvas id="c3d" aria-label="3D-model af en hermetisk stempelkompressor. Træk for at dreje, knib eller rul for at zoome."></canvas>
+    <div class="status" id="status"></div>
+    <div class="hint">Træk: drej · knib/rul: zoom · tryk på en del: forklaring</div></div>
+  <aside>
+    <div class="panel" id="del"><h3>Tryk på en del</h3><p class="tekst">Kappen er skåret op ligesom den skårne model på skolen. Sugegassen køler motoren, før den suges ind i cylinderen.</p></div>
+    <div class="panel ctrl">
+      <h3>Drift</h3>
+      <label for="hz">Frekvens fra VLT'en: <span id="hzTal"></span></label><input id="hz" type="range" min="0" max="70" value="50">
+      <div class="mr"><span>Omdrejninger</span><b id="rpm"></b></div>
+      <div class="mr"><span>Kapacitet i forhold til 50 Hz</span><b id="kap"></b></div><div class="bar"><i id="kapBar" style="background:#215E99"></i></div>
+      <div class="mr"><span>Olieniveau i sumpen</span><b id="olieTal"></b></div><div class="bar"><i id="olieBar"></i></div>
+      <div class="rk">
+        <button type="button" data-sit="normal" aria-pressed="true">Normal drift</button>
+        <button type="button" data-sit="sc15">Kompressor 2/3 (fast 50 Hz)</button>
+        <button type="button" data-sit="olie" class="fejl">For lidt olie</button>
+        <button type="button" data-sit="vaeske" class="fejl">Væske i suget</button>
+      </div>
+      <p class="tekst" id="forkl"></p>
+      <div class="legend"><span><i style="background:#1F5FA8"></i>sugegas</span><span><i style="background:#D62828"></i>trykgas</span><span><i style="background:#E58A00"></i>væske</span><span><i style="background:#8B5A2B"></i>olie</span></div>
+    </div>
+    <div class="panel ctrl">
+      <h3>Se ind</h3>
+      <label for="snit">Snit: skær kappen igennem</label><input id="snit" type="range" min="0" max="100" value="55">
+      <div class="rk">
+        <button type="button" id="play" aria-pressed="true">Pause</button>
+        <button type="button" id="flowBtn" aria-pressed="true">Vis strømning</button>
+        <button type="button" id="navnBtn" aria-pressed="false">Navne</button>
+      </div>
+      <label for="fart">Tempo (omdrejningerne er sat ned, så man kan følge stemplet)</label><input id="fart" type="range" min="25" max="400" value="100">
+    </div>
+    <div class="panel"><h3>Sammenlign</h3><p class="tekst">CO₂-anlægget i test-turen har semihermetiske stempelkompressorer med samme princip, men meget højere tryk. <a href="../../3D/kompressor-3d.html">Se CO₂-kompressoren i 3D →</a></p></div>
+    <p class="kilde">Modellen er forenklet og ikke målfast. Data fra skiltene på anlægget: 400 V, maks. 6 A, 2900 omd/min ved 50 Hz, OBS 35–60 Hz (kompressor 1) og SC15/15G, 230 V, R134a (kompressor 2 og 3).</p>
+  </aside>
+</div>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="faelles.js"></script>
+<script>
+(function(){
+var DELE = {
+  kappe: ['Kappe (hermetisk)', 'Den svejste stålkappe. Alt er indeni: motor, pumpe og olie. Den kan ikke åbnes, og derfor kaldes den hermetisk. Inde i kappen er der sugetryk.', '../index.html#modelkompressor', 'Den skårne model i rundturen'],
+  stator: ['Stator med viklinger', 'Motorens faste del. Kobberviklingerne køles af sugegassen, der strømmer forbi. Derfor bliver motoren for varm, hvis gasstrømmen er for lille (lavt sugetryk eller for lav frekvens).'],
+  rotor: ['Rotor og krumtapaksel', 'Rotoren sidder direkte på krumtapakslen. Ved 50 Hz kører en 2-polet motor ca. 2900 omd/min. VLT\'en ændrer omdrejningerne på kompressor 1 ved at ændre frekvensen.'],
+  krumtap: ['Krumtap og plejlstang', 'Gør drejningen om til frem- og tilbagegående bevægelse af stemplet. Bunden af akslen dypper i olien og pumper olien op til lejerne, når akslen drejer.'],
+  stempel: ['Stempel og cylinder', 'Stemplet suger gas ind, når det går tilbage, og presser den ud gennem ventilpladen, når det går frem. Væske kan ikke presses sammen, så væske i cylinderen giver væskeslag, der kan ødelægge ventiler og plejlstang.'],
+  ventil: ['Ventilplade', 'Indeholder sugeventil og trykventil (tynde stållameller), som åbner og lukker af trykforskellen.'],
+  lyd: ['Lyddæmper (trykside)', 'Det gulmalede kammer på den skårne model. Det dæmper trykstødene fra stemplet, før gassen går ud i trykrøret.'],
+  spiral: ['Trykrørsspiral', 'Et fleksibelt rør fra pumpen ud gennem kappen. Spiralen tillader, at pumpen bevæger sig i fjedrene.'],
+  fjeder: ['Fjederophæng', 'Motor og pumpe hænger i tre fjedre, så vibrationerne ikke går ud i kappen og rørene.'],
+  sump: ['Oliesump', 'Olien i bunden af kappen smører lejer, krumtap og stempel. På kompressor 1 holdes niveauet af OM3-regulatoren, som sidder i skueglashullet.', '../index.html#om3', 'OM3 i rundturen'],
+  skueglas: ['Skueglas', 'Her kan olieniveauet ses. Niveauet skal være mellem ¼ og ¾ af glasset, mens kompressoren kører.'],
+  sug: ['Sugestuds', 'Sugegassen kommer ind i kappen og strømmer forbi motoren, før den suges ind i cylinderen.'],
+  tryk: ['Trykstuds', 'Den varme trykgas forlader kompressoren og går til olieudskilleren (–R35).', 'olieudskiller-3d.html', 'Olieudskilleren i 3D']
+};
+var V = H2D.start({dele:DELE, kamera:[.62,.42,.9], maal:[0,.24,0], snitMaks:.17});
+var S=V.S, M={
+  kappe: V.mat('#efece6',{r:.55,klip:1}), roed: V.mat('#c62828',{r:.5}), cu: V.mat('#b8692e',{m:.8,r:.35}), staal: V.mat('#b9c2c9',{m:.85,r:.3}),
+  stoeb: V.mat('#8e979e',{m:.6,r:.5}), gul: V.mat('#e0a81e',{r:.45}), blaa: V.mat('#2f6fb8',{r:.45}), olie: V.mat('#8B5A2B',{r:.2,klip:1}),
+  glas: V.mat('#cfe6ee',{m:.2,r:.05,t:.6}), fjeder: V.mat('#9c6b3c',{m:.8,r:.35})
+};
+// kappe
+var p=[]; for(var a=0;a<=10;a++){ var t=a/10*Math.PI/2; p.push(new THREE.Vector2(Math.sin(t)*.16, .12-Math.cos(t)*.06)); }
+for(a=0;a<=10;a++){ t=a/10*Math.PI/2; p.push(new THREE.Vector2(Math.cos(t)*.16, .46+Math.sin(t)*.09)); }
+var kappe=V.mesh(new THREE.LatheGeometry(p,64), M.kappe); S.add(V.del(kappe,'kappe',[.17,.5,0]));
+[[.09,.09],[-.09,.09],[.09,-.09],[-.09,-.09]].forEach(function(f){ S.add(V.mesh(new THREE.BoxGeometry(.07,.008,.07), V.mat('#e6e3dc',{r:.6}), [f[0]*1.25,.004,f[1]*1.25])); S.add(V.mesh(new THREE.CylinderGeometry(.012,.02,.06,12), V.mat('#e6e3dc',{r:.6}), [f[0],.035,f[1]])); });
+// motor
+var statorP=[new THREE.Vector2(.065,.3),new THREE.Vector2(.125,.3),new THREE.Vector2(.125,.44),new THREE.Vector2(.065,.44),new THREE.Vector2(.065,.3)];
+var stator=V.mesh(new THREE.LatheGeometry(statorP,48), M.roed); S.add(V.del(stator,'stator',[-.1,.47,0]));
+[.29,.45].forEach(function(y){ var w=V.mesh(new THREE.TorusGeometry(.095,.018,10,40), M.cu, [0,y,0], [Math.PI/2,0,0]); S.add(V.del(w,'stator')); });
+var aksel=new THREE.Group(); S.add(aksel);
+aksel.add(V.mesh(new THREE.CylinderGeometry(.058,.058,.14,32), M.staal, [0,.37,0]));
+aksel.add(V.mesh(new THREE.BoxGeometry(.02,.141,.118), V.mat('#6f7880',{m:.8,r:.3}), [0,.37,0])); // markering så rotationen ses
+aksel.add(V.mesh(new THREE.CylinderGeometry(.016,.016,.3,16), M.staal, [0,.27,0]));
+V.del(aksel,'rotor',[.0,.48,0]);
+var tap=V.mesh(new THREE.CylinderGeometry(.012,.012,.03,16), M.staal); S.add(V.del(tap,'krumtap'));
+// blok og cylinder (vandret langs +x)
+var blok=V.mesh(new THREE.BoxGeometry(.22,.04,.16), M.stoeb, [.02,.25,0]); S.add(V.del(blok,'fjeder'));
+var cyl=V.mesh(new THREE.CylinderGeometry(.03,.03,.08,24,1,true), M.stoeb, [.11,.2,0], [0,0,Math.PI/2]); cyl.material=V.mat('#8e979e',{m:.6,r:.5}); cyl.material.side=THREE.DoubleSide; S.add(V.del(cyl,'stempel',[.11,.15,.04]));
+var stempel=V.mesh(new THREE.CylinderGeometry(.027,.027,.03,24), V.mat('#d6dde2',{m:.9,r:.25}), [.1,.2,0], [0,0,Math.PI/2]); S.add(V.del(stempel,'stempel'));
+var plejl=V.mesh(new THREE.BoxGeometry(1,.01,.012), M.staal); S.add(V.del(plejl,'krumtap',[.03,.23,0]));
+var ventil=V.mesh(new THREE.CylinderGeometry(.036,.036,.008,24), V.mat('#5b646b',{m:.7,r:.4}), [.153,.2,0], [0,0,Math.PI/2]); S.add(V.del(ventil,'ventil',[.16,.25,0]));
+var lyd=V.mesh(new THREE.CylinderGeometry(.03,.03,.09,20), M.gul, [.13,.2,-.08], [Math.PI/2,0,0]); S.add(V.del(lyd,'lyd',[.14,.25,-.1]));
+// trykspiral: fra lyddæmper rundt i bunden og ud til trykstudsen
+var spPts=[[.13,.2,-.125],[.12,.16,-.13]]; for(var i=0;i<=60;i++){ var v=i/60*Math.PI*3.2+Math.PI*1.3; spPts.push([Math.cos(v)*.1, .15-i*.0008, Math.sin(v)*.1]); }
+spPts.push([-.12,.12,-.02],[-.155,.13,0],[-.22,.13,0]);
+var spiral=V.roer(spPts,.006,V.mat('#ddd',{m:.5,r:.4})); S.add(V.del(spiral,'spiral',[.0,.12,.12]));
+S.add(V.del(V.roer([[-.22,.13,0],[-.32,.13,0]],.009,M.cu),'tryk',[-.3,.17,0]));
+S.add(V.del(V.roer([[.32,.4,0],[.2,.4,0],[.15,.4,0]],.011,M.cu),'sug',[.3,.44,0]));
+// fjedre
+function fjeder(x,z){ var pts=[]; for(var i=0;i<=80;i++){ var v=i/80*Math.PI*14; pts.push([x+Math.cos(v)*.014, .1+i/80*.13, z+Math.sin(v)*.014]); } return V.roer(pts,.003,M.fjeder); }
+[[.1,.06],[-.1,.06],[0,-.11]].forEach(function(f){ S.add(V.del(fjeder(f[0],f[1]),'fjeder',f[0]>0?[f[0]+.03,.16,f[1]]:null)); });
+// oliesump og skueglas
+var sump=V.mesh(new THREE.CylinderGeometry(.15,.13,1,48), M.olie, [0,.08,0]); S.add(V.del(sump,'sump',[-.12,.07,.1]));
+var glas=V.mesh(new THREE.CylinderGeometry(.022,.022,.012,24), M.glas, [0,.1,-.163], [Math.PI/2,0,0]); S.add(V.del(glas,'skueglas',[0,.06,-.18]));
+S.add(V.mesh(new THREE.TorusGeometry(.024,.006,10,24), M.staal, [0,.1,-.165]));
+
+function kurve(p){ return new THREE.CatmullRomCurve3(p.map(function(x){return new THREE.Vector3().fromArray(x);})); }
+var sugVej=kurve([[.32,.4,0],[.15,.4,0],[.135,.42,.04],[.09,.47,.08],[-.05,.5,.1],[-.13,.42,.06],[-.13,.3,.04],[-.08,.24,.09],[.05,.22,.06],[.09,.2,.02],[.11,.2,0]]);
+var sug=V.stroem(sugVej,'#1F5FA8',60,.006,.2);
+var trykVej=kurve(spPts.map(function(p){return p;}).concat([[-.32,.13,0]]));
+trykVej.points.unshift(new THREE.Vector3(.155,.2,0), new THREE.Vector3(.14,.2,-.05));
+var tryk=V.stroem(trykVej,'#D62828',50,.006,.3);
+var vaeske=V.stroem(sugVej,'#E58A00',18,.007,.2); vaeske.aktiv=0;
+var olieOp=V.stroem(kurve([[0,.09,0],[0,.2,0],[0,.36,0],[.01,.44,0]]),'#8B5A2B',10,.005,.12);
+
+var sit='normal', hz=50, olieN=.6, vinkel=0;
+var FORKL={
+  normal:'Kompressor 1 kører på VLT\'en. Skiltet siger OBS 35–60 Hz: Under 35 Hz er gasstrømmen for lille til at køle motoren og smøringen for dårlig. Over 60 Hz kører den hurtigere, end den er bygget til.',
+  sc15:'Kompressor 2 og 3 (SC15/15G) er 1-fasede og kører altid med fast omdrejningstal. VLT\'en kobler dem til og fra med sine relæer (kaskaderegulering), når kompressor 1 ikke kan følge med.',
+  olie:'Olieniveauet er for lavt. Krumtapakslen pumper luft og skum i stedet for olie, og lejer og stempel slides. Tjek oliereturneringen: olieudskiller, –R31, reservoiret og OM3.',
+  vaeske:'Der kommer væske med sugegassen (overhedningen er væk). Væsken blander sig med olien, så den skummer og bliver tynd, og hvis der kommer væske ind i cylinderen, giver det væskeslag. Tjek AKV-ventilerne og overhedningen, og se, om sugeakkumulatoren er fuld.'
+};
+function $(i){ return document.getElementById(i); }
+$('hz').oninput=function(){ hz=+this.value; };
+document.querySelectorAll('[data-sit]').forEach(function(b){ b.onclick=function(){
+  sit=b.dataset.sit; document.querySelectorAll('[data-sit]').forEach(function(x){x.setAttribute('aria-pressed', x===b);});
+  if(sit==='sc15'){ hz=50; $('hz').value=50; } $('hz').disabled = sit==='sc15';
+  if(sit==='olie') olieN=Math.min(olieN,.4); if(sit==='normal' || sit==='sc15') olieN=Math.max(olieN,.55);
+  $('forkl').textContent=FORKL[sit]; }; });
+$('forkl').textContent=FORKL.normal;
+$('snit').dispatchEvent(new Event('input'));
+
+var r=.014, L=.075, cx=0, cy=.2;
+V.loop(function(dt,t){
+  var f=hz/50;
+  vinkel += dt*f*2*Math.PI*1.1;
+  aksel.rotation.y = -vinkel;
+  var px=r*Math.cos(vinkel), pz=r*Math.sin(vinkel);
+  tap.position.set(px,cy,pz);
+  var sx = px + Math.sqrt(L*L - pz*pz);
+  stempel.position.set(sx+.035,cy,0);
+  var mid=new THREE.Vector3((px+sx+.02)/2,cy,pz/2); plejl.position.copy(mid);
+  plejl.scale.x=Math.hypot(sx+.02-px,pz); plejl.rotation.y=Math.atan2(pz, sx+.02-px);
+  // olie
+  if(sit==='olie') olieN=Math.max(.08, olieN-.05*dt);
+  var hS=.015+olieN*.06; sump.scale.y=hS; sump.position.y=.065+hS/2;
+  M.olie.color.set(sit==='vaeske' ? '#b07a3a' : '#8B5A2B');
+  // strømning
+  var vis=V.visFlow && hz>0;
+  sug.synlig=vis; tryk.synlig=vis; olieOp.synlig=vis && olieN>.2; vaeske.synlig=vis;
+  sug.v=.2*f; tryk.v=.3*f; vaeske.v=.2*f; olieOp.v=.12*f; vaeske.aktiv = sit==='vaeske'?1:0;
+  // tal
+  $('hzTal').textContent=hz+' Hz'; $('rpm').textContent=Math.round(hz*58)+' omd/min';
+  $('kap').textContent=Math.round(f*100)+' %'; $('kapBar').style.width=Math.min(100,f/1.4*100)+'%';
+  $('olieTal').textContent=Math.round(olieN*100)+' %'; $('olieBar').style.width=(olieN*100)+'%';
+  if(hz===0) V.status('Stoppet');
+  else if(sit==='olie' && olieN<.25) V.status('ALARM: For lidt olie. Lejerne smøres ikke!', true);
+  else if(sit==='olie') V.status('Olieniveauet falder', true);
+  else if(sit==='vaeske') V.status('Væske i suget: risiko for væskeslag og olieskum', true);
+  else if(hz<35) V.status('Under 35 Hz: For lidt køling af motoren og for dårlig smøring', true);
+  else if(hz>60) V.status('Over 60 Hz: Uden for kompressorens område', true);
+  else V.status(sit==='sc15' ? 'Kompressor 2/3: fast 50 Hz (2900 omd/min)' : 'Normal drift på VLT');
+});
+})();
+</script>
+</body>
+</html>

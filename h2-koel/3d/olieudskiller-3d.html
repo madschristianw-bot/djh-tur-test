@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olieudskiller og oliereturnering i 3D – H2 køl</title>
+<link rel="stylesheet" href="faelles.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Olieudskiller og oliereturnering i 3D<span>Henry S-5582 (–R35) · KP 77 (–R36) styrer magnetventil –R31 · oliereservoir SH-9109 (–R29) · OM3 på kompressorerne</span></h1>
+  <a class="back" href="../index.html#olieudskiller">← Tilbage til rundturen</a>
+</header>
+<div class="rum">
+  <div class="scene" id="scene"><canvas id="c3d" aria-label="3D-model af olieudskilleren og oliereturneringen. Træk for at dreje, knib eller rul for at zoome."></canvas>
+    <div class="status" id="status"></div>
+    <div class="hint">Træk: drej · knib/rul: zoom · tryk på en del: forklaring</div></div>
+  <aside>
+    <div class="panel" id="del"><h3>Tryk på en del</h3><p class="tekst">Følg olien fra trykgassen, ned i udskilleren, gennem svømmerventilen og magnetventilen –R31, til reservoiret og videre ud til kompressorerne.</p></div>
+    <div class="panel ctrl">
+      <h3>Situation</h3>
+      <div class="rk" style="margin-top:0">
+        <button type="button" data-sit="normal" aria-pressed="true">Normal drift</button>
+        <button type="button" data-sit="kold">Kold start</button>
+        <button type="button" data-sit="r31" class="fejl">–R31 åbner ikke</button>
+        <button type="button" data-sit="svoemmer" class="fejl">Svømmer hænger åben</button>
+      </div>
+      <div class="mr"><span>Udskillerens temperatur (KP 77)</span><b id="tTal"></b></div><div class="bar"><i id="tBar" style="background:#D62828"></i></div>
+      <div class="mr"><span>Olie i udskilleren</span><b id="sTal"></b></div><div class="bar"><i id="sBar"></i></div>
+      <div class="mr"><span>Olie i reservoiret</span><b id="rTal"></b></div><div class="bar"><i id="rBar"></i></div>
+      <div class="mr"><span>Magnetventil –R31</span><b id="r31Tal"></b></div>
+      <p class="tekst" id="forkl"></p>
+      <div class="legend"><span><i style="background:#D62828"></i>trykgas</span><span><i style="background:#8B5A2B"></i>olie</span><span><i style="background:#E58A00"></i>kondenseret kølemiddel</span></div>
+    </div>
+    <div class="panel ctrl">
+      <h3>Se ind</h3>
+      <label for="snit">Snit: skær beholderne igennem</label><input id="snit" type="range" min="0" max="100" value="55">
+      <div class="rk">
+        <button type="button" id="play" aria-pressed="true">Pause</button>
+        <button type="button" id="flowBtn" aria-pressed="true">Vis strømning</button>
+        <button type="button" id="navnBtn" aria-pressed="false">Navne</button>
+      </div>
+      <label for="fart">Tempo (tiden er sat op)</label><input id="fart" type="range" min="25" max="400" value="100">
+    </div>
+    <div class="panel"><h3>Sammenlign</h3><p class="tekst">CO₂-anlægget i test-turen har samme princip, men med en optisk niveauføler (I-661) og magnetventil V-661 i stedet for svømmer og termostat, og COM 20C i stedet for OM3. <a href="../../3D/olieudskiller-3d.html">Se CO₂-anlæggets oliesystem i 3D →</a></p></div>
+    <p class="kilde">Modellen er forenklet og ikke målfast. Komponentnumre fra rørdiagrammet «H2 anlæg 2017». Tiden går hurtigere end i virkeligheden.</p>
+  </aside>
+</div>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="faelles.js"></script>
+<script>
+(function(){
+var DELE = {
+  uds: ['Olieudskiller –R35 (Henry S-5582)', 'Sidder i trykgasledningen efter kompressorerne og før kondensatoren. MWP 31 bar, 2,1 liter, 1/2″ (12 mm). Den skal forfyldes med olie inden opstart, ellers kan svømmeren ikke lukke tæt.', '../index.html#olieudskillerskilt', 'Typeskiltet i rundturen'],
+  net: ['Trådnet (demister)', 'Trykgassen bremses og skifter retning. Oliedråberne rammer nettet, samles og drypper ned i bunden.'],
+  svoem: ['Svømmer og nåleventil', 'Svømmeren løfter sig, når der står olie nok i bunden, og åbner nåleventilen til olieudløbet. Når olien er presset ud, synker den og lukker, før der slipper trykgas med.', '../index.html#modelolieudskiller', 'Se den skårne udskiller'],
+  kp77: ['Termostat KP 77 (–R36, TC)', 'Føleren ligger på udskilleren. Termostaten slutter først, når udskilleren er varm (her 40 °C). Så holdes –R31 lukket ved kold start, hvor der kan kondensere kølemiddel i udskilleren, og det kølemiddel skal ikke sendes med olien til reservoiret.', '../index.html#olieudskiller', 'KP 77 i rundturen'],
+  kapillar: ['Kapillarrør og føler', 'Termostatens føler, spændt fast mod udskillerens væg under isoleringen.'],
+  r31: ['Magnetventil –R31', 'Danfoss-magnetventil i olieretur-ledningen. Den får spænding gennem KP 77 og åbner, når udskilleren er varm.'],
+  res: ['Oliereservoir –R29 (Henry SH-9109)', '7 liter, MWP 40 bar. Det samler olien og har et lidt højere tryk end krumtaphusene, så olien kan løbe ud til OM3-regulatorerne.', '../index.html#oliereservoir', 'Typeskiltet i rundturen'],
+  r24: ['Differenstrykventil –R24 (PDC)', 'Udlufter reservoiret til sugeledningen og holder et fast overtryk i reservoiret i forhold til sugetrykket.'],
+  om3: ['Olieniveauregulator OM3 (–Q1/–Q2)', 'Sidder i kompressorens skueglashul. Når niveauet falder, åbner den og lukker olie ind fra reservoiret (gennem magnetventilerne –R16/–R17).', '../index.html#om3', 'OM3 i rundturen'],
+  trykind: ['Trykgas fra kompressorerne', 'Varm trykgas med lidt olie i form af tåge og dråber.'],
+  trykud: ['Trykgas til kondensatoren (–R37)', 'Næsten olieren gas går videre til kondensatoren.'],
+  olie: ['Olie i bunden', 'Den udskilte olie. Når niveauet når svømmeren, åbner den.']
+};
+var V = H2D.start({dele:DELE, kamera:[.45,1.05,2.25], maal:[.38,.3,0], snitMaks:.12});
+var S=V.S, M={
+  uds: V.mat('#2f63b8',{m:.35,r:.35,klip:1}), res: V.mat('#2f63b8',{m:.35,r:.35,klip:1}), staal: V.mat('#c3ccd3',{m:.85,r:.3}),
+  cu: V.mat('#b8692e',{m:.8,r:.35}), net: new THREE.MeshStandardMaterial({color:'#aab4bc', metalness:.8, roughness:.4, wireframe:true}),
+  hvid: V.mat('#eceae4',{r:.6}), spole: V.mat('#2a72c8',{r:.4}), olie: V.mat('#8B5A2B',{r:.25,klip:1}), olieR: V.mat('#8B5A2B',{r:.25,klip:1}),
+  sort: V.mat('#1b2229',{r:.7}), kap: V.mat('#d9dde0',{m:.9,r:.25}), komp: V.mat('#1b2229',{r:.55})
+};
+function lathe(r,y0,y1,m){ var p=[]; for(var a=0;a<=8;a++){ var t=a/8*Math.PI/2; p.push(new THREE.Vector2(Math.sin(t)*r, y0-Math.cos(t)*r*.5)); }
+  for(a=0;a<=8;a++){ t=a/8*Math.PI/2; p.push(new THREE.Vector2(Math.cos(t)*r, y1+Math.sin(t)*r*.5)); } return V.mesh(new THREE.LatheGeometry(p,48), m); }
+// udskiller
+var uds=lathe(.08,.14,.5,M.uds); S.add(V.del(uds,'uds',[-.1,.55,0]));
+S.add(V.del(V.roer([[-.5,.62,0],[-.1,.62,0],[0,.62,0],[0,.55,0],[0,.38,0]],.012,M.cu),'trykind',[-.4,.66,0]));
+S.add(V.del(V.roer([[.03,.54,0],[.03,.6,0],[.08,.66,0],[.3,.7,0]],.012,M.cu),'trykud',[.25,.74,0]));
+var net1=V.mesh(new THREE.ConeGeometry(.065,.16,20,4,true), M.net, [0,.38,0], [Math.PI,0,0]); S.add(V.del(net1,'net',[.09,.4,.0]));
+var olie=V.mesh(new THREE.CylinderGeometry(.075,.075,1,40), M.olie, [0,.14,0]); S.add(V.del(olie,'olie'));
+// svømmer på arm, nåleventil i bunden
+var arm=new THREE.Group(); arm.position.set(-.05,.17,0); S.add(arm);
+arm.add(V.mesh(new THREE.BoxGeometry(.09,.006,.008), M.staal, [.045,0,0]));
+var kugle=V.mesh(new THREE.SphereGeometry(.028,24,16), M.staal, [.09,0,0]); arm.add(kugle); V.del(arm,'svoem',[.07,.2,0]);
+var naal=V.mesh(new THREE.CylinderGeometry(.006,.003,.03,12), M.staal, [0,.09,0]); S.add(V.del(naal,'svoem'));
+// termostat KP 77 med kapillar
+var kp=V.mesh(new THREE.BoxGeometry(.1,.11,.05), M.hvid, [-.35,.48,0]); S.add(V.del(kp,'kp77',[-.35,.56,0]));
+S.add(V.mesh(new THREE.CylinderGeometry(.018,.018,.02,16), V.mat('#888',{r:.5}), [-.35,.545,0]));
+S.add(V.del(V.roer([[-.35,.42,0],[-.34,.3,.02],[-.2,.26,.06],[-.08,.28,.06],[-.075,.3,.05]],.003,M.kap),'kapillar',[-.22,.22,.06]));
+// olieretur: bund → –R31 → reservoir
+S.add(V.del(V.roer([[0,.08,0],[0,.03,0],[.05,.02,0],[.25,.02,0]],.006,M.cu),'olie'));
+var r31=new THREE.Group(); r31.position.set(.3,.03,0); S.add(r31);
+r31.add(V.mesh(new THREE.BoxGeometry(.06,.03,.03), V.mat('#b08d57',{m:.7,r:.35}), [0,0,0]));
+r31.add(V.mesh(new THREE.BoxGeometry(.045,.05,.045), M.spole, [0,.04,0]));
+V.del(r31,'r31',[.3,.12,0]);
+S.add(V.del(V.roer([[.33,.02,0],[.5,.02,0],[.55,.05,0],[.58,.7,0],[.62,.74,0],[.7,.72,0],[.7,.66,0]],.006,M.cu),'olie'));
+var res=lathe(.07,.12,.62,M.res); res.position.x=.7; S.add(V.del(res,'res',[.8,.75,0]));
+var resOlie=V.mesh(new THREE.CylinderGeometry(.066,.066,1,40), M.olieR, [.7,.1,0]); S.add(V.del(resOlie,'res'));
+// udluftning til sug via R24
+S.add(V.del(V.roer([[.72,.66,0],[.72,.78,0],[.9,.8,0],[1.05,.8,0]],.005,M.cu),'r24'));
+var r24=V.mesh(new THREE.CylinderGeometry(.02,.02,.06,16), V.mat('#b08d57',{m:.7,r:.35}), [.95,.8,0], [0,0,Math.PI/2]); S.add(V.del(r24,'r24',[.95,.85,0]));
+// reservoir → kompressor (OM3)
+S.add(V.del(V.roer([[.7,.05,0],[.7,.02,0],[.8,.02,0],[1.05,.02,0],[1.1,.05,0]],.006,M.cu),'om3'));
+var komp=V.mesh(new THREE.SphereGeometry(.12,32,20), M.komp, [1.25,.12,0]); komp.scale.set(1,.85,1); S.add(V.del(komp,'om3'));
+var om3=V.mesh(new THREE.BoxGeometry(.06,.05,.05), M.staal, [1.12,.07,0]); S.add(V.del(om3,'om3',[1.12,.16,0]));
+
+function kurve(p){ return new THREE.CatmullRomCurve3(p.map(function(x){return new THREE.Vector3().fromArray(x);})); }
+var gasInd=V.stroem(kurve([[-.5,.62,0],[0,.62,0],[0,.38,0],[.04,.3,.02],[.05,.45,.03],[.03,.55,0],[.08,.66,0],[.3,.7,0]]),'#D62828',70,.007,.3);
+var draaber=V.stroem(kurve([[-.02,.34,.02],[-.03,.25,.03],[-.03,.15,.03]]),'#8B5A2B',12,.006,.08);
+var oliRet=V.stroem(kurve([[0,.08,0],[0,.03,0],[.05,.02,0],[.5,.02,0],[.55,.05,0],[.58,.7,0],[.62,.74,0],[.7,.72,0],[.7,.6,0]]),'#8B5A2B',30,.006,.18);
+var gasRet=V.stroem(kurve([[0,.08,0],[0,.03,0],[.05,.02,0],[.5,.02,0],[.55,.05,0],[.58,.7,0],[.62,.74,0],[.7,.72,0],[.7,.6,0]]),'#D62828',30,.006,.35);
+var kond=V.stroem(kurve([[.05,.45,.03],[.05,.3,.03],[.05,.14,.03]]),'#E58A00',10,.006,.07);
+var tilKomp=V.stroem(kurve([[.7,.05,0],[.7,.02,0],[.8,.02,0],[1.05,.02,0],[1.1,.05,0]]),'#8B5A2B',14,.006,.1);
+var udluft=V.stroem(kurve([[.72,.66,0],[.72,.78,0],[.9,.8,0],[1.05,.8,0]]),'#D62828',10,.005,.3);
+
+var sit='normal', T=65, sep=.3, resv=.55, kompOlie=.6;
+var FORKL={
+  normal:'Udskilleren er varm, så KP 77 holder –R31 åben. Svømmeren åbner, når der står olie nok, og olien presses af trykgassen over i reservoiret og videre til OM3-regulatorerne.',
+  kold:'Anlægget starter koldt. Kølemiddel kan kondensere i den kolde udskiller. KP 77 holder –R31 lukket, til udskilleren er over 40 °C, så der ikke sendes flydende kølemiddel til reservoiret. Imens samles olien i udskilleren.',
+  r31:'Spolen på –R31 er defekt, eller KP 77 slutter ikke. Olien bliver i udskilleren, og når den er fuld, går olien med trykgassen ud i kondensatoren. Reservoiret tømmes, og til sidst mangler kompressorerne olie. Tjek spænding på spolen og termostatens indstilling.',
+  svoemmer:'Svømmeren hænger i åben stilling (snavs eller en udskiller, der ikke blev forfyldt). Når olien er presset ud, fortsætter varm trykgas over i reservoiret. Reservoirtrykket stiger, –R24 blæser gas til suget, og det koster kapacitet og opvarmer sugegassen. Røret til reservoiret er varmt hele tiden.'
+};
+document.querySelectorAll('[data-sit]').forEach(function(b){ b.onclick=function(){
+  sit=b.dataset.sit; document.querySelectorAll('[data-sit]').forEach(function(x){x.setAttribute('aria-pressed', x===b);});
+  if(sit==='kold'){ T=15; sep=.2; } if(sit==='normal'){ T=65; }
+  document.getElementById('forkl').textContent=FORKL[sit]; }; });
+document.getElementById('forkl').textContent=FORKL.normal;
+document.getElementById('snit').dispatchEvent(new Event('input'));
+function $(i){ return document.getElementById(i); }
+
+V.loop(function(dt,t){
+  var maal = sit==='kold' ? 70 : 65; T += (maal-T)*.06*dt; if(sit==='kold') T=Math.min(70,T+2.2*dt);
+  var r31aaben = T>40 && sit!=='r31';
+  var svoemAaben = sit==='svoemmer' ? true : sep>.45;
+  var oliestroem = (svoemAaben && r31aaben && sep>.05) ? .18 : 0;
+  var gasstroem = sit==='svoemmer' && r31aaben && sep<=.08;
+  sep = Math.max(.04, Math.min(1, sep + (.05 - oliestroem)*dt));
+  var overloeb = sep>=.98;
+  resv = Math.max(0, Math.min(1, resv + (oliestroem*.6 - .03)*dt));
+  // geometri
+  var hS=.02+sep*.3; olie.scale.y=hS; olie.position.y=.13+hS/2; arm.position.y=.13+hS-.01;
+  arm.rotation.z = svoemAaben ? .25 : -.05; naal.position.y = svoemAaben ? .105 : .09;
+  var hR=resv*.46; resOlie.visible=hR>.003; resOlie.scale.y=Math.max(.001,hR); resOlie.position.y=.12+hR/2;
+  r31.children[1].material.emissive=new THREE.Color('#2a72c8'); r31.children[1].material.emissiveIntensity = r31aaben?.6:0;
+  // strømning
+  var f=V.visFlow; [gasInd,draaber,oliRet,gasRet,kond,tilKomp,udluft].forEach(function(s){ s.synlig=f; });
+  draaber.aktiv=1; oliRet.aktiv = oliestroem>0 ? 1:0; gasRet.aktiv = gasstroem?1:0; udluft.aktiv = gasstroem?1:.15;
+  kond.aktiv = T<35 ? 1:0; tilKomp.aktiv = resv>.02?1:0;
+  // tal og status
+  $('tTal').textContent=Math.round(T)+' °C'; $('tBar').style.width=Math.min(100,T/80*100)+'%';
+  $('sTal').textContent=Math.round(sep*100)+' %'; $('sBar').style.width=(sep*100)+'%';
+  $('rTal').textContent=Math.round(resv*100)+' %'; $('rBar').style.width=(resv*100)+'%';
+  $('r31Tal').textContent = r31aaben ? 'åben' : (sit==='r31' ? 'lukket (fejl)' : 'lukket (KP 77: for koldt)');
+  if(overloeb) V.status('ALARM: Udskilleren er fuld. Olien går ud i kondensatoren!', true);
+  else if(resv<.1) V.status('Reservoiret er næsten tomt: kompressorerne får snart for lidt olie', true);
+  else if(gasstroem) V.status('Varm trykgas løber til reservoiret: svømmeren lukker ikke', true);
+  else if(!r31aaben && sit==='kold') V.status('Kold start: KP 77 holder –R31 lukket ('+Math.round(T)+' °C)');
+  else if(sit==='svoemmer') V.status('Svømmeren står åben: olien løber ud, og snart følger trykgassen med', true);
+  else if(sit==='r31') V.status('–R31 er lukket: olien samles i udskilleren', true);
+  else V.status('Normal drift: olien kommer retur');
+});
+})();
+</script>
+</body>
+</html>

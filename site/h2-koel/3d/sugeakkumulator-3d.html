@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sugeakkumulatoren i 3D – H2 køl</title>
+<link rel="stylesheet" href="faelles.css">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Sugeakkumulatoren i 3D<span>Henry S-7045 (–R5) · 1,6 liter · U-rør med oliereturhul · H2 køl, station 4</span></h1>
+  <a class="back" href="../index.html#sugeakkumulator">← Tilbage til rundturen</a>
+</header>
+<div class="rum">
+  <div class="scene" id="scene"><canvas id="c3d" aria-label="3D-model af sugeakkumulatoren. Træk for at dreje, knib eller rul for at zoome."></canvas>
+    <div class="status" id="status">Normal drift: tør sugegas</div>
+    <div class="hint">Træk: drej · knib/rul: zoom · tryk på en del: forklaring</div></div>
+  <aside>
+    <div class="panel" id="del"><h3>Tryk på en del</h3><p class="tekst">Skær beholderen op med skyderen «Snit», og se, hvordan U-røret kun tager gas fra toppen.</p></div>
+    <div class="panel ctrl">
+      <h3>Situation</h3>
+      <div class="rk" style="margin-top:0">
+        <button type="button" data-sit="normal" aria-pressed="true">Normal drift</button>
+        <button type="button" data-sit="slag">Væske fra fordamperen</button>
+        <button type="button" data-sit="hul" class="fejl">Oliehul tilstoppet</button>
+      </div>
+      <div class="mr"><span>Væske og olie i bunden</span><b id="nivTal"></b></div><div class="bar"><i id="nivBar"></i></div>
+      <div class="mr"><span>Heraf olie</span><b id="olieTal"></b></div><div class="bar"><i id="olieBar"></i></div>
+      <p class="tekst" id="forkl"></p>
+      <div class="legend"><span><i style="background:#1F5FA8"></i>sugegas</span><span><i style="background:#E58A00"></i>flydende kølemiddel</span><span><i style="background:#8B5A2B"></i>olie</span></div>
+    </div>
+    <div class="panel ctrl">
+      <h3>Se ind</h3>
+      <label for="snit">Snit: skær beholderen igennem</label><input id="snit" type="range" min="0" max="100" value="55">
+      <div class="rk">
+        <button type="button" id="play" aria-pressed="true">Pause</button>
+        <button type="button" id="flowBtn" aria-pressed="true">Vis strømning</button>
+        <button type="button" id="navnBtn" aria-pressed="false">Navne</button>
+      </div>
+      <label for="fart">Tempo</label><input id="fart" type="range" min="25" max="400" value="100">
+    </div>
+    <p class="kilde">Modellen er forenklet og ikke målfast. Data fra typeskiltet på anlægget. Se også den skårne akkumulator i rundturen.</p>
+  </aside>
+</div>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="faelles.js"></script>
+<script>
+(function(){
+var DELE = {
+  beh: ['Beholder (S-7045)', 'Stålbeholder på sugeledningen mellem fordamperne og kompressorerne. 1,6 liter, MWP 31 bar (10 bar ved −25 °C), 5/8″ (16 mm) loddestudse. Den er sidste værn mod væskeslag.', '../index.html#sugeakkumulator', 'Typeskiltet i rundturen'],
+  ind: ['Indløb fra fordamperne', 'Sugegassen kommer ind fra siden af toppen. Hvis der er dråber med, falder de ned i bunden, fordi hastigheden falder i den store beholder.'],
+  ud: ['Udløb til kompressorerne', 'Gassen forlader akkumulatoren gennem U-røret, som munder ud i toppen, hvor der kun er gas.'],
+  u: ['U-rør', 'Røret går fra udløbet ned til bunden og op igen. Det åbner sig øverst i beholderen, så det kun suger gas. Væsken bliver liggende og fordamper langsomt.'],
+  hul: ['Oliereturhul', 'Et lille hul i bunden af U\'et. Gashastigheden i U-røret suger en lille strøm af olie (og lidt væske) med op til kompressorerne. Uden hullet ville olien samle sig i akkumulatoren, og kompressorerne ville mangle olie.'],
+  pool: ['Væske og olie i bunden', 'Her samles flydende kølemiddel og olie. Kølemidlet fordamper efterhånden, mens olien suges med gennem hullet.'],
+  isol: ['Isolering', 'Akkumulatoren er isoleret ligesom sugeledningen. Hvis den er kold, rimet eller dugget langt op, er det et tegn på, at der ligger væske i den.']
+};
+var V = H2D.start({dele:DELE, kamera:[.75,.7,1.05], maal:[0,.33,0], snitMaks:.14});
+var S=V.S, M={
+  beh: V.mat('#2f63b8',{m:.35,r:.35,klip:1}), staal: V.mat('#c3ccd3',{m:.85,r:.3}), cu: V.mat('#b8692e',{m:.8,r:.35}),
+  roerK: V.mat('#9aa6b0',{m:.6,r:.35,t:.45}), isol: V.mat('#262b30',{r:.9,klip:1,t:.98}),
+  vaeske: V.mat('#E58A00',{r:.2,klip:1}), olie: V.mat('#8B5A2B',{r:.25,klip:1}), hul: V.mat('#111',{r:.5})
+};
+// beholder: lathe-profil (cylinder med kuplede ender)
+var prof=[], R0=.1, H0=.08, H1=.56;
+for(var a=0;a<=8;a++){ var t=a/8*Math.PI/2; prof.push(new THREE.Vector2(Math.sin(t)*R0, H0-Math.cos(t)*.05)); }
+for(var a=0;a<=8;a++){ var t=a/8*Math.PI/2; prof.push(new THREE.Vector2(Math.cos(t)*R0, H1+Math.sin(t)*.05)); }
+var beh=V.mesh(new THREE.LatheGeometry(prof,48), M.beh); S.add(V.del(beh,'beh',[R0+.02,.45,0]));
+// fod
+S.add(V.mesh(new THREE.CylinderGeometry(.07,.08,.03,32), M.staal, [0,.015,0]));
+// isoleringskappe (nederste del, som på anlægget)
+var isol=V.mesh(new THREE.CylinderGeometry(R0+.025,R0+.025,.3,48,1,true), M.isol, [0,.2,0]); S.add(V.del(isol,'isol',[-R0-.03,.12,0]));
+// indløb
+var ind=V.roer([[-.45,.62,0],[-.15,.62,0],[-.075,.62,0],[-.07,.6,0]], .011, M.cu); S.add(V.del(ind,'ind',[-.35,.66,0]));
+// U-rør: udløb i toppen (x=+.04) → ned → bue → op → åbning i toppen (x=-.0?)
+var uPts=[[.45,.66,0],[.12,.66,0],[.045,.64,0],[.045,.5,0],[.045,.2,0],[.045,.13,0],[.02,.1,0],[-.02,.1,0],[-.045,.13,0],[-.045,.2,0],[-.045,.5,0],[-.045,.555,0]];
+var uRoer=V.roer(uPts.slice(3), .01, M.roerK); S.add(V.del(uRoer,'u',[0,.3,.0]));
+var ud=V.roer(uPts.slice(0,4), .011, M.cu); S.add(V.del(ud,'ud',[.35,.7,0]));
+var hulM=V.mesh(new THREE.TorusGeometry(.006,.002,8,16), M.hul, [0,.09,0], [Math.PI/2,0,0]); S.add(V.del(hulM,'hul',[0,.07,0]));
+// væske og olie i bunden
+var pool=V.mesh(new THREE.CylinderGeometry(R0-.006,R0-.03,1,48), M.vaeske, [0,.05,0]); S.add(V.del(pool,'pool'));
+var olieLag=V.mesh(new THREE.CylinderGeometry(R0-.006,R0-.03,1,48), M.olie, [0,.05,0]); S.add(V.del(olieLag,'pool'));
+
+// strømning: gas ind → op til U-rørets åbning → gennem U → ud
+var gasVej=new THREE.CatmullRomCurve3([[-.45,.62,0],[-.06,.62,0],[-.03,.6,0],[-.045,.57,0],[-.045,.5,0],[-.045,.2,0],[-.045,.13,0],[0,.1,0],[.045,.13,0],[.045,.5,0],[.045,.64,0],[.12,.66,0],[.45,.66,0]].map(function(p){return new THREE.Vector3().fromArray(p);}),false,'catmullrom',.05);
+var gas=V.stroem(gasVej,'#1F5FA8',90,.006,.22);
+var draabeVej=new THREE.CatmullRomCurve3([[-.45,.62,.01],[-.08,.62,.01],[-.05,.5,.02],[-.04,.3,.03],[-.04,.1,.03]].map(function(p){return new THREE.Vector3().fromArray(p);}));
+var draaber=V.stroem(draabeVej,'#E58A00',30,.007,.25); draaber.aktiv=0;
+var blødVej=new THREE.CatmullRomCurve3([[0,.06,0],[0,.095,0],[.03,.11,0],[.045,.15,0],[.045,.5,0],[.045,.64,0],[.12,.66,0],[.45,.66,0]].map(function(p){return new THREE.Vector3().fromArray(p);}));
+var bloed=V.stroem(blødVej,'#8B5A2B',14,.005,.2);
+
+var sit='normal', vaeske=.05, olie=.12, tilstoppet=false;
+var FORKL={
+  normal:'Sugegassen er tør (overhedet). Der ligger kun lidt olie i bunden, og den suges hele tiden med op gennem oliereturhullet.',
+  slag:'Fordamperen sender væske med, fx efter afrimning eller hvis AKV-ventilen åbner for meget. Dråberne falder ned i bunden. U-røret tager stadig kun gas fra toppen, og væsken fordamper langsomt eller suges med i små mængder gennem hullet. Bliver beholderen fuld til U-rørets åbning, går der væske direkte til kompressorerne.',
+  hul:'Oliereturhullet er tilstoppet (snavs eller slam). Olien bliver i akkumulatoren, og niveauet stiger, mens kompressorerne langsomt mangler olie. OM3-regulatorerne tømmer oliereservoiret for at holde niveauet.'
+};
+document.querySelectorAll('[data-sit]').forEach(function(b){ b.onclick=function(){
+  sit=b.dataset.sit; document.querySelectorAll('[data-sit]').forEach(function(x){x.setAttribute('aria-pressed', x===b);});
+  tilstoppet = sit==='hul'; if(sit==='slag') vaeske=Math.max(vaeske,.05); if(sit==='normal'){ tilstoppet=false; }
+  document.getElementById('forkl').textContent=FORKL[sit]; }; });
+document.getElementById('forkl').textContent=FORKL.normal;
+document.getElementById('snit').dispatchEvent(new Event('input'));
+V.vis('u');
+
+var MAKS=.42; // højde i beholderen hvor U-røret åbner (relativt: 0..1 af fyldbar højde)
+V.loop(function(dt,t){
+  // væske ind ved «slag», fordampning, udsugning gennem hullet
+  var ind = sit==='slag' ? .045 : 0;
+  var ud = tilstoppet ? 0 : .012*Math.min(1,vaeske/.05+.2);
+  vaeske = Math.max(.02, Math.min(1, vaeske + (ind - .008 - ud)*dt));
+  if(sit!=='slag' && !tilstoppet) vaeske = Math.max(.02, vaeske - .02*dt);
+  olie = tilstoppet ? Math.min(.95, olie + .02*dt) : Math.max(.08, olie - .03*dt);
+  var hV=vaeske*.45, hO=Math.min(olie*.45, .48); // højde i meter
+  pool.scale.y=Math.max(.001,hV); pool.position.y=.05+hV/2; pool.visible=hV>.002 && !tilstoppet;
+  olieLag.scale.y=Math.max(.001,(tilstoppet?hO:.008)); olieLag.position.y=.05+(tilstoppet?hO:.008)/2 + (tilstoppet?0:hV);
+  var niv = tilstoppet? olie : vaeske;
+  draaber.aktiv = sit==='slag'?1:0; draaber.synlig=V.visFlow; gas.synlig=V.visFlow; bloed.synlig=V.visFlow; bloed.aktiv = tilstoppet?0:1;
+  var fuld = niv>.9;
+  if(sit==='slag') V.status(fuld?'ALARM: Beholderen er fuld. Der går væske til kompressorerne!':'Væske i suget: akkumulatoren tager det', fuld);
+  else if(tilstoppet) V.status(olie>.6?'Olien samles i akkumulatoren: kompressorerne mangler olie':'Oliehullet er tilstoppet: olien bliver her', olie>.6);
+  else V.status('Normal drift: tør sugegas');
+  document.getElementById('nivTal').textContent=Math.round(niv*100)+' %'; document.getElementById('nivBar').style.width=(niv*100)+'%';
+  document.getElementById('olieTal').textContent=Math.round((tilstoppet?olie:.1)*100)+' %'; document.getElementById('olieBar').style.width=((tilstoppet?olie:.1)*100)+'%';
+});
+})();
+</script>
+</body>
+</html>

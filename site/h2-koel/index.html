@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H2 køl · rundtur i anlægget</title>
+<style>
+  :root{/* samme designtokens som DJH 360-test-turen (djh-skal-css) */ --ui-chrome-solid:#14202B;--ui-accent:#215E99;--ui-rule:#C9D6E0;--ui-muted:#5C6E7E;--ui-bg:#E9EEF3;--teal-900:#14202B;--teal-700:#215E99;--teal-500:#215E99;--teal-100:#C9D6E0;--teal-50:#F3F6F9;--ink:#14202B;--muted:#5C6E7E;--bg:#E9EEF3;--amber:#E58A00}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+  header{background:#14202B;color:#fff;padding:20px 18px}
+  header .eyebrow{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;opacity:.85}
+  header h1{margin:2px 0 4px;font-size:1.6rem}
+  header p{margin:0;max-width:900px;opacity:.95}
+  nav{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--teal-100);display:flex;gap:6px;padding:8px 10px;overflow-x:auto}
+  nav button{flex:0 0 auto;border:0;background:var(--teal-50);color:var(--teal-900);font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;font-size:.92rem}
+  nav button.on{background:var(--teal-700);color:#fff}
+  main{max-width:1400px;margin:0 auto;padding:14px 12px 40px;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:16px;align-items:start}
+  @media (max-width:900px){main{grid-template-columns:1fr}}
+  .stage{position:relative;background:#14202B;border-radius:14px;overflow:hidden;aspect-ratio:4/3;touch-action:pan-y;user-select:none}
+  .stage.pano{cursor:grab} .stage.pano:active{cursor:grabbing}
+  .track{position:absolute;inset:0}
+  .track img{position:absolute;top:0;height:100%;width:auto;pointer-events:none}
+  .stage.flat .track img{width:100%;object-fit:contain}
+  .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfe9e5;text-align:center;padding:20px;background:repeating-linear-gradient(45deg,#14202B 0 18px,#1b2a38 18px 36px)}
+  .ph b{font-size:1.3rem;color:#fff}
+  .hs{position:absolute;transform:translate(-50%,-50%);border:0;cursor:pointer;display:flex;align-items:center;gap:6px;padding:0;background:none}
+  .hs .dot{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:1.1rem;color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 2px 8px rgba(0,0,0,.4)}
+  .hs.info .dot{background:var(--teal-500)}
+  .hs.scene .dot{background:var(--amber)}
+    .stage.smaa .hs .dot{width:24px;height:24px;font-size:.8rem;opacity:.75}
+  .hs.info .lbl{display:none} .hs.info:hover .lbl,.hs.info.sel .lbl{display:block}
+  .hs .lbl{background:rgba(20,32,43,.88);color:#fff;font-size:.8rem;font-weight:700;padding:3px 8px;border-radius:8px;white-space:nowrap}
+  .hs.sel .dot{outline:3px solid #fff;outline-offset:3px}
+  @media (prefers-reduced-motion:no-preference){.hs .dot{animation:pulse 2.4s ease-in-out infinite}}
+  @keyframes pulse{50%{box-shadow:0 0 0 7px rgba(255,255,255,.35),0 2px 8px rgba(0,0,0,.4)}}
+  .card{background:#fff;border:1px solid var(--teal-100);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+  .card h2{margin:0 0 4px;font-size:1.3rem} .card h3{margin:0 0 4px;font-size:1.1rem}
+  .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--teal-100);color:var(--teal-900)}
+  .muted{color:var(--muted);font-size:.9rem}
+  ul.tjek{margin:8px 0 0;padding-left:20px}
+  .btn{display:inline-block;border:2px solid var(--teal-700);background:var(--teal-700);color:#fff;font-weight:700;padding:8px 13px;border-radius:10px;cursor:pointer;font-size:.92rem;text-decoration:none;margin-top:8px}
+  .btn.ghost{background:#fff;color:var(--teal-700)}
+  .side{position:sticky;top:60px} @media (max-width:900px){.side{position:static}}
+  .thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 0}
+  .thumbs button{flex:0 0 auto;width:110px;border:2px solid transparent;border-radius:10px;padding:0;background:#fff;cursor:pointer;overflow:hidden;text-align:left;font-size:.75rem;font-weight:700;color:var(--teal-900)}
+  .thumbs button.on{border-color:var(--teal-700)}
+  .thumbs .t{height:62px;background:var(--teal-100) center/cover no-repeat}
+  .thumbs span{display:block;padding:3px 6px}
+  .coord{position:absolute;left:8px;bottom:8px;background:#fff;color:#000;font:600 .85rem monospace;padding:4px 8px;border-radius:6px}
+  footer{text-align:center;color:var(--muted);padding:16px;font-size:.85rem}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow"><a href="../" style="color:#A9BBCB;text-decoration:none">← DJH 360-test-turen</a> · H2 · Køleanlæg</div>
+  <h1 id="titel">H2 køl</h1>
+  <p id="undertitel"></p>
+</header>
+<nav id="nav"></nav>
+<main>
+  <div>
+    <div class="stage flat" id="stage"><div class="track" id="track"></div></div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+  <aside class="side">
+    <div class="card" id="sceneCard"></div>
+    <div class="card" id="infoCard"><h3>Tryk på et (i) i billedet</h3><p class="muted">Så får du komponenten forklaret og en liste over, hvad du skal tjekke. Orange pile fører videre rundt i anlægget.</p></div>
+  </aside>
+</main>
+<footer>H2 køl · rundtur bygget på billeder af det konkrete anlæg</footer>
+<script>
+const rediger = new URLSearchParams(location.search).has('rediger');
+let T, cur, panX = 0;
+const $ = id => document.getElementById(id);
+
+fetch('data/tour.json').then(r => r.json()).then(d => {
+  T = d;
+  $('titel').textContent = d.titel;
+  $('undertitel').textContent = d.undertitel;
+  document.title = d.titel;
+  const omr = [...new Set(d.scener.map(s => s.omraade))];
+  $('nav').innerHTML = omr.map(o => `<button data-o="${o}">${o}</button>`).join('');
+  $('nav').onclick = e => { const o = e.target.dataset.o; if (o) vis(d.scener.find(s => s.omraade === o).id); };
+  $('thumbs').innerHTML = d.scener.map(s => `<button data-id="${s.id}"><div class="t" style="${s.billede ? `background-image:url('${s.billede}')` : ''}"></div><span>${s.titel}</span></button>`).join('');
+  $('thumbs').onclick = e => { const b = e.target.closest('button'); if (b) vis(b.dataset.id); };
+  vis(location.hash.slice(1) || d.start);
+});
+addEventListener('hashchange', () => { const id = location.hash.slice(1); if (T && id && id !== cur?.id) vis(id); });
+
+function vis(id) {
+  const s = T.scener.find(x => x.id === id) || T.scener[0];
+  cur = s; panX = 0;
+  if (location.hash.slice(1) !== s.id) history.replaceState(null, '', '#' + s.id);
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.o === s.omraade));
+  document.querySelectorAll('#thumbs button').forEach(b => b.classList.toggle('on', b.dataset.id === s.id));
+  $('sceneCard').innerHTML = `<span class="pill">${s.omraade}</span><h2>${s.titel}</h2><p>${s.tekst || ''}</p>` +
+    (s.link ? `<a class="btn" href="${s.link.href}">${s.link.tekst}</a>` : '');
+  const st = $('stage'), tr = $('track');
+  st.className = 'stage ' + (s.panorama ? 'pano' : 'flat') + (s.smaa ? ' smaa' : '');
+  tr.innerHTML = '';
+  if (!s.billede) {
+    tr.innerHTML = `<div class="ph"><b>${s.titel}</b><span>Billede kommer, når det er uploadet</span></div>`;
+    tegnHotspots(); return;
+  }
+  const img = new Image();
+  img.src = s.billede; img.alt = s.titel;
+  img.onload = () => {
+    if (s.panorama) {
+      // 360-panorama: billedet lægges to gange efter hinanden, så man kan trække rundt i det uden ende
+      const img2 = img.cloneNode(); tr.append(img, img2); layoutPano();
+    } else {
+      st.style.aspectRatio = `${img.naturalWidth}/${img.naturalHeight}`;
+      tr.append(img);
+    }
+    tegnHotspots();
+  };
+}
+
+function panoW() { const img = $('track').querySelector('img'); return img ? img.getBoundingClientRect().width : 0; }
+function layoutPano() {
+  const imgs = $('track').querySelectorAll('img'), w = panoW();
+  if (!w) return;
+  panX = ((panX % w) + w) % w;
+  imgs[0].style.left = -panX + 'px'; imgs[1].style.left = (w - panX) + 'px';
+  placerHotspots();
+}
+
+function tegnHotspots() {
+  const s = cur, tr = $('track');
+  s.hotspots.forEach((h, i) => {
+    const k = h.type === 'info' ? T.komponenter[h.komponent] : null;
+    const b = document.createElement('button');
+    b.className = 'hs ' + h.type;
+    b.dataset.i = i;
+    b.title = h.type === 'scene' ? h.titel : (k ? k.navn : h.komponent);
+    b.innerHTML = `<span class="dot">${h.type === 'scene' ? '➜' : 'i'}</span><span class="lbl">${b.title}</span>`;
+    b.onclick = e => { e.stopPropagation(); h.type === 'scene' ? vis(h.maal) : info(h, b); };
+    tr.append(b);
+  });
+  placerHotspots();
+}
+function placerHotspots() {
+  const st = $('stage'), W = st.clientWidth, pw = cur.panorama ? panoW() : 0;
+  $('track').querySelectorAll('.hs').forEach(b => {
+    const h = cur.hotspots[b.dataset.i];
+    if (cur.panorama && pw) {
+      let x = h.x / 100 * pw - panX; if (x < -40) x += pw;
+      b.style.left = x + 'px'; b.style.display = x > W + 40 ? 'none' : '';
+    } else b.style.left = h.x + '%';
+    b.style.top = h.y + '%';
+  });
+}
+
+function info(h, el) {
+  document.querySelectorAll('.hs.sel').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel');
+  const k = T.komponenter[h.komponent] || { navn: h.komponent, tekst: '' };
+  $('infoCard').innerHTML = `<span class="pill">${k.betegnelse || ''}</span><h3>${k.navn}</h3><p>${k.tekst}</p>` +
+    (h.note ? `<p><b>På dette anlæg:</b> ${h.note}</p>` : '') +
+    (k.tjek && k.tjek.length ? `<b>Tjek</b><ul class="tjek">${k.tjek.map(t => `<li>${t}</li>`).join('')}</ul>` : '') +
+    (k.model3d ? `<a class="btn" href="${k.model3d}">Se den i 3D →</a> ` : '') +
+    (k.co2 ? `<a class="btn ghost" href="${k.co2.href}">Sammenlign: ${k.co2.tekst} (CO₂-anlægget) →</a>` : '');
+  if (innerWidth < 900) $('infoCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Træk for at dreje rundt i 360-billeder
+let drag = null;
+$('stage').addEventListener('pointerdown', e => { if (cur?.panorama) drag = { x: e.clientX, p: panX, moved: false }; });
+addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX - drag.x; if (Math.abs(dx) > 3) drag.moved = true; panX = drag.p - dx; layoutPano(); });
+addEventListener('pointerup', () => { drag = null; });
+addEventListener('resize', () => cur && (cur.panorama ? layoutPano() : placerHotspots()));
+
+// ?rediger viser koordinater (i procent) ved klik, til placering af hotspots
+if (rediger) $('stage').addEventListener('click', e => {
+  const r = $('stage').getBoundingClientRect();
+  let x = (e.clientX - r.left) / r.width * 100;
+  if (cur.panorama) x = ((e.clientX - r.left + panX) % panoW()) / panoW() * 100;
+  const y = (e.clientY - r.top) / r.height * 100;
+  let c = $('stage').querySelector('.coord'); if (!c) { c = document.createElement('div'); c.className = 'coord'; $('stage').append(c); }
+  c.textContent = `"x": ${x.toFixed(1)}, "y": ${y.toFixed(1)}`;
+});
+</script>
+</body>
+</html>

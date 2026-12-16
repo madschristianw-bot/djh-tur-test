@@ -255,6 +255,12 @@ def main():
     for f in list(dt.glob('*.jpg')) + list(dt.glob('*.png')):
         if f.name not in tekst: f.unlink()
 
+    # ── H2 køl: selvstændig del af test-turen (kilde i h2-koel/, samme designtokens og 3D-teknik) ──
+    if (HER / 'h2-koel').is_dir():
+        dh = SITE / 'h2-koel'
+        if dh.exists(): shutil.rmtree(dh)
+        shutil.copytree(HER / 'h2-koel', dh, ignore=shutil.ignore_patterns('README.md'))
+
     # ── forside ──
     def liste(mappe, ps):
         return ''.join(f'<li><a href="{mappe}/{p.name}">{html.escape(titel(p))}</a></li>' for p in sorted(ps) if p.suffix == '.html')
@@ -264,6 +270,7 @@ def main():
 h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{margin:0;padding-left:20px}} a{{color:#1F5FA8}} .stor{{font-size:18px;font-weight:600}} .kilde{{font-size:13px;color:#5C6E7E;margin-top:28px}}</style></head>
 <body><main><h1>DJH 360-tur og modeller</h1><p>Test af maskinstuen ved køleracket.</p>
 <p class="stor"><a href="tur/index.htm">▶ Start 360-turen</a> · <a href="2D/roerdiagram.html">Rørdiagrammet</a> · <a href="qr/">QR-koder til udskrift</a></p>
+<p class="stor"><a href="h2-koel/">❄ H2 køl – rundtur i køleanlægget (station 4)</a></p>
 <p><a href="spil/maskinrum.html">🎮 Maskinrummet – gå rundt og find fejlen</a> (prototype)</p>
 <h2>3D-modeller</h2><ul>{liste("3D", d3.iterdir())}</ul>
 <h2>2D-modeller</h2><ul>{liste("2D", d2.iterdir())}</ul>
