@@ -138,6 +138,16 @@ def main():
         t = re.sub(r'href="([\w\-]+\.html)"', lambda m: f'href="../2D/{m.group(1)}"' if m.group(1) in navne2d else m.group(0), t)
         p.write_text(t, encoding='utf8')
     fart_3d(d3)
+    # ── grafik/: tillæg, der forbedrer billedet af 6CTEU-50LK i kompressor-3d.html (kilden i modeller/ røres ikke) ──
+    gfx, k3 = HER / 'grafik' / 'kompressor-grafik.js', d3 / 'kompressor-3d.html'
+    if gfx.exists() and k3.exists():
+        (d3 / 'lib').mkdir(exist_ok=True)
+        shutil.copy2(gfx, d3 / 'lib' / gfx.name)
+        t, m = k3.read_text(encoding='utf8'), '<script id="djh-skal-js">'
+        if t.count(m) == 1 and gfx.name not in t:
+            k3.write_text(t.replace(m, f'<script src="lib/{gfx.name}"></script>\n{m}'), encoding='utf8')
+        elif gfx.name not in t:
+            print('  OBS: grafik-tillægget blev ikke sat ind (fandt ikke djh-skal-js i kompressor-3d.html)')
     # ── spil/: prototypen «Maskinrummet» (3D, gå rundt) bruger det fælles three.js fra 3D/lib ──
     ds = SITE / 'spil'
     if ds.exists(): shutil.rmtree(ds)
