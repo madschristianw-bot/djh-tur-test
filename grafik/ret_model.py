@@ -86,7 +86,7 @@ S6 = [
  ("var blkH=vpl-Rk*0.78, blk=fast(add(komp,rboks(dx*2.0,blkH,HB*1.5,0.012),", "var rB0=S6?0.125:Rk*0.78, blkH=vpl-rB0, blk=fast(add(komp,S6?blok6(blkH):rboks(dx*2.0,blkH,HB*1.5,0.012),"),
  ("(vpl+Rk*0.78)/2-0.0014)); blk.rotation.x=a;", "(vpl+rB0)/2-0.0014)); blk.rotation.set(a,ry,0);"),
  ("-(vpl+Rk*0.78)/2+0.0014;", "-(vpl+rB0)/2+0.0014;"),
- ("sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2);", "sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2); if(S6) sh=omr6(0.0035);"),
+ ("sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2);", "sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2); if(S6) sh=omr6(0.0005);"),
  ("for(var rb=0;rb<4;rb++){ var rib=fast(", "for(var rb=0;rb<(S6?0:4);rb++){ var rib=fast("),
  ("for(var b2=0;b2<4;b2++)", "for(var b2=0;b2<(S6?0:4);b2++)"),
  ("var side=V(0,-Math.sin(a),Math.cos(a));", "var side=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(fl);"),
@@ -149,6 +149,7 @@ S6 = [
  ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
 ]
 S6 += [
+ ('<script src="lib/OrbitControls-3e8b32db.js" data-vendor="OrbitControls.js"></script>', '<script src="lib/OrbitControls-3e8b32db.js" data-vendor="OrbitControls.js"></script>\n<script src="lib/gods6.js"></script>'),
  ("  var sug=gas.veje[2*b].slice(); sug.push(", "  var sug=gas.veje[2*b].slice(); if(komp.userData.T.cyl===6) [7,6,5].forEach(function(q){ var w=sug.length-q; sug[w]=sug[w].clone(); sug[w].y=d.ay+d.Rk*0.448; });   /* luftspalten mellem rotor og stator */\n  sug.push("),
  # «Følg pakken»: stationerne følger de rigtige steder (alle typer); på 6CTEU går pakken gennem den lodrette bank og ud i trykkammeret
  ("  pakke.stS=[cs[3],cs[6],cs[10],cs[cs.length-1]];              /* SL, motoren, krumtaphuset, sugekammeret */", "  var nS=cs.length; pakke.stS=[0,cs[nS-8],(cs[nS-5]+cs[nS-4])/2,cs[nS-1]];   /* SL, motorens ende, inde i krumtaphuset, sugekammeret – talt bagfra, for rørets antal punkter skifter */"),
@@ -184,9 +185,10 @@ S6 += [
  ("V(-0.09,d.ay+0.173,-0.108),V(0.030,d.ay+0.186,-0.122),V(0.072,d.ay+0.196,-0.164),ke]", "V(-0.09,d.ay+0.173,-0.108),V(-0.035,d.ay+0.190,-0.1100),V(-0.005,d.ay+0.205,-0.1106),ke]"),
  # dæmperne ligger mellem ramme og fod og ikke halvt inde i begge
  ("  komp.position.y=RH;", "  komp.position.y=RH;\n  if(S6){ komp.position.y=RH+0.0208; parts.forEach(function(o){ if(o.userData.del==='ramme') o.position.y-=0.0208; else if(o.geometry===gummiG||o.geometry===skiveG) o.position.y-=0.0090; }); }"),
- ("  if(d==='motorhus'||d==='typeskilt'||", "  if(d==='loefteoeje'||d==='tilsl:3'||d==='tilsl:23'||d==='motorhus'||d==='typeskilt'||"),
+ ("  if(d==='motorhus'||d==='typeskilt'||", "  if(d==='loefteoeje'||d==='tilsl:3'||d==='tilsl:23'||d==='motorhus'||(d==='typeskilt'&&komp.userData.T.cyl!==6)||"),
  ("add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer');", "add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer'); if(S6) komp.userData.kab6.push(parts[parts.length-1]);"),
- ("tilsl.kabler.visible=e<0.02;", "tilsl.kabler.visible=e<0.02; (komp.userData.kab6||[]).forEach(function(k){ k.visible=e<0.02; });"),
+ ("tilsl.kabler.visible=e<0.02;", "tilsl.kabler.visible=e<0.02; (komp.userData.kab6||[]).forEach(function(k){ k.visible=e<0.02; }); (komp.userData.kant6||[]).forEach(function(k){ k.visible=e>0.001; });"),
+ ('''  if(d==='fod'||d==='ramme'||''', '''  if(d==='fod'&&komp.userData.T.cyl===6) return o.parent===komp?'kappe':'motor';\n  if(d==='fod'||d==='ramme'||'''),
  ("  hu=stencil(me,me.geometry,'h5');", "  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); return; }\n  hu=stencil(me,me.geometry,'h5');"),
 ]
 for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))

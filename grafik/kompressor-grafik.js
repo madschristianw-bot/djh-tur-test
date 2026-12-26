@@ -52,7 +52,7 @@ var FAELLES='uniform sampler2D gStoej; uniform float gTid; uniform mat3 normalMa
  'vec3 gBuk(vec3 n,vec3 g){ vec3 v=normalMatrix*g; return normalize(n-(v-dot(v,n)*n)); }\n';
 /* g = hældning (delens koordinater), rA = tillæg til ruhed, cG = hældning i klarlakken, fF = farvefaktor */
 var SLAGS={
-  lak:   'vec4 s1=gTri(9.0,gW), s2=gTri(42.0,gW); g=s1.xyz*0.05+s2.xyz*0.085; cG=s1.xyz*0.035+s2.xyz*0.022; rA=s2.w*0.10; fF=1.0+s1.w*0.05;',
+  lak:   'vec4 s1=gTri(9.0,gW), s2=gTri(42.0,gW); g=s1.xyz*0.05+s2.xyz*0.11; cG=s1.xyz*0.04+s2.xyz*0.034; rA=s2.w*0.10; fF=1.0+s1.w*0.05;',
   pulver:'vec4 s1=gTri(70.0,gW); g=s1.xyz*0.10; rA=s1.w*0.08; fF=1.0+gTri(4.0,gW).w*0.05;',
   grov:  'vec4 s1=gTri(14.0,gW), s2=gTri(60.0,gW); g=s1.xyz*0.10+s2.xyz*0.16; rA=s2.w*0.12; fF=1.0+s1.w*0.07;',
   /* indvendigt malet gods, der stikker ud gennem forenden, lakeres grønt uden for huset (x < krumtaphusets forvæg) */
