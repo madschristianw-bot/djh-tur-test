@@ -114,12 +114,13 @@ var SPOLE={'c8642c':'#d9793f','d9a441':'#e0ae52','8e4b26':'#a65a30'};
 
 var behandlet=[];
 function gemMat(m,n){ var g={m:m,p:{}}; Object.keys(n).concat(['bumpMap','map','bumpScale']).forEach(function(k){ if(k in m) g.p[k]=m[k]&&m[k].isColor?m[k].clone():m[k]; }); behandlet.push(g); return g; }
-function anvendMat(m){ if(!m||m.userData.djhG||!m.isMeshStandardMaterial) return; m.userData.djhG=1;
+function anvendMat(m){ if(!m||m.userData.djhG||!m.isMeshStandardMaterial) return;
   var hex=m.color.getHexString(), o=OP[hex], ny;
   if(SPOLE[hex]){ ny={color:SPOLE[hex],metalness:.85,roughness:.34,envMapIntensity:1.1}; gemMat(m,ny); m.bumpMap=traad.bump; m.map=traad.map; m.bumpScale=0.0016; }
   else if(o){ if(m.transparent&&hex!=='c07a12') return; if(hex==='c07a12'&&!m.clearcoat) return;
     ny=o[1]; gemMat(m,ny); if(m.bumpMap) m.bumpMap=null; tilfoej(m,o[0]); }
   else return;
+  m.userData.djhG=1;
   Object.keys(ny).forEach(function(k){ if(!(k in m)) return; if(k==='color') m.color.set(ny[k]); else m[k]=ny[k]; }); m.needsUpdate=true; }
 function tilbageMat(){ behandlet.forEach(function(g){ var m=g.m; Object.keys(g.p).forEach(function(k){ if(m[k]&&m[k].isColor) m[k].copy(g.p[k]); else m[k]=g.p[k]; });
   delete m.onBeforeCompile; delete m.customProgramCacheKey; delete m.userData.djhG; m.needsUpdate=true; }); behandlet=[]; }
@@ -148,7 +149,9 @@ function stangFormer(G){ var ro=G.Re+0.0062, so=G.hulD*0.145+0.0042, lr=G.lr, zb
 function pladeForm(p){ var f=p.shapes, b=new THREE.Box2().setFromPoints(f.getPoints()), x=b.max.x, y=b.max.y, q=0.006, s=new THREE.Shape(), H=Math.PI/2, t=p.options.depth;
   s.moveTo(-x+q,-y); s.lineTo(x-q,-y); s.absarc(x-q,-y+q,q,-H,0,false); s.lineTo(x,y-q); s.absarc(x-q,y-q,q,0,H,false); s.lineTo(-x+q,y); s.absarc(-x+q,y-q,q,H,2*H,false); s.lineTo(-x,-y+q); s.absarc(-x+q,-y+q,q,2*H,3*H,false);
   s.holes=f.holes; return new THREE.ExtrudeGeometry(s,{depth:t,bevelEnabled:false,curveSegments:20}).rotateX(-H).translate(0,-t/2,0); }
-function bytMat(o,m){ var gl=o.material; o.material=m; fortryd.push(function(){ o.material=gl; }); }
+/* i røntgen ligger delens rigtige materiale i userData.orgM */
+function aegte(o){ return o.userData.orgM||o.material; }
+function bytMat(o,m){ var gl=aegte(o); function s(x){ if(o.userData.orgM) o.userData.orgM=x; else o.material=x; } s(m); fortryd.push(function(){ s(gl); }); }
 function olieSnit(K,d){ var sump=null, ov=null; K.traverse(function(o){ if(o.isMesh&&o.userData.del==='olie'){ if(o.geometry.type==='BoxGeometry') sump=o; else if(o.geometry.type==='PlaneGeometry') ov=o; } }); if(!sump||!ov||!snit) return;
   /* sumpens overside lå i samme plan som bølgenettet og gav pletter: fladen udelades */
   var g=sump.geometry.clone(), ix=[].slice.call(g.index.array); ix.splice(12,6); g.setIndex(ix); g.clearGroups(); skiftGeo(sump,g);
@@ -188,7 +191,7 @@ function hjerteSkilt(x){ x.beginPath(); x.arc(128,128,116,0,7); x.fillStyle='#ff
   x.strokeStyle='#c8102e'; x.lineWidth=22; x.beginPath(); x.arc(128,128,104,0,7); x.stroke(); x.beginPath(); x.moveTo(56,56); x.lineTo(200,200); x.stroke(); }
 function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, vaeg=x0+0.035;
   var spr=ud.spr, bund=null, G=ud.geo, former=stangFormer(G), lak0=null, lakM=null; oliesnit=null; snit=null; foring=null;
-  K.traverse(function(o){ if(!snit&&o.isMesh&&o.userData.del==='kappe'&&o.material.clippingPlanes&&o.material.clippingPlanes.length){ snit=o.material.clippingPlanes[0]; lak0=o.material; } });
+  K.traverse(function(o){ if(snit||!o.isMesh||o.userData.del!=='kappe'||o.userData.indv) return; var m=aegte(o); if(m.clippingPlanes&&m.clippingPlanes.length){ snit=m.clippingPlanes[0]; lak0=m; } });
   K.traverse(function(o){ if(!o.isMesh) return; var g=o.geometry, p=g.parameters||{}, del=o.userData.del;
     if(o.material.colorWrite===false) return;                    /* stencil-kopier følger deres del */
     if(g.type==='ExtrudeGeometry'&&del==='plejlstang') return skiftFast(o,p.shapes.holes.length?former.ramme:former.krop);
@@ -197,7 +200,7 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
     if(g.type==='ExtrudeGeometry'&&del==='cylinderblok'&&o.userData.indv&&p.shapes&&p.shapes.holes&&p.shapes.holes.length){ var f=new THREE.Shape(p.shapes.getPoints()); p.shapes.holes.forEach(function(q){ var m=new THREE.Box2().setFromPoints(q.getPoints()).getCenter(new THREE.Vector2()), n=new THREE.Path(); n.absarc(m.x,m.y,G.hulD/2+0.0022,0,Math.PI*2,true); f.holes.push(n); });
       return skiftGeo(o,new THREE.ExtrudeGeometry(f,{depth:p.options.depth,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2)); }
     /* skruerne på dæksler og topstykker er malet med over på de rigtige kompressorer; fodboltene er blanke */
-    if(lak0&&/^(topstykke|motorhus|pumpedaeksel)$/.test(del)&&g.type==='CylinderGeometry'&&p.radialSegments<=24&&p.radiusTop<0.0105&&o.material.color.getHexString()==='a9b3bb') return bytMat(o,lak0);
+    if(lak0&&/^(topstykke|motorhus|pumpedaeksel)$/.test(del)&&g.type==='CylinderGeometry'&&p.radialSegments<=24&&p.radiusTop<0.0105&&aegte(o).color&&aegte(o).color.getHexString()==='a9b3bb') return bytMat(o,lak0);
     /* trykgasfølerens kabel skæres af snittet, så det ikke hænger hen over billedet */
     if(del==='trykgasfoeler'&&snit&&!(o.material.clippingPlanes||[]).length){ saet(o.material,'clippingPlanes',[snit]); saet(o.material,'side',THREE.DoubleSide); o.material.needsUpdate=true; }
     /* oliens sugerør og si lå halvt inde i forvæggen: 14 mm ind i sumpen */
@@ -208,7 +211,7 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
     if(del==='magnet') return saet(o.rotation,'x',o.rotation.x-Math.PI/2);
     /* kontravægtene skal vende modsat krumtappenes vippemoment: 180° ved krumtapenden og 0° ved motorenden */
     if(del==='balancevaegt') return saet(o.rotation,'x',(o.position.x<ud.motor.mx?Math.PI:0)-Math.PI*0.1);
-    if(g.type==='ExtrudeGeometry'&&p.options&&p.options.bevelEnabled&&o.material.isMeshStandardMaterial) bloed(g);
+    if(g.type==='ExtrudeGeometry'&&p.options&&p.options.bevelEnabled&&aegte(o).isMeshStandardMaterial) bloed(g);
     if(g.type==='CylinderGeometry'&&p.height===0.001&&p.radialSegments===48&&o.parent&&o.parent.userData.indv&&o.position.x>0) bund=o;
     if(del==='kappe'&&g.type==='ShapeGeometry'&&Math.abs(o.position.x-d.xm)<1e-6) skiftGeo(o,hjoerner(d.Rk*0.96,d.Rk));
     /* forvæggens inderside lå i samme plan som dækslets bagside og flimrede: flyttes 0,8 mm ind i rummet */
@@ -247,7 +250,7 @@ function lavPost(){ var q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)), sc=new T
   var bil=rt({depthBuffer:true,stencilBuffer:true,samples:4}); bil.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedInt248Type); bil.depthTexture.format=THREE.DepthStencilFormat;
   bil.texture.encoding=THREE.sRGBEncoding; bil.texture.internalFormat='RGBA8'; bil.isXRRenderTarget=true;    /* samme farvebehandling (tonemapping + sRGB) som direkte på lærredet */
   var a=rt(), b=rt(), VS='varying vec2 u; void main(){ u=uv; gl_Position=vec4(position.xy,0.0,1.0); }';
-  var DYB='uniform sampler2D dy; uniform vec4 pr; uniform vec2 px; varying vec2 u;\nfloat zv(vec2 c){ float d=texture2D(dy,c).x*2.0-1.0; return pr.w/(d+pr.z); }\nvec3 pos(vec2 c){ float z=zv(c); return vec3((c*2.0-1.0)*z/pr.xy,-z); }\n';
+  var DYB='uniform highp sampler2D dy; uniform vec4 pr; uniform vec2 px; varying vec2 u;\nfloat zv(vec2 c){ float d=texture2D(dy,c).x*2.0-1.0; return pr.w/(d+pr.z); }\nvec3 pos(vec2 c){ float z=zv(c); return vec3((c*2.0-1.0)*z/pr.xy,-z); }\n';
   function sm(fs,un){ return new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:fs,uniforms:un,depthTest:false,depthWrite:false,toneMapped:false}); }
   var pr={value:new THREE.Vector4()}, dy={value:bil.depthTexture}, px={value:new THREE.Vector2()};
   var ao=sm(DYB+'uniform float rad;\n#define N 14\nvoid main(){ float z=zv(u); if(z>7.0){ gl_FragColor=vec4(1.0); return; } vec3 p=pos(u);\n'+
@@ -264,25 +267,41 @@ function lavPost(){ var q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)), sc=new T
   return {q:q,sc:sc,oc:oc,bil:bil,a:a,b:b,ao:ao,sl:sl,slut:slut,pr:pr,px:px,w:0,h:0}; }
 var tegn=R.render, str=new THREE.Vector2(), ude=false;
 function pas(m,maal){ P.q.material=m; R.setRenderTarget(maal); tegn.call(R,P.sc,P.oc); }
-function medPost(){ R.getDrawingBufferSize(str); var w=str.x, h=str.y; if(w<2||h<2) return;
+function medPost(){ R.getDrawingBufferSize(str); var w=str.x, h=str.y; if(w<2||h<2) return; var nyStr=P.w!==w||P.h!==h;
   if(P.w!==w||P.h!==h){ P.w=w; P.h=h; P.bil.setSize(w,h); var f=0.5; P.a.setSize(Math.ceil(w*f),Math.ceil(h*f)); P.b.setSize(Math.ceil(w*f),Math.ceil(h*f)); P.px.value.set(1/Math.ceil(w*f),1/Math.ceil(h*f)); }
   var e=cam.projectionMatrix.elements; P.pr.value.set(e[0],e[5],e[10],0);
   /* z = e14/(d+e10) med fortegn: d = (-e10*z+e14)/z*-1 … udledt af projektionsmatricen */
   P.pr.value.z=e[10]; P.pr.value.w=e[14];
-  R.setRenderTarget(P.bil); tegn.call(R,S,cam); var sk=R.shadowMap.autoUpdate; R.shadowMap.autoUpdate=false;
+  R.setRenderTarget(P.bil);
+  if(nyStr&&gl.checkFramebufferStatus(gl.FRAMEBUFFER)!==gl.FRAMEBUFFER_COMPLETE) throw new Error('billedbufferen kan ikke bruges');
+  /* baggrund og tåge skrives lineært i en buffer (three r147): omregnes, så farven er den samme som direkte på lærredet */
+  var bg=S.background, fc=S.fog.color, b0=bg.clone(), f0=fc.clone(); bg.convertLinearToSRGB(); fc.convertLinearToSRGB();
+  try{ tegn.call(R,S,cam); } finally{ bg.copy(b0); fc.copy(f0); }
   pas(P.ao,P.a); P.sl.uniforms.ao.value=P.a.texture; P.sl.uniforms.re.value.set(1,0); pas(P.sl,P.b); P.sl.uniforms.ao.value=P.b.texture; P.sl.uniforms.re.value.set(0,1); pas(P.sl,P.a);
-  P.slut.uniforms.ao.value=P.a.texture; pas(P.slut,null); R.shadowMap.autoUpdate=sk; }
+  P.slut.uniforms.ao.value=P.a.texture; pas(P.slut,null); }
 
 /* ───────── 5) til/fra ───────── */
 function trykket(id){ var b=document.getElementById(id); return !!b&&b.getAttribute('aria-pressed')==='true'; }
 function scan(){ nuKomp.traverse(function(o){ if(o.isMesh){ if(Array.isArray(o.material)) o.material.forEach(anvendMat); else anvendMat(o.userData.orgM||o.userData.termoOrg||o.material); if(o.userData.orgM&&o.material.isMeshStandardMaterial) anvendMat(o.material); } }); gasPynt(); }
+/* færre tegnekald: stencil-kopierne bruges kun, når der er et snit, og helt små dele kaster ikke skygge */
+var stencilDele=[], skyggeNoegle='', skyggeTael=0;
+function findStencil(){ stencilDele=[]; nuKomp.traverse(function(o){ if(o.isMesh&&o.material.colorWrite===false&&o.material.stencilWrite) stencilDele.push(o); }); }
+function smaaSkygger(){ nuKomp.traverse(function(o){ if(!o.isMesh||o.isInstancedMesh||o.material.colorWrite===false) return; var g=o.geometry; if(!g.boundingSphere) g.computeBoundingSphere(); if(g.boundingSphere.radius>=0.010) return;
+  if(o.userData.orgM){ if(o.userData.orgS) saet(o.userData,'orgS',false); } else if(o.castShadow) saet(o,'castShadow',false); }); }
+/* skyggerne tegnes kun om, når noget har flyttet sig – og højst hvert andet billede */
+function skyggeStyring(th){ var n=[th.toFixed(4),snit?snit.constant.toFixed(4)+snit.normal.z.toFixed(2):'',document.getElementById('spr').value,trykket('rontBtn'),trykket('termoBtn')].join(); skyggeTael++;
+  if((n!==skyggeNoegle&&skyggeTael>=2)||skyggeTael>=8){ skyggeNoegle=n; skyggeTael=0; R.shadowMap.needsUpdate=true; } }
+var prFoer=0;
+function oploesning(v){ if(R.getPixelRatio()>v){ if(!prFoer) prFoer=R.getPixelRatio(); R.setPixelRatio(v); } }
+R.domElement.addEventListener('webglcontextrestored',function(){ if(env){ env=studie(); if(aktiv) S.environment=env; } R.shadowMap.needsUpdate=true; });
 function taend(){ aktiv=true; if(!env) env=studie(); saet(S,'environment',env);
   saet(sol,'intensity',2.0); saet(kant,'intensity',.7); saet(hemi,'intensity',.22); saet(R,'toneMappingExposure',.80); saet(sol.shadow,'bias',-0.0003); saet(sol.shadow,'normalBias',0.0025);
   skyggekort(!mobil&&R.capabilities.maxTextureSize>=8192?4096:2048,0.95);
   if(gulv.material.isMeshStandardMaterial){ var gm=gulv.material; saet(gm,'roughness',.62); saet(gm,'envMapIntensity',.38); saet(gm,'color',new THREE.Color('#dfe5ea')); }
   saet(grid.material,'opacity',.55); saet(blob.material,'opacity',.8);
-  snitflader(); geometri(); scan(); }
-function sluk(doed){ aktiv=false; geometriTilbage(doed); oliesnit=null; if(foring){ foring.visible=true; foring=null; } tilbageMat(); for(var i=gemt.length-1;i>=0;i--){ var g=gemt[i]; g[0][g[1]]=g[2]; if(g[0].isMaterial) g[0].needsUpdate=true; } gemt=[]; skyggekort(2048,1.1); }
+  snitflader(); geometri(); scan(); smaaSkygger(); findStencil(); R.shadowMap.autoUpdate=false; R.shadowMap.needsUpdate=true; nedskaler=0; tSum=tN=0;
+  if(mobil&&valg!=='fuld') oploesning(1.5); }
+function sluk(doed){ aktiv=false; R.shadowMap.autoUpdate=true; if(prFoer){ R.setPixelRatio(prFoer); prFoer=0; } if(!doed){ var rx=trykket('rontBtn'); stencilDele.forEach(function(m){ m.visible=!rx; }); } stencilDele=[]; geometriTilbage(doed); oliesnit=null; if(foring){ foring.visible=true; foring=null; } tilbageMat(); for(var i=gemt.length-1;i>=0;i--){ var g=gemt[i]; g[0][g[1]]=g[2]; if(g[0].isMaterial) g[0].needsUpdate=true; } gemt=[]; skyggekort(2048,1.1); }
 var knap=document.createElement('button'); knap.type='button'; knap.id='grafikBtn'; knap.title='Skift mellem den nye og den oprindelige grafik (kun 6CTEU-50LK)';
 /* genvej: snittet lige gennem den lodrette cylinderbank, hvor stempler, bolte og plejlstænger ses skåret op */
 var stBtn=document.createElement('button'); stBtn.type='button'; stBtn.id='stempelBtn'; stBtn.textContent='Se stemplerne'; stBtn.title='Snit gennem den lodrette cylinderbank';
@@ -298,16 +317,17 @@ function ramme(){ var k=D.komp(), er=!!k&&!!k.userData.T&&k.userData.T.cyl===6, 
   /* skift kun uden for varmekamera, som selv bytter materialer og gulv */
   if(!termo){ if(er&&oensket&&!aktiv) taend(); else if(aktiv&&(!er||!oensket)) sluk(); }
   if(!aktiv) return false;
-  if(++tael%45===0&&!termo) scan();
+  if(++tael%45===0){ if(!termo) scan(); findStencil(); }
+  var skaaret=D.snitLaag.visible; for(var i=0;i<stencilDele.length;i++) stencilDele[i].visible=skaaret;
   var vis=!termo&&!trykket('rontBtn'); ekstra.forEach(function(m){ m.visible=vis; }); if(vis&&oliesnit) oliesnit();
   if(snit){ gasPlan.normal.copy(snit.normal); gasPlan.constant=snit.constant+0.02; }
   if(foring) foring.visible=!(snit.constant<4&&snit.normal.z<-0.999);   /* de gennemsigtige foringer ligner spøgelsesskiver, når de er skåret over */
-  var th=D.theta(); if(thF!==null) tid.value+=Math.max(-0.5,Math.min(0.5,th-thF))*0.35; thF=th;
-  /* langsom maskine: slå først kontaktskyggerne fra, og sænk derefter opløsningen lidt */
-  if(valg!=='fuld'&&!document.hidden){ var t=performance.now(), dt=t-tSidst; tSidst=t; if(dt<400){ tSum+=dt; tN++; } else { tSum=tN=0; }
-    if(tN>=80){ var g=tSum/tN; tSum=tN=0; if(g>45&&nedskaler<2){ nedskaler++; if(nedskaler===2&&R.getPixelRatio()>1.25){ R.setPixelRatio(1.25); window.dispatchEvent(new Event('resize')); } } } }
-  return GL2&&!fejl&&!termo&&nedskaler<1; }
+  var th=D.theta(); if(thF!==null) tid.value+=Math.max(-0.5,Math.min(0.5,th-thF))*0.35; thF=th; skyggeStyring(th);
+  /* langsom maskine (under ca. 30 billeder i sekundet): 1) opløsning 1,5  2) kontaktskygger fra  3) opløsning 1,25 */
+  if(valg!=='fuld'&&!document.hidden){ var t=performance.now(), dt=t-tSidst; tSidst=t; if(dt<1000){ tSum+=dt; tN++; } else { tSum=tN=0; }
+    if(tN>=60){ var g=tSum/tN; tSum=tN=0; if(g>34&&nedskaler<3){ nedskaler++; if(nedskaler===1&&R.getPixelRatio()<=1.5) nedskaler=2; if(nedskaler===1) oploesning(1.5); if(nedskaler===3) oploesning(1.25); } } }
+  return GL2&&!fejl&&!termo&&nedskaler<2; }
 R.render=function(sc,c){ if(sc!==S||c!==cam||ude) return tegn.call(R,sc,c);
   ude=true; try{ if(ramme()){ try{ if(!P) P=lavPost(); medPost(); }catch(e){ fejl=true; R.setRenderTarget(null); console.warn('Kontaktskygger slået fra:',e); tegn.call(R,S,cam); } } else tegn.call(R,S,cam); } finally{ ude=false; } };
-D.grafik={status:function(){ return {aktiv:aktiv,post:!!P&&!fejl&&nedskaler<1,nedskaler:nedskaler,materialer:behandlet.length}; }};
+D.grafik={status:function(){ return {aktiv:aktiv,post:!!P&&!fejl&&nedskaler<2,nedskaler:nedskaler,materialer:behandlet.length}; }};
 })();
