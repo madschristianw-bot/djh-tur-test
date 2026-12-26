@@ -213,6 +213,15 @@ S6 += [
  ("    fast(add(komp,new THREE.LatheGeometry(hp,36)", "    if(!S6) fast(add(komp,new THREE.LatheGeometry(hp,36)"),
  ("    var boss=add(komp,new THREE.LatheGeometry(bp,40).rotateZ(Math.PI/2),HV,'lejevaeg',V(lx,ay,0)); fast(boss);", "    if(!S6) fast(add(komp,new THREE.LatheGeometry(bp,40).rotateZ(Math.PI/2),HV,'lejevaeg',V(lx,ay,0)));"),
  ("    [0,2*Math.PI/3,-2*Math.PI/3].forEach(function(ra){ var rib=", "    if(!S6) [0,2*Math.PI/3,-2*Math.PI/3].forEach(function(ra){ var rib="),
+ # omløbsretning: lyset i viklingerne løb baglæns, fordi fasens fortegn blev regnet med to gange (spolegrupperne ligger allerede i rækkefølgen U+ W− V+ U− W+ V−). Fælles fejl, rettet for alle typer
+ ("Math.max(0,Math.cos(2*(fv-sp.vinkel))*sp.tegn); });", "Math.max(0,Math.cos(2*(fv-sp.vinkel))); });"),
+ # oliepumpens hjul følger akslen
+ ("th.m.rotation.x+=dt*(spiller?12:0)*th.s; });", "if(komp.userData.T.cyl===6) th.m.rotation.x=theta*th.s; else th.m.rotation.x+=dt*(spiller?12:0)*th.s; });"),
+ # rotorstave og ribber tegnes udjævnet, når de flytter sig så langt pr. billede, at øjet ellers ser dem løbe baglæns (vognhjulseffekt)
+ ("stav.rotation.x=ba; }", "stav.rotation.x=ba; if(S6) (rot.userData.stave=rot.userData.stave||[]).push(stav); }\n  if(S6){ var slor=new THREE.Mesh(new THREE.CylinderGeometry(Rr+0.0008,Rr+0.0008,Ls+0.004,64,1,true).rotateZ(Math.PI/2),mat('#a1a9b0',{m:.65,r:.38})); slor.position.x=mx; slor.visible=false; slor.userData.del='rotor'; rot.add(slor); parts.push(slor); rot.userData.slor=slor; }"),
+ ("fin.rotation.x=fa; }", "fin.rotation.x=fa; if(S6) (rot.userData.finner=rot.userData.finner||[]).push(fin); }"),
+ ("  if(anim.rotor) anim.rotor.rotation.x=theta;", "  if(anim.rotor){ anim.rotor.rotation.x=theta; var ru=anim.rotor.userData;\n    if(ru.slor){ var skr=spiller?dt*(+document.getElementById('fart').value/100):0; ru.skr=spiller?(ru.skr||0)*0.9+skr*0.1:0;   /* omgange pr. billede */\n      var bS=ru.skr*28>(ru.bS?0.36:0.42), bF=ru.skr*10>(ru.bF?0.36:0.42);\n      if(bS!==!!ru.bS){ ru.bS=bS; ru.slor.visible=bS; ru.stave.forEach(function(o){ o.visible=!bS; }); }\n      if(bF!==!!ru.bF){ ru.bF=bF; ru.finner.forEach(function(o){ o.visible=!bF; }); } } }"),
+ ("Ved olieskift renses oliefilter og magnetpropper.'],", "Ved olieskift renses oliefilter og magnetpropper. Ifølge BITZER kan både kompressor og oliepumpe køre begge veje rundt; den retning, modellen viser, er derfor kun et valg.'],"),
 ]
 for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))
 RET += [('6CTEU ' + a.strip()[:46].replace('\r\n', ' '), a, ny) for a, ny in S6]

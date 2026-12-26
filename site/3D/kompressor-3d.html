@@ -368,7 +368,7 @@ var DELE={
   oliekanal:['Oliekanal og boringer i akslen','Olien kommer ind i enden af excenterakslen – fra samlelommen (slyngeskive) eller fra oliepumpen. Derfra løber den i en langsgående boring og tværboringer ud til excenterskiverne under plejlstængernes storender (de gule kanaler, der drejer med akslen). Fra lejerne slynges den ud som dråber, rammer væggene og løber tilbage i sumpen. Lidt olie bliver til dis, og en smule følger med trykgassen ud af DL. Den olie fanges i anlæggets olieudskiller og sendes retur.'],
   olievagt16:['Olieovervågning (nr. 16)','Sort føler med kabel i «TOP»-lommen på pumpedækslet. Den ses på 360-billederne af den 6-cylindrede MT-kompressor. BITZER viser to muligheder i tilslutning 16: optisk olievagt OLC-K1 eller differenstrykvagten Delta-PII. Hvilken af dem der sidder på anlægget, kan ikke aflæses på billederne.'],
   loefteoeje:['Løfteøje','Øjebolten, som kompressoren løftes i. Den sidder mellem det øverste topstykke og klemkassen (KP-130-11).'],
-  oliepumpe:['Oliepumpe','Tandhjulspumpe for enden af excenterakslen (her på 6CTEU; Bitzers store huse har altid oliepumpe). Den suger olien gennem sien og trykker den ud i akslen. Oliedifferenstrykket måles med manometre på Schrader-ventilerne 11 (+) og 12 (−) og skal ligge mellem 1,4 og 3,5 bar; oliepumpens sugetryk mindst 0,4 bar (KB-130 §6.7). Er det for lavt: kontrollér overhedningen og kølemiddelfyldningen. Ved olieskift renses oliefilter og magnetpropper.'],
+  oliepumpe:['Oliepumpe','Tandhjulspumpe for enden af excenterakslen (her på 6CTEU; Bitzers store huse har altid oliepumpe). Den suger olien gennem sien og trykker den ud i akslen. Oliedifferenstrykket måles med manometre på Schrader-ventilerne 11 (+) og 12 (−) og skal ligge mellem 1,4 og 3,5 bar; oliepumpens sugetryk mindst 0,4 bar (KB-130 §6.7). Er det for lavt: kontrollér overhedningen og kølemiddelfyldningen. Ved olieskift renses oliefilter og magnetpropper. Ifølge BITZER kan både kompressor og oliepumpe køre begge veje rundt; den retning, modellen viser, er derfor kun et valg.'],
   skueglasolie:['Skueglas – oliestand (nr. 26)','Oliestanden skal ses fra bunden af skueglasset og op til højst midten (stregerne i modellen). Står den for lavt, er olien måske blevet i anlægget, fx i fordamperne, eller oliereturneringen virker ikke. Skummer olien, er den for kold. Kilde: KB-130 §6.7.1.'],
   magnet:['Permanente magneter (LSPM)','ECOLINE+-kompressorerne har en LSPM-motor (line start permanent magnet). Magneterne i rotoren sidder skiftevis N og S (4 poler), så rotoren efter starten kører i takt med drejefeltet (1500 omdr./min) uden slip og uden rotortab. Kortslutningsburet bruges kun til at starte. Bitzer kræver en hurtig overstrømsbeskyttelse, så magneterne ikke afmagnetiseres (KP-130-11).'],
   crii:['CRII-kapacitetsregulator','Magnetspole med styrestempel på topstykket (Bitzer kalder systemet VARISTEP i brochuren og CRII i de tekniske dokumenter). Spolen uden strøm giver fuld last. Med strøm åbner CO₂-udgaven en intern bypass fra trykkammeret til sugekammeret, så banken pumper gassen rundt uden at komprimere den, og en kontraventil i ventilpladen holder gaskølerens tryk ude. (Til HFC lukker stemplet i stedet sugekanalen – «blocked suction».) IQ-modulet CM-RC-01 pulserer spolen, så kapaciteten kan reguleres næsten trinløst fra 100 % ned til ca. 33 % på 6-cylindrede og ca. 10 % på 4-cylindrede kompressorer (KT-101, KT-230, KP-130-11).'],
@@ -1300,9 +1300,10 @@ function byg(navn){
   /* kortslutningsrotor på akslen (drejer med θ) */
   var rot=new THREE.Group(); rot.position.set(0,ay,0); spr.motor.add(rot); anim.rotor=rot;
   mm(new THREE.CylinderGeometry(Rr,Rr,Ls,40).rotateZ(Math.PI/2),mat('#77818a',{m:.6,r:.4}),'rotor',rot).position.x=mx;
-  for(var bi2=0;bi2<28;bi2++){ var ba=bi2/28*Math.PI*2, stav=mm(new THREE.BoxGeometry(Ls+0.008,0.006,0.008),alu,'rotor',rot); stav.position.set(mx,Math.cos(ba)*(Rr-0.002),Math.sin(ba)*(Rr-0.002)); stav.rotation.x=ba; }
+  for(var bi2=0;bi2<28;bi2++){ var ba=bi2/28*Math.PI*2, stav=mm(new THREE.BoxGeometry(Ls+0.008,0.006,0.008),alu,'rotor',rot); stav.position.set(mx,Math.cos(ba)*(Rr-0.002),Math.sin(ba)*(Rr-0.002)); stav.rotation.x=ba; if(S6) (rot.userData.stave=rot.userData.stave||[]).push(stav); }
+  if(S6){ var slor=new THREE.Mesh(new THREE.CylinderGeometry(Rr+0.0008,Rr+0.0008,Ls+0.004,64,1,true).rotateZ(Math.PI/2),mat('#a1a9b0',{m:.65,r:.38})); slor.position.x=mx; slor.visible=false; slor.userData.del='rotor'; rot.add(slor); parts.push(slor); rot.userData.slor=slor; }
   [-1,1].forEach(function(s){ var ring=mm(new THREE.TorusGeometry(Rr*0.86,0.009,8,40).rotateY(Math.PI/2),alu,'kortslutningsring',rot); ring.position.x=mx+s*(Ls/2+0.006);
-    for(var fi=0;fi<10;fi++){ var fa=fi/10*Math.PI*2, fin=mm(new THREE.BoxGeometry(0.004,0.022,0.006),alu,'kortslutningsring',rot); fin.position.set(mx+s*(Ls/2+0.014),Math.cos(fa)*Rr*0.7,Math.sin(fa)*Rr*0.7); fin.rotation.x=fa; } });
+    for(var fi=0;fi<10;fi++){ var fa=fi/10*Math.PI*2, fin=mm(new THREE.BoxGeometry(0.004,0.022,0.006),alu,'kortslutningsring',rot); fin.position.set(mx+s*(Ls/2+0.014),Math.cos(fa)*Rr*0.7,Math.sin(fa)*Rr*0.7); fin.rotation.x=fa; if(S6) (rot.userData.finner=rot.userData.finner||[]).push(fin); } });
   mm(new THREE.CylinderGeometry(rJ*0.92,rJ*0.92,Lm*(S6?0.90:0.98),24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*(S6?0.42:0.46);
   /* kilenot i motortappen (rotoren er kilet fast på akslen) */
   mm(new THREE.BoxGeometry(Ls*0.9,0.0025,0.005),mat('#2b3035',{r:.7}),'aksel',rot).position.set(mx,rJ*0.92-0.0008,0);
@@ -1791,7 +1792,7 @@ function opdOlie(dt){
     for(var b=0;b<olie.brnd.length/3;b++){ var r1=olie.brnd[b*3],r2=olie.brnd[b*3+1],r3=olie.brnd[b*3+2], fase=(tt2*0.5+r3)%1;
       BA[b*3]=olie.xc+(r1-0.5)*olie.lang*0.9; BA[b*3+1]=top+fase*0.025*olieSkum; BA[b*3+2]=(r2-0.5)*olie.bred*0.85; }
     olie.bobler.geometry.attributes.position.needsUpdate=true; }
-  olie.tandhjul.forEach(function(th){ th.m.rotation.x+=dt*(spiller?12:0)*th.s; });
+  olie.tandhjul.forEach(function(th){ if(komp.userData.T.cyl===6) th.m.rotation.x=theta*th.s; else th.m.rotation.x+=dt*(spiller?12:0)*th.s; });
   var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5)), koer=spiller&&!olieStop, vis=visGas&&!pakke.aktiv, O=olie; O.tid+=dt;
   var flow=koer?andel*(1-olieSkum*0.6):0, ff=fartFaktor();
   O.flyd.forEach(function(tx){ tx.offset.x-=dt*2.2*flow*ff; });
@@ -2313,10 +2314,14 @@ function animer(dt){
   });
   opdCylGas(spiller?dt:0, cS, cT);
   opdOlie(dt); opdKoel(dt); opdPakke(dt);
-  if(anim.rotor) anim.rotor.rotation.x=theta;
+  if(anim.rotor){ anim.rotor.rotation.x=theta; var ru=anim.rotor.userData;
+    if(ru.slor){ var skr=spiller?dt*(+document.getElementById('fart').value/100):0; ru.skr=spiller?(ru.skr||0)*0.9+skr*0.1:0;   /* omgange pr. billede */
+      var bS=ru.skr*28>(ru.bS?0.36:0.42), bF=ru.skr*10>(ru.bF?0.36:0.42);
+      if(bS!==!!ru.bS){ ru.bS=bS; ru.slor.visible=bS; ru.stave.forEach(function(o){ o.visible=!bS; }); }
+      if(bF!==!!ru.bF){ ru.bF=bF; ru.finner.forEach(function(o){ o.visible=!bF; }); } } }
   /* drejefeltet: feltet roterer med synkron hastighed, rotoren halter ca. 3 % bagefter (slip) */
   if(drejefelt && anim.spoler){ var fv=theta*(komp.userData.lspm?1:1.03);          /* LSPM kører synkront, asynkronmotor med ca. 3 % slip */
-    anim.spoler.forEach(function(sp){ sp.m.emissiveIntensity=0.9*Math.max(0,Math.cos(2*(fv-sp.vinkel))*sp.tegn); });   /* 4 poler: feltet står to steder ad gangen */
+    anim.spoler.forEach(function(sp){ sp.m.emissiveIntensity=0.9*Math.max(0,Math.cos(2*(fv-sp.vinkel))); });   /* 4 poler: feltet står to steder ad gangen */
     if(anim.pil){ anim.pil.visible=true; anim.pil.rotation.x=fv; } }
   else if(anim.spoler){ if(!koelVis) anim.spoler.forEach(function(sp){ sp.m.emissiveIntensity=0; }); if(anim.pil) anim.pil.visible=false; }
   klemT+=(klemMaal-klemT)*Math.min(1,dt*5);
