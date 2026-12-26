@@ -362,6 +362,8 @@ var DELE={
   oliesamler:['Samlelomme','Lille lomme på lejedækslets inderside over akselenden. Den fanger olien, som slyngeskiven kaster op, og en boring leder den ind i akslens kanal.'],
   oliesi:['Oliesi','Sien på oliepumpens sugerør holder snavs og spåner tilbage, før olien suges op til pumpen. Kompressorer med slyngeskive har ingen si.'],
   oliekanal:['Oliekanal og boringer i akslen','Olien kommer ind i enden af excenterakslen – fra samlelommen (slyngeskive) eller fra oliepumpen. Derfra løber den i en langsgående boring og tværboringer ud til excenterskiverne under plejlstængernes storender (de gule kanaler, der drejer med akslen). Fra lejerne slynges den ud som dråber, rammer væggene og løber tilbage i sumpen. Lidt olie bliver til dis, og en smule følger med trykgassen ud af DL. Den olie fanges i anlæggets olieudskiller og sendes retur.'],
+  olievagt16:['Olieovervågning (nr. 16)','Sort føler med kabel i «TOP»-lommen på pumpedækslet. Den ses på 360-billederne af den 6-cylindrede MT-kompressor. BITZER viser to muligheder i tilslutning 16: optisk olievagt OLC-K1 eller differenstrykvagten Delta-PII. Hvilken af dem der sidder på anlægget, kan ikke aflæses på billederne.'],
+  loefteoeje:['Løfteøje','Øjebolten, som kompressoren løftes i. Den sidder mellem det øverste topstykke og klemkassen (KP-130-11).'],
   oliepumpe:['Oliepumpe','Tandhjulspumpe for enden af excenterakslen (her på 6CTEU; Bitzers store huse har altid oliepumpe). Den suger olien gennem sien og trykker den ud i akslen. Oliedifferenstrykket måles med manometre på Schrader-ventilerne 11 (+) og 12 (−) og skal ligge mellem 1,4 og 3,5 bar; oliepumpens sugetryk mindst 0,4 bar (KB-130 §6.7). Er det for lavt: kontrollér overhedningen og kølemiddelfyldningen. Ved olieskift renses oliefilter og magnetpropper.'],
   skueglasolie:['Skueglas – oliestand (nr. 26)','Oliestanden skal ses fra bunden af skueglasset og op til højst midten (stregerne i modellen). Står den for lavt, er olien måske blevet i anlægget, fx i fordamperne, eller oliereturneringen virker ikke. Skummer olien, er den for kold. Kilde: KB-130 §6.7.1.'],
   magnet:['Permanente magneter (LSPM)','ECOLINE+-kompressorerne har en LSPM-motor (line start permanent magnet). Magneterne i rotoren sidder skiftevis N og S (4 poler), så rotoren efter starten kører i takt med drejefeltet (1500 omdr./min) uden slip og uden rotortab. Kortslutningsburet bruges kun til at starte. Bitzer kræver en hurtig overstrømsbeskyttelse, så magneterne ikke afmagnetiseres (KP-130-11).'],
@@ -563,6 +565,7 @@ function stencil(par,geo,type){ var ms=type==='+'?[STM.pB,STM.pF]:(type==='-'?[S
 /* indstøbt kanal: lukket rør-form (rør + endeskiver) markerer hul-bit 5, så kanalen står åben gennem det gule snit */
 function kanalHul(me,c,r){ var hu=me.userData.hul;
   if(hu){ hu.forEach(function(o){ me.remove(o); if(o.geometry!==me.geometry) o.geometry.dispose(); var i=snitObj.indexOf(o); if(i>=0) snitObj.splice(i,1); }); }
+  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); return; }
   hu=stencil(me,me.geometry,'h5');
   [0,1].forEach(function(t){ var dg=new THREE.CircleGeometry(r*1.02,14), d=stencil(me,dg,'h5')[0]; d.position.copy(c.getPointAt(t)); d.quaternion.setFromUnitVectors(V(0,0,1),c.getTangentAt(t)); hu.push(d); });
   me.userData.hul=hu; }
@@ -622,21 +625,208 @@ function tekstPlan(linjer,w,h,o){ o=o||{}; var c=document.createElement('canvas'
   var tx=new THREE.CanvasTexture(c); tx.anisotropy=4; tx.encoding=THREE.sRGBEncoding;
   return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:tx,transparent:!o.bg,roughness:o.r||.6,metalness:o.m||0,depthWrite:!!o.bg,clippingPlanes:o.klip?[clip]:[]})); }
 
+/* ════════ 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14) ════════
+   Alle mål i meter, aflæst på tegningen (1,727 px/mm; nøjagtighed ca. ±1 mm). X på tegningen = 0 ved boltehovederne i pumpeenden; her er x = X − 376 mm.
+   Huset er en ottekant i hele længden. De tre topstykker er samme støbte del, forskudt 18 mm for hinanden, fordi de tre plejlstænger sidder side om side på hver excenterskive.
+   Det indvendige (kamre, kanaler, vægtykkelser) står ikke på tegningen og er skønnet. */
+var SG={x:0.33,y:0.55,z:0.925}, XO6=[-0.018,0.018,0], FL6=[-1,-1,1];   /* XO6: bankernes forskydning på langs. FL6: topstykkerne er vendt, så udvidelsen (sugesiden, skønnet) vender som på tegningen */
+/* husets tværsnit: ottekant med afrundede hjørner. s = 1 er yderfladen (flader 137,5 mm fra akslen) */
+var OKT6=(function(){ var A=[[0.1375,0.0545],[0.068,0.1375],[-0.068,0.1375],[-0.1375,0.0505]], C=A.concat(A.slice().reverse().map(function(q){ return [q[0],-q[1]]; })), P=[], r=0.009;
+  C.forEach(function(c,i){ var a=C[(i+7)%8], b=C[(i+1)%8], u=[a[0]-c[0],a[1]-c[1]], v=[b[0]-c[0],b[1]-c[1]], lu=Math.hypot(u[0],u[1]), lv=Math.hypot(v[0],v[1]); u=[u[0]/lu,u[1]/lu]; v=[v[0]/lv,v[1]/lv];
+    var h=Math.acos(u[0]*v[0]+u[1]*v[1])/2, m=[u[0]+v[0],u[1]+v[1]], lm=Math.hypot(m[0],m[1]), o=[c[0]+m[0]/lm*r/Math.sin(h),c[1]+m[1]/lm*r/Math.sin(h)];
+    var n1=[u[1],-u[0]], n2=[v[1],-v[0]]; if(n1[0]*c[0]+n1[1]*c[1]<0) n1=[-n1[0],-n1[1]]; if(n2[0]*c[0]+n2[1]*c[1]<0) n2=[-n2[0],-n2[1]];
+    for(var k=0;k<=4;k++){ var n=[n1[0]+(n2[0]-n1[0])*k/4,n1[1]+(n2[1]-n1[1])*k/4], ln=Math.hypot(n[0],n[1]); n=[n[0]/ln,n[1]/ln]; P.push({y:o[0]+n[0]*r,z:o[1]+n[1]*r,ny:n[0],nz:n[1]}); } });
+  return P; })();
+/* rør med husets tværsnit fra -len/2 til len/2; s1/s2 = størrelse i de to ender (støbeslip); lukket = med endeflader */
+function okt6(s1,s2,len,lukket){ var n=OKT6.length, p=[], nn=[], uv=[], ix=[];
+  OKT6.concat([OKT6[0]]).forEach(function(q,i){ [[-len/2,s1],[len/2,s2]].forEach(function(e){ p.push(e[0],q.y*e[1],q.z*e[1]); nn.push(0,q.ny,q.nz); uv.push(i/n*4,(e[0]+len/2)*4); }); });
+  for(var i=0;i<n;i++){ var a=i*2; ix.push(a,a+2,a+1,a+1,a+2,a+3); }
+  if(lukket) [[-len/2,s1,-1],[len/2,s2,1]].forEach(function(e){ var c=p.length/3; p.push(e[0],0,0); nn.push(e[2],0,0); uv.push(0,0);
+    OKT6.concat([OKT6[0]]).forEach(function(q){ p.push(e[0],q.y*e[1],q.z*e[1]); nn.push(e[2],0,0); uv.push(q.y*4,q.z*4); });
+    for(var i=0;i<n;i++) e[2]>0?ix.push(c,c+1+i,c+2+i):ix.push(c,c+2+i,c+1+i); });
+  var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(nn,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); g.setIndex(ix); return g; }
+/* støbt klods: tværsnit i (y, z) trukket langs x fra xa til xb, med afrundet kant b */
+function prX6(pts,xa,xb,b){ var s=new THREE.Shape(pts.map(function(q){ return new THREE.Vector2(-q[1],q[0]); }));
+  var g=new THREE.ExtrudeGeometry(s,{depth:xb-xa-2*b,bevelEnabled:b>0,bevelThickness:b,bevelSize:b,bevelOffset:-b,bevelSegments:3,curveSegments:8}); g.translate(0,0,xa+b); g.rotateY(Math.PI/2); return g; }
+/* rør med endeflader af rørets egne hjørner, så formen er helt tæt i snittet */
+function luk6(g){ var p=g.parameters, m=p.radialSegments, n=p.tubularSegments, P=g.attributes.position, A=[].slice.call(P.array), I=[].slice.call(g.index.array), c=P.count, u=new THREE.Vector3(), w=new THREE.Vector3(), q=new THREE.Vector3();
+  function v(i,t){ return t.fromBufferAttribute(P,i); }
+  [[0,1],[n,-1]].forEach(function(e){ var b=e[0]*(m+1), mid=new THREE.Vector3(), nx=new THREE.Vector3(); for(var j=0;j<m;j++){ mid.add(v(b+j,u)); nx.add(v((e[0]+e[1])*(m+1)+j,w)); } mid.divideScalar(m); nx.divideScalar(m).sub(mid); A.push(mid.x,mid.y,mid.z);
+    var ud=v(b,u).clone().sub(mid).cross(v(b+1,q).clone().sub(mid)).dot(nx)<0; for(j=0;j<m;j++) ud?I.push(c,b+j,b+j+1):I.push(c,b+j+1,b+j); c++; });
+  var h=new THREE.BufferGeometry(); h.setAttribute('position',new THREE.Float32BufferAttribute(A,3)); h.setIndex(I); return h; }
+function saml6(L){ var g=new THREE.BufferGeometry(); ['position','normal','uv'].forEach(function(k){ var n=k==='uv'?2:3, t=0; L.forEach(function(q){ t+=q.attributes[k].count*n; }); var A=new Float32Array(t), o=0; L.forEach(function(q){ A.set(q.attributes[k].array,o); o+=q.attributes[k].count*n; }); g.setAttribute(k,new THREE.BufferAttribute(A,n)); }); g.userData.stoebt=1; return g; }
+/* topstykkets omrids i topstykkets egen ramme (x langs akslen, z på tværs; udvidelsen ligger ved z > 0). ud = større hele vejen rundt */
+function omr6(ud){ var P=[[-0.077,-0.058],[0.077,-0.058],[0.096,-0.039],[0.096,0.039],[0.077,0.058],[0.0376,0.058],[0.0376,0.068],[0.030,0.0765],[-0.030,0.0765],[-0.0376,0.068],[-0.0376,0.058],[-0.077,0.058],[-0.096,0.039],[-0.096,-0.039]];
+  if(ud) P=P.map(function(p,i){ var a=P[(i+13)%14], b=P[(i+1)%14], e=[p[0]-a[0],p[1]-a[1]], f=[b[0]-p[0],b[1]-p[1]], le=Math.hypot(e[0],e[1]), lf=Math.hypot(f[0],f[1]), n1=[e[1]/le,-e[0]/le], n2=[f[1]/lf,-f[0]/lf], k=1+n1[0]*n2[0]+n1[1]*n2[1]; return [p[0]+(n1[0]+n2[0])*ud/k,p[1]+(n1[1]+n2[1])*ud/k]; });
+  return new THREE.Shape(P.map(function(q){ return new THREE.Vector2(q[0],-q[1]); })); }
+/* 16 skruer som på tegningen: [x, z, 1 = sidder i en forsænkning (10 mm lavere)] */
+var BOLT6=[[-0.084,-0.0325,1],[0.084,-0.0325,1],[-0.0535,-0.0475,1],[0.0535,-0.0475,1],[-0.0215,-0.0475,0],[0.0215,-0.0475,0],[-0.084,0,0],[0.084,0,0],[-0.084,0.032,0],[0.084,0.032,0],[-0.0535,0.0463,0],[0.0535,0.0463,0],[-0.0215,0.062,1],[0.0215,0.062,1],[0,0.023,1],[0,-0.015,0]];
+function opad6(s,y0,y1,b){ var g=new THREE.ExtrudeGeometry(s,{depth:y1-y0-(b||0),bevelEnabled:!!b,bevelThickness:b||0,bevelSize:b||0,bevelOffset:-(b||0),bevelSegments:3,curveSegments:8}); g.rotateX(-Math.PI/2); g.translate(0,y0,0); return g; }
+/* ekstrudering med facet kun foroven: bunden skal være plan mod ventilpladen */
+function klods6(s,y0,y1,b){ var g=opad6(s,y0,y1,b), p=g.attributes.position; for(var i=0;i<p.count;i++) if(p.getY(i)<y0) p.setY(i,y0); g.computeVertexNormals(); return g; }
+function hoved6(){ var F=[[-0.029,-0.058],[0.029,-0.058],[0.056,-0.0135],[0.096,-0.0135],[0.096,0.039],[0.077,0.058],[0.042,0.058],[0.042,0.030],[0.025,0.0015],[-0.025,0.0015],[-0.042,0.030],[-0.042,0.058],[-0.077,0.058],[-0.096,0.039],[-0.096,-0.0135],[-0.056,-0.0135]];
+  return saml6([klods6(omr6(0),-0.030,0.0111,0.0025),klods6(new THREE.Shape(F.map(function(q){ return new THREE.Vector2(q[0],-q[1]); })),0.0111,0.0211,0.0025)]); }   /* origo 38,4 mm over ventilpladens underside; oversiden 59,5 mm */
+function blok6(h){ return saml6([klods6(omr6(0.004),-h/2,h/2,0.0025)]); }
+function sekskant6(r,h){ var a=new THREE.CylinderGeometry(r,r,h*0.8,6).toNonIndexed(), b=new THREE.CylinderGeometry(r*0.82,r,h*0.2,6).toNonIndexed(), c=new THREE.CylinderGeometry(r*1.04,r*1.04,0.0012,24).toNonIndexed(); a.translate(0,h*0.4,0); b.translate(0,h*0.9,0); c.translate(0,0.0003,0); return [a,b,c]; }
+/* skrue på en flade: p = punkt på fladen, n = retning ud, r = omskreven radius, h = hovedets højde, inbus = cylinderhoved med unbrako */
+function skrue6(par,p,n,r,h,del,inbus){ var q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),n), g=new THREE.Group(); g.position.copy(p); g.quaternion.copy(q); par.add(g);
+  (inbus?[new THREE.CylinderGeometry(r,r,h,24).translate(0,h/2,0)]:[new THREE.CylinderGeometry(r,r,h*0.8,6).translate(0,h*0.4,0),new THREE.CylinderGeometry(r*0.82,r,h*0.2,6).translate(0,h*0.9,0),new THREE.CylinderGeometry(Math.min(0.0104,r*1.05),Math.min(0.0104,r*1.05),0.0012,24).translate(0,0.0004,0)]).forEach(function(k){ add(g,k,M.staalK,del); });
+  if(inbus) add(g,new THREE.CylinderGeometry(r*0.55,r*0.55,0.0006,6).translate(0,h+0.0001,0),M.sort,del); return g; }
+function hovedbolte6(hg,p,a,ry){ var g=new THREE.Group(); g.position.copy(p); g.rotation.set(a,ry,0); hg.add(g);
+  BOLT6.forEach(function(q){ skrue6(g,V(q[0],0.0595-(q[2]?0.010:0),q[1]),V(0,1,0),0.0100,0.0064,'topstykke'); }); }
+/* søjler i kamrene om de to midterste skruer */
+function soejler6(top){ [[0.023,'#c9ced2'],[-0.015,'#c0392b']].forEach(function(q){ var s=add(top,new THREE.CylinderGeometry(0.0085,0.0085,0.034,20),indMat6(q[1]),'topstykke',V(0,-0.013,q[0])); fast(s); }); }
+function indMat6(c){ return mat(c,{r:.72,m:.04,klip:1}); }
+
+/* ── huset ── */
+function hus6(T,c){ komp.userData.kab6=[]; var x0=c.x0, xm=c.xm, ay=c.ay, Lc=c.Lc, vt=c.vt, spr=c.spr, HVI='#dcd8cd', ki=1-vt/0.1375, xs=0.252, xe=0.337;   /* xs: samlingen mellem hus og motordæksel (X 628), xe: motordækslets bagflade (X 713) */
+  var GK=M.gron.clone(); GK.side=THREE.FrontSide;
+  function P(X,y,z){ return V(X/1000-0.376,ay+(y||0)/1000,(z||0)/1000); }
+  function stoeb(par,g,del,m){ g.translate(0,ay,0); g.userData.stoebt=1; return fast(add(par,g,m||M.gron,del)); }
+  /* krumtaphus: 35 mm forvæg, åbent mod motorrummet */
+  var kh=add(komp,okt6(1,1,Lc),M.gron,'kappe',V(x0+Lc/2,ay,0)); stencil(kh,okt6(1,1,Lc,1),'+');
+  var kL=Lc-0.035, khI=hulrum(kh,okt6(ki,ki,kL),okt6(ki,ki,kL,1),HVI,V(0.0175,0,0));
+  function vaeg(s,x,par,skub){ var sh=new THREE.Shape(OKT6.map(function(q){ return new THREE.Vector2(-q.z*s,q.y*s); })), g=new THREE.ShapeGeometry(sh); g.rotateY(Math.PI/2); if(skub<0) g.rotateY(Math.PI);
+    var me=new THREE.Mesh(g,mat(HVI,{r:.8,m:.04,klip:1,side:THREE.DoubleSide})); me.position.x=x; me.receiveShadow=true; me.userData.indv=1; me.userData.del='kappe'; par.add(me); snitObj.push(me); return me; }
+  vaeg(ki,-kL/2+0.0008,khI,1);
+  /* motorhus og det koniske motordæksel (hult) */
+  spr.motor=new THREE.Group(); komp.add(spr.motor); spr.ende=new THREE.Group(); spr.motor.add(spr.ende);
+  var Lh=xs-xm, mh=add(spr.motor,okt6(1,1,Lh),M.gron,'motorhus',V(xm+Lh/2,ay,0)); stencil(mh,okt6(1,1,Lh,1),'+'); hulrum(mh,okt6(ki,ki,Lh),okt6(ki,ki,Lh,1),HVI,V(0,0,0));
+  function ring(par,s1,s2,x,mod,m,del){ var sh=new THREE.Shape(OKT6.map(function(q){ return new THREE.Vector2(q.z*s2,q.y*s2); })); sh.holes.push(new THREE.Path(OKT6.map(function(q){ return new THREE.Vector2(q.z*s1,q.y*s1); })));
+    var me=new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateY(mod>0?Math.PI/2:-Math.PI/2),m); me.position.set(x,ay,0); me.receiveShadow=true; me.userData.del=del; par.add(me); parts.push(me); return me; }
+  var kantM=mat(HVI,{r:.8,m:.04,klip:1,side:THREE.DoubleSide});
+  [[komp,xm-0.0001,1,'kappe'],[spr.motor,xm+0.0002,-1,'motorhus'],[spr.motor,xs-0.0002,1,'motorhus'],[spr.ende,xs+0.0002,-1,'motorhus']].forEach(function(q){ snitObj.push(ring(q[0],ki,1,q[1],q[2],kantM,q[3])); });
+  var Ld=xe-xs, md=add(spr.ende,okt6(1.002,0.98,Ld),M.gron,'motorhus',V(xs+Ld/2,ay,0)); stencil(md,okt6(1.002,0.98,Ld,1),'+');
+  var LI=Ld-0.015, mi=hulrum(md,okt6(ki,ki*0.985,LI),okt6(ki,ki*0.985,LI,1),HVI,V(-0.0075,0,0)); vaeg(ki*0.985,LI/2-0.0006,mi,-1);
+  ring(spr.ende,0.02,0.98,xe,1,M.gron,'motorhus');
+  /* samlinger: smal fuge i pumpedækslet og ved motordækslet */
+  [[komp,x0+0.0243],[spr.motor,xs-0.0004]].forEach(function(q){ add(q[0],okt6(1.0012,1.0012,0.0011),M.gronMork,q[0]===komp?'kappe':'motorhus',V(q[1],ay,0)); });
+
+  /* pumpedækslet: 28 skruer i kreds Ø246,6, hævet midterparti Ø220, «TOP»-lomme med tilslutning 16, pumpedæksel Ø110 med 8 skruer */
+  ring(komp,0.02,1,x0,-1,M.gron,'pumpedaeksel');
+  function dr(pf,m,del){ return fast(add(komp,new THREE.LatheGeometry(pf.map(function(q){ return new THREE.Vector2(q[0],q[1]); }),64).rotateZ(Math.PI/2),m,del,V(x0,ay,0))); }
+  dr([[0.0365,0],[0.110,0],[0.110,0.0046],[0.1082,0.0064],[0.0945,0.0064],[0.0925,0.0052],[0.0905,0.0030],[0.0655,0.0030],[0.063,0.0040],[0.060,0.0064],[0.0365,0.0064],[0.0365,0]],GK,'pumpedaeksel');
+  dr([[0,0.0064],[0.055,0.0064],[0.055,0.0092],[0.0538,0.0105],[0,0.0105]].concat([[0,0.0064]]),GK,'pumpedaeksel');
+  /* pumpens hus i dækslet */
+  var hv=hulrum(kh,new THREE.CylinderGeometry(0.0355,0.0355,0.0275,40,1,true).rotateZ(Math.PI/2),new THREE.CylinderGeometry(0.0355,0.0355,0.0275,40).rotateZ(Math.PI/2),HVI,V(-Lc/2+0.01375,0,0));
+  for(var b=0;b<28;b++){ if(b===14) continue; var v=b/28*Math.PI*2; skrue6(komp,V(x0,ay+Math.cos(v)*0.1233,Math.sin(v)*0.1233),V(-1,0,0),0.0100,0.0064,'pumpedaeksel'); }
+  for(b=0;b<8;b++){ v=(b+0.5)/8*Math.PI*2; skrue6(komp,V(x0-0.0105,ay+Math.cos(v)*0.0462,Math.sin(v)*0.0462),V(-1,0,0),0.0076,0.0045,'pumpedaeksel'); }
+  var top=new THREE.Shape([[-0.042,0.0975],[0.042,0.0975],[0.0235,0.052],[-0.0235,0.052]].map(function(q){ return new THREE.Vector2(q[0],q[1]); }));
+  var lom=new THREE.Path([[-0.0185,0.0945],[0.0185,0.0945],[0.0165,0.0635],[-0.0165,0.0635]].map(function(q){ return new THREE.Vector2(q[0],q[1]); })); top.holes.push(lom);
+  (function(){ var g=new THREE.ExtrudeGeometry(top,{depth:0.0036,bevelEnabled:false}); g.rotateY(-Math.PI/2); g.translate(x0-0.0030,0,0); g.translate(0,ay,0); add(komp,g,GK,'pumpedaeksel'); })();
+  [[[{t:'TOP',y:.5,s:.62,b:1}],0.026,0.0105,0.0905,-0.0032],[[{t:'Oil Drain',y:.5,s:.55,b:1}],0.027,0.010,-0.1015,-0.0066]].forEach(function(s){ var tp=tekstPlan(s[0],s[1],s[2],{f:'#12362f',praeg:1,klip:1}); tp.rotation.y=-Math.PI/2; tp.position.set(x0+s[4],ay+s[3],0); tp.userData.del='pumpedaeksel'; komp.add(tp); parts.push(tp); });
+  [['+',-0.075,-0.013],['−',0.0205,0.061]].forEach(function(s){ var tp=tekstPlan([{t:s[0],y:.5,s:.95,b:1}],0.012,0.012,{f:'#12362f',klip:1}); tp.rotation.y=-Math.PI/2; tp.position.set(x0-0.0033,ay+s[1],s[2]); tp.userData.del='pumpedaeksel'; komp.add(tp); parts.push(tp); });
+  /* olieovervågning i tilslutning 16: sort føler med kabel (ses på 360-billederne; typen er ikke aflæst) */
+  (function(){ var so=mat('#1b1e21',{r:.5,klip:1}), y=ay+0.0758, D='olievagt16';
+    function k(r1,r2,l,x,n,m){ add(komp,new THREE.CylinderGeometry(r1,r2,l,n).rotateZ(Math.PI/2),m,D,V(x0-x,y,0)); }
+    k(0.0125,0.0125,0.008,0.0068,6,mat('#a9b3bb',{m:.8,r:.32,klip:1})); k(0.0105,0.0105,0.006,0.0135,24,so); k(0.0145,0.0145,0.034,0.033,28,so); k(0.0118,0.0145,0.004,0.052,28,so); k(0.0055,0.0065,0.010,0.058,16,so);
+    var kb=new THREE.CatmullRomCurve3([V(x0-0.060,y,0),V(x0-0.078,y+0.002,-0.012),V(x0-0.072,y+0.018,-0.060),V(x0-0.030,y+0.045,-0.106),V(x0+0.050,ay+0.150,-0.112),V(x0+0.13,ay+0.172,-0.103),V(x0+0.27,ay+0.180,-0.104),V(0.030,ay+0.192,-0.120),V(0.047,ay+0.196,-0.158),V(0.056,ay+0.196,-0.158),V(0.060,ay+0.196,-0.150)]);
+    komp.userData.kab6.push(add(komp,new THREE.TubeGeometry(kb,90,0.0031,8,false),so,D)); })();
+
+  /* støbte forhøjninger på huset: dæk under topstykkerne, skuldrene om motoren, sokkel til klemkassen */
+  function X(v){ return v/1000-0.376; }
+  stoeb(komp,prX6([[0.130,-0.063],[0.1385,-0.063],[0.147,-0.053],[0.147,0.053],[0.1385,0.063],[0.130,0.063]],X(62),xm,0.003),'kappe');
+  stoeb(spr.motor,prX6([[0.130,-0.063],[0.1385,-0.063],[0.147,-0.053],[0.147,0.053],[0.1385,0.063],[0.130,0.063]],xm,X(400),0),'motorhus');
+  (function(){ var y=[[0.058,0.132],[0.058,0.1405],[0.092,0.1395],[0.130,0.108],[0.154,0.088]], pr=y.concat(y.slice().reverse().map(function(q){ return [q[0],-q[1]]; }));
+    /* skulderen er hul som huset: kun godset uden for husets tværsnit tælles med i snittet */
+    stoeb(spr.motor,prX6(pr,X(400),X(594),0.004),'motorhus',M.gron); })();
+  /* skrå overgang fra huset op til skulderen */
+  [-1,1].forEach(function(s){ var g=new THREE.BufferGeometry(), xa=s<0?345:394, a=[X(xa),0.137,s*0.053], b=[X(s<0?388:396),0.067,s*0.1365], c1=[X(401),0.150,s*0.086], d1=[X(401),0.130,s*0.1065], e=[X(401),0.092,s*0.1375], f=[X(401),0.060,s*0.1385]; 
+    var F=[a,c1,d1, a,d1,b, b,d1,e, b,e,f]; if(s>0) for(var i=0;i<F.length;i+=3){ var t=F[i+1]; F[i+1]=F[i+2]; F[i+2]=t; }
+    g.setAttribute('position',new THREE.Float32BufferAttribute([].concat.apply([],F),3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(F.map(function(q){ return [q[0]*4,q[1]*4]; }).reduce(function(m,q){ return m.concat(q); },[]),2)); g.computeVertexNormals(); g.translate(0,ay,0); add(spr.motor,g,M.gron,'motorhus'); });
+  /* den lave forhøjning på motorhusets nederste halvdel */
+  [-1,1].forEach(function(s){ var p=[[-0.021,0.134],[-0.026,0.1455],[-0.108,0.1455],[-0.131,0.120],[-0.133,0.052],[-0.068,0.133]].map(function(q){ return [q[0],s*q[1]]; }); stoeb(spr.motor,prX6(p,X(342),X(566),0.004),'motorhus'); });
+  /* sokkel og pakflange under klemkassen, med åbning til motorledningerne */
+  (function(){ stoeb(spr.motor,prX6([[0.152,-0.084],[0.152,0.084],[0.1685,0.084],[0.1685,-0.084]],X(412),X(577),0.003),'motorhus');
+    stoeb(spr.motor,prX6([[0.168,-0.090],[0.168,0.090],[0.174,0.090],[0.174,-0.090]],X(410),X(579),0.0015),'motorhus');
+    var g=new THREE.CylinderGeometry(0.040,0.040,0.0625,40,1,true), h=new THREE.Mesh(g,indMat(HVI)); h.position.set(0.119,ay+0.1445,0); h.userData.del='motorhus'; h.userData.indv=1; spr.motor.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(0.040,0.040,0.0625,40),'h6'); })();
+  /* løfteøje */
+  add(komp,new THREE.TorusGeometry(0.0203,0.0052,16,48),M.staal,'loefteoeje',P(377.5,180.5)); 
+  add(komp,new THREE.CylinderGeometry(0.0135,0.0165,0.011,6),M.staal,'loefteoeje',P(377.5,154.5)); add(komp,new THREE.CylinderGeometry(0.018,0.019,0.006,32),M.gron,'motorhus',P(377.5,149));
+
+  /* pumpeendens støbte lomme om skueglas og varmer */
+  stoeb(komp,prX6([[-0.057,0.132],[-0.057,0.1488],[-0.135,0.1488],[-0.135,0.053],[-0.068,0.133]],X(117.5),X(245.5),0.004),'kappe');
+
+  /* fødder: støbt i ét med huset */
+  [[101.5,58,0,75],[553,70,0,66]].forEach(function(f,i){ var par=i?spr.motor:komp; par=komp; [-1,1].forEach(function(s){
+    function sp(p){ return p.map(function(q){ return [q[0]-0.145,s*q[1]]; }); }
+    stoeb(par,prX6(sp([[0.0005,0.045],[0.0205,0.045],[0.0205,0.1612],[0.0005,0.1612]]),X(f[0]-f[3]/2),X(f[0]+f[3]/2),0.003),'fod');
+    /* to ben på hver side af fodbolten */
+    [-1,1].forEach(function(t){ var xc=X(f[0])+t*(f[3]/2-0.0055); stoeb(par,prX6(sp([[0.012,0.060],[0.012,0.1525],[0.030,0.1475],[f[1]/1000-0.006,0.1445],[f[1]/1000,0.130]]),xc-0.0055,xc+0.0055,0.002),'fod'); });
+    stoeb(par,prX6(sp([[0.012,0.055],[0.012,0.118],[f[1]/1000-0.012,0.130],[f[1]/1000,0.130]]),X(f[0]-f[3]/2+4),X(f[0]+f[3]/2-4),0),'fod'); }); });
+
+  /* motordækslets skruer og SL-flangen */
+  for(b=0;b<28;b++){ v=b/28*Math.PI*2; skrue6(spr.ende,V(xe,ay+Math.cos(v)*0.1205,Math.sin(v)*0.1205),V(1,0,0),0.0100,0.0064,'motorhus'); }
+  (function(){ var kl=mat('#c8d0d6',{m:.85,r:.22,klip:1}), r=T.SL/2000;
+    function rr(pf,x){ return add(spr.ende,new THREE.LatheGeometry(pf.map(function(q){ return new THREE.Vector2(q[0],q[1]); }),56).rotateZ(-Math.PI/2),M.gron,'motorhus',V(x,ay+0.010,0)); }
+    fast(rr([[r,0],[0.054,0],[0.0525,0.007],[0.049,0.0105],[r,0.0105],[r,0]],xe));
+    var q=new THREE.Shape(), a=0.047, k=0.010; q.moveTo(-a+k,-a); q.lineTo(a-k,-a); q.absarc(a-k,-a+k,k,-Math.PI/2,0,false); q.lineTo(a,a-k); q.absarc(a-k,a-k,k,0,Math.PI/2,false); q.lineTo(-a+k,a); q.absarc(-a+k,a-k,k,Math.PI/2,Math.PI,false); q.lineTo(-a,-a+k); q.absarc(-a+k,-a+k,k,Math.PI,Math.PI*1.5,false);
+    var hp=new THREE.Path(); hp.absarc(0,0,r,0,Math.PI*2,true); q.holes.push(hp);
+    function fl(d,x,m,del){ var g=new THREE.ExtrudeGeometry(q,{depth:d-0.002,bevelEnabled:true,bevelThickness:0.001,bevelSize:0.001,bevelOffset:-0.001,bevelSegments:2,curveSegments:24}); g.rotateY(Math.PI/2); g.translate(x+0.001,ay+0.010,0); g.userData.stoebt=1; return fast(add(spr.ende,g,m,del)); }
+    fl(0.0195,xe+0.0105,M.gron,'motorhus');                                              /* kompressorens flange: 94 × 94 mm, ydersiden er tegningens X 743 */
+    add(spr.ende,new THREE.BoxGeometry(0.0012,0.092,0.092),mat('#4c545c',{r:.6,m:.2,klip:1}),'pakning',V(xe+0.0304,ay+0.010,0));
+    fl(0.0115,xe+0.0308,M.gron,'SL');                                                    /* ventilens flange */
+    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(w){ skrue6(spr.ende,V(xe+0.0423,ay+0.010+w[0]*0.0345,w[1]*0.0345),V(1,0,0),0.0085,0.0095,'SL',1); });
+    /* sugeåbningen gennem motordækslet */
+    var g=new THREE.CylinderGeometry(r,r,0.0575,32,1,true).rotateZ(Math.PI/2), h=new THREE.Mesh(g,indMat('#aab4bc',1)); h.position.set(xe+0.0135,ay+0.010,0); h.userData.indv=1; h.userData.del='SL'; spr.ende.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r,r,0.0575,32).rotateZ(Math.PI/2),'h6'); })();
+
+  /* typeskilt på motorhusets lodrette side (placeringen er skønnet; skiltet på E-111 er ikke fotograferet) */
+  var ts=tekstPlan([{t:'BITZER',y:.17,s:.2,b:1},{t:'6CTEU-50LK',y:.42,s:.17,b:1},{t:'CO₂ · R744',y:.64,s:.12},{t:'400 V 3~ 50 Hz',y:.83,s:.1}],0.105,0.066,{bg:'#d9dee2',kant:'#6d7780',m:.5,r:.35,klip:1});
+  ts.position.set(X(556),ay+0.0205,0.1375+0.0012); ts.userData.del='typeskilt'; spr.motor.add(ts); parts.push(ts);
+  [-1,1].forEach(function(sx){ [-1,1].forEach(function(sy){ add(spr.motor,new THREE.SphereGeometry(0.002,6,4),M.staalK,'typeskilt',V(ts.position.x+sx*0.0485,ts.position.y+sy*0.029,ts.position.z+0.0006)); }); }); }
+
+/* ── DL: trykstudsen på sin egen sokkel foran det øverste topstykke. Ventilen ligger ned på tværs, som på 360-billederne; ventilens egne mål er skønnet ── */
+function dl6(xH,ay,dl){ var r=dl/2, D='DL', b=0.040;
+  var s=new THREE.Shape(), k=0.011; s.moveTo(-b+k,-b); s.lineTo(b-k,-b); s.absarc(b-k,-b+k,k,-Math.PI/2,0,false); s.lineTo(b,b-k); s.absarc(b-k,b-k,k,0,Math.PI/2,false); s.lineTo(-b+k,b); s.absarc(-b+k,b-k,k,Math.PI/2,Math.PI,false); s.lineTo(-b,-b+k); s.absarc(-b+k,-b+k,k,Math.PI,Math.PI*1.5,false);
+  function op(y0,y1,m,del){ var g=klods6(s,y0,y1,0.0015); g.userData.stoebt=1; g.translate(xH,ay,0); return fast(add(komp,g,m,del)); }
+  op(0.1375,0.191,M.gron,'trykbro'); op(0.1916,0.2095,M.gron,D);
+  add(komp,new THREE.BoxGeometry(0.076,0.0008,0.076),mat('#4c545c',{r:.6,m:.2,klip:1}),'pakning',V(xH,ay+0.1913,0));
+  [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(w){ skrue6(komp,V(xH+w[0]*0.028,ay+0.2095,w[1]*0.028),V(0,1,0),0.0082,0.0095,D,1); });
+  /* lodret boring op gennem sokkel og flange */
+  var g=new THREE.CylinderGeometry(r*0.9,r*0.9,0.0935,28,1,true), h=new THREE.Mesh(g,indMat('#c0392b')); h.position.set(xH,ay+0.18375,0); h.userData.indv=1; h.userData.del='trykbro'; komp.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r*0.9,r*0.9,0.0935,28),'h5');
+  var bu=new THREE.Mesh(new THREE.CircleGeometry(r*0.9,28).rotateX(-Math.PI/2),mat('#c0392b',{r:.72,klip:1})); bu.position.y=-0.0465; bu.userData.indv=1; h.add(bu); snitObj.push(bu);
+  /* ventilhuset: vandret, massivt rundstål på tværs af akslen; udløbet mod z+ og spindlen mod z− */
+  var yV=ay+0.2305, st=mat('#c8d0d6',{m:.85,r:.22,klip:1}), me=mat('#c9a43a',{m:.75,r:.3,klip:1});
+  function tv(r1,r2,z0,z1,n,m){ return add(komp,new THREE.CylinderGeometry(r2,r1,z1-z0,n).rotateX(Math.PI/2),m,D,V(xH,yV,(z0+z1)/2)); }
+  fast(tv(0.0225,0.0225,-0.046,0.050,40,M.gron));
+  /* gennemløb og spindel inde i ventilen */
+  (function(){ var L=0.092, g2=new THREE.CylinderGeometry(r*0.9,r*0.9,L,28,1,true).rotateX(Math.PI/2), b2=new THREE.Mesh(g2,indMat('#c0392b')); b2.position.set(xH,yV,0.026); b2.userData.indv=1; b2.userData.del=D; komp.add(b2); snitObj.push(b2); stencil(b2,new THREE.CylinderGeometry(r*0.9,r*0.9,L,28).rotateX(Math.PI/2),'h6');
+    tv(0.0055,0.0055,-0.058,-0.016,20,st); tv(0.0120,0.0120,-0.019,-0.0155,28,st); })(); tv(0.0205,0.0225,-0.049,-0.046,40,M.gron); tv(0.0225,0.0195,0.050,0.053,40,M.gron); fast(tv(r+0.0045,r+0.0045,0.053,0.070,32,M.gron)); tv(r+0.0045,r+0.0030,0.070,0.072,32,M.gron);
+  tv(0.0155,0.0155,-0.061,-0.049,6,st); tv(0.0125,0.0125,-0.092,-0.061,24,st); tv(0.0105,0.0125,-0.095,-0.092,24,st);
+  /* serviceport (TX: én foroven) med messinghætte */
+  add(komp,new THREE.CylinderGeometry(0.0045,0.0045,0.014,16),st,D,V(xH,yV+0.028,-0.030)); add(komp,new THREE.CylinderGeometry(0.0062,0.0062,0.009,6),me,D,V(xH,yV+0.038,-0.030));
+  var o=new THREE.Object3D(); o.position.set(xH,yV+0.043,-0.030); komp.add(o); komp.userData.port=komp.userData.port||{}; komp.userData.port.DL={o:o,dir:V(0,1,0),kode:'TX'}; }
+/* indstøbt trykkanal fra hvert topstykkes trykkammer til boringen under DL (forløbet er skønnet) */
+function kanal6(bi,a,xH,ay,vpl,broer,broData,glasM6){ var u=V(0,Math.cos(a),Math.sin(a)), t=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(-FL6[bi]), xc=-0.159+XO6[bi], r=0.0085, sg=bi===0?-1:1, pk;
+  function B(x,h,s){ return V(x,ay,0).addScaledVector(u,h).addScaledVector(t,s); }
+  if(bi===1) pk=[B(xc-0.066,vpl+0.024,0.029),B(xc-0.070,vpl+0.006,0.031),B(xc-0.075,0.136,0.030),V(-0.238,ay+0.1215,0.024),V(-0.262,ay+0.1225,0.008),V(xH+0.0128,ay+0.150,0)];
+  else { pk=[B(xc-0.066,vpl+0.024,0.029),B(xc-0.070,vpl+0.006,0.031),B(xc-0.075,0.136,0.032)]; var v0=Math.atan2(pk[2].z,pk[2].y-ay), x2=pk[2].x;
+    for(var i=1;i<=5;i++){ var k=i/5, v=v0+(sg*0.29-v0)*k, R=0.1215; pk.push(V(x2+(xH-x2)*k,ay+Math.cos(v)*R,Math.sin(v)*R)); } pk.push(V(xH,ay+0.138,sg*0.022),V(xH,ay+0.150,sg*0.0128)); }
+  var c=new THREE.CatmullRomCurve3(pk,false,'centripetal'), me=add(komp,new THREE.TubeGeometry(c,90,r,14,false),glasM6,'trykkanal'); kanalHul(me,c,r);
+  /* kanalens støbte ribbe på indersiden af væggen */
+  var rc=new THREE.CatmullRomCurve3((bi===1?pk.slice(3,5):pk.slice(3,pk.length-2)).map(function(q){ return q.clone(); }),false,'centripetal'), HV=mat('#e7e4dc',{r:.8,m:.04,klip:1}), rr=0.0135, rib=add(komp,new THREE.TubeGeometry(rc,40,rr,16,false),HV,'kappe'), lk=luk6(rib.geometry); stencil(rib,lk,'+');
+  lk.computeVertexNormals(); rib.geometry=lk;
+  broData.push({bi:bi,pts:pk.map(function(q){ return q.clone(); }),own:pk.map(function(q,i){ return i===0?'B':'S'; }),mesh:me,r:r,seg:90}); broer[bi]=c; }
+/* tilslutningerne: [X, y over akslen, z, retning] i mm */
+var TIL6={'1':[46.5,152,0,[-1,0,0]],'2':[86.8,167,-40,[0,0,-1]],'3':[388,119,76,[0,.77,.64]],'22':[127.9,191,69,[0,1,0]],'23':[451.5,125.6,116,[0,0,1]],'5':[166.7,-30,137.5,[0,0,1]],'26':[166.7,-89.7,148.8,[0,0,1]],'10':[224.6,-118,148.8,[0,0,1]],
+  '9':[166.7,-81,-137.5,[0,0,-1]],'6':[14.5,-123.3,0,[-1,0,0]],'11':[11.5,-75,4.6,[-1,0,0]],'12':[11.5,20,78,[-1,0,0]],'16':[0,75.8,0,[-1,0,0]]};
+function til6(nr,ay){ var q=TIL6[nr]; return [V(q[0]/1000-0.376,ay+q[1]/1000,q[2]/1000),V(q[3][0],q[3][1],q[3][2]).normalize()]; }
 function byg(navn){
   if(typeof pakke!=='undefined'&&pakke.aktiv) stopPakke();
   if(komp){ S.remove(komp); komp.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
   parts=[]; glasM=[]; snitObj=[]; anim={pistons:[],rotor:null,valves:[]}; labels.forEach(function(l){ l.el.remove(); }); labels=[];
   var T=TYPER[navn], f=FN[T.fn];
-  var L=T.L/1000, B=T.B/1000, H=T.H/1000;
+  var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};
   komp=new THREE.Group(); komp.userData={T:T};
-  var Rk=B*0.40, ay=H*0.42;                       /* husets radius og akshøjde */
-  var x0=-L/2, Lc=L*0.40, Lm=L*0.50, xm=x0+Lc;    /* krumtaphus | motorhus */
+  var Rk=S6?0.1488:B*0.40, ay=S6?0.145:H*0.42;                       /* husets radius og akshøjde */
+  var x0=S6?-0.3615:-L/2, Lc=S6?0.3255:L*0.40, Lm=S6?0.373:L*0.50, xm=x0+Lc;    /* krumtaphus | motorhus */
   var spr={};                                      /* grupper der flyttes i sprængskitsen */
-  var mRk=Rk*0.96;                                 /* motorhuset er rundt (ikke ottekantet) og næsten lige så stort som krumtaphuset – BITZERs produktfoto (KP-130) */
+  var mRk=S6?Rk:Rk*0.96;                                 /* motorhuset er rundt (ikke ottekantet) og næsten lige så stort som krumtaphuset – BITZERs produktfoto (KP-130) */
 
   /* krumtaphus og motorhus (ottekantet «Octagon») */
   /* godset er skaller: lakeret yderside, hvidmalet inderside (som skolekompressoren), gul snitflade i vægtykkelsen */
   var vt=Math.max(0.011,Rk*0.075), HVIDIND='#dcd8cd';
+  var kR=Rk-vt; if(S6) hus6(T,{x0:x0,xm:xm,ay:ay,Lc:Lc,vt:vt,spr:spr}); else {
   var kh=add(komp,octAaben(Rk,Lc),M.gron,'kappe',V(x0+Lc/2,ay,0)); stencil(kh,oct(Rk,Lc),'+');
   function octRing(ri,ro,x,mt,par,mod){ var g=new THREE.RingGeometry(ri,ro,8,1,Math.PI/8).rotateY(mod>0?Math.PI/2:-Math.PI/2), me=new THREE.Mesh(g,mt); me.position.set(x,ay,0); me.userData.del=par===komp?'kappe':'motorhus'; me.receiveShadow=true; par.add(me); parts.push(me); return me; }
   (function(){ var sk=new THREE.Mesh(octRundRing(mRk,Rk,1),M.gron); sk.position.set(xm,ay,0); sk.userData.del='kappe'; sk.receiveShadow=true; komp.add(sk); parts.push(sk); })();   /* skulder: ottekantet krumtaphus mod rundt motorhus */
@@ -684,15 +874,16 @@ function byg(navn){
   [xm+0.006,xm+Lm-0.006].forEach(function(x){ var t=new THREE.Mesh(new THREE.TorusGeometry(mRk+0.001,0.0075,8,48),M.gronMork); t.rotation.y=Math.PI/2; t.position.set(x,ay,0); t.userData.del='motorhus'; spr.motor.add(t); });
   [0.33,0.66].forEach(function(f){ var t=new THREE.Mesh(new THREE.TorusGeometry(mRk+0.0005,0.0035,6,48),M.gron); t.rotation.y=Math.PI/2; t.position.set(xm+Lm*f,ay,0); t.userData.del='motorhus'; spr.motor.add(t); });
 
+  }
   /* fødder */
-  var fx=[x0+Lc*0.35, x0+Lc*0.35+T.fodL/1000], fz=T.fodB/2000;
+  var fx=S6?[-0.2805,-0.2805+T.fodL/1000]:[x0+Lc*0.35, x0+Lc*0.35+T.fodL/1000], fz=T.fodB/2000;
   var hb=ay-Rk*0.924;   /* husets underside */
-  fx.forEach(function(x){ [-fz,fz].forEach(function(z){
+  (S6?[]:fx).forEach(function(x){ [-fz,fz].forEach(function(z){
     add(komp,rboks(0.072,0.016,0.062,0.006),M.gronMork,'fod',V(x,0.008,z));                                   /* fodplade med boltehul */
     /* fod støbt i ét med huset (BITZERs produktfoto): en kraftig klods fra fodpladen op i husets skrå underside */
     var fyT=ay-Rk*0.45, fy0=0.01; add(komp,rboks(0.058,fyT-fy0,0.046,0.01),M.gron,'fod',V(x,(fy0+fyT)/2,z*0.92));
     add(komp,new THREE.CylinderGeometry(0.0115,0.0115,0.0012,24),M.sort,'fod',V(x,0.0166,z)); }); });              /* boltehullet (mørkt) */
-  var fodBase=new THREE.Mesh(rboks(fx[1]-fx[0]+0.07,0.022,0.05,0.007),M.gronMork); fodBase.position.set((fx[0]+fx[1])/2,Math.min(0.06,ay-Rk*0.924-0.011),0); komp.add(fodBase);
+  var fodBase=new THREE.Mesh(rboks(fx[1]-fx[0]+0.07,0.022,0.05,0.007),M.gronMork); fodBase.position.set((fx[0]+fx[1])/2,Math.min(0.06,ay-Rk*0.924-0.011),0); if(!S6) komp.add(fodBase);
   /* Advansors beige grundramme med gummidæmpere under fødderne (som på racket) – kompressoren løftes rammens højde */
   /* Advansors beige konsol (pladekonstruktion med ovale huller) på rackets bjælke, gummidæmpere under fødderne – som på fotoet */
   var KH=0.1, BH=0.07, RH=KH+BH, beige=pulver('#c3b38d'), gummi=mat('#1b1f23',{r:.9});
@@ -717,21 +908,22 @@ function byg(navn){
     add(komp,gummiG,gummi,'daemper',V(x,-0.0012,z));
     add(komp,skiveG,stD,'daemper',V(x,-0.0105,z)); add(komp,skiveG,stD,'daemper',V(x,0.0081,z));
     add(komp,new THREE.CylinderGeometry(0.0075,0.0075,0.044,12),M.staal,'daemper',V(x,0.01,z));                    /* gevindbolt */
-    add(komp,new THREE.CylinderGeometry(0.014,0.014,0.0018,24),stD,'daemper',V(x,0.0175,z));                      /* skive på foden */
-    add(komp,new THREE.CylinderGeometry(0.0125,0.0125,0.0075,6),M.staal,'daemper',V(x,0.0222,z));                 /* møtrik */
-    add(komp,new THREE.CylinderGeometry(0.0105,0.0125,0.002,6),M.staal,'daemper',V(x,0.027,z));                   /* affaset kant */
-    add(komp,new THREE.CylinderGeometry(0.0078,0.0062,0.004,12),M.staal,'daemper',V(x,0.0305,z)); }); });          /* boltende */
+    add(komp,new THREE.CylinderGeometry(0.014,0.014,0.0018,24),stD,'daemper',V(x,0.0175+(S6?0.0039:0),z));                      /* skive på foden */
+    add(komp,new THREE.CylinderGeometry(0.0125,0.0125,0.0075,6),M.staal,'daemper',V(x,0.0222+(S6?0.0039:0),z));                 /* møtrik */
+    add(komp,new THREE.CylinderGeometry(0.0105,0.0125,0.002,6),M.staal,'daemper',V(x,0.027+(S6?0.0039:0),z));                   /* affaset kant */
+    add(komp,new THREE.CylinderGeometry(0.0078,0.0062,0.004,12),M.staal,'daemper',V(x,0.0305+(S6?0.0039:0),z)); }); });          /* boltende */
   komp.position.y=RH;
+  if(S6){ komp.position.y=RH+0.0208; parts.forEach(function(o){ if(o.userData.del==='ramme') o.position.y-=0.0208; else if(o.geometry===gummiG||o.geometry===skiveG) o.position.y-=0.0090; }); }
 
   /* cylinderbanker: 4 cyl = 2 banker (V), 6 cyl = 3 banker */
-  var banker=T.cyl===6?[-55,0,55]:[-45,45], prBank=2;
+  var banker=T.cyl===6?[-60,0,60]:[-45,45], prBank=2;
   /* boring og slag: beregnet af Bitzers slagvolumen ved 1450 min⁻¹ (KP-130-11 / KP-120-8). Boringen følger bogstavet i typebetegnelsen:
      «C» = 55 mm som 4CES, «M» = 38 mm som 4GTE (skønnet). HB er topstykkets/blokkens kropsmål, som ikke følger boringen */
   var HB=T.cyl===6?0.072:0.064, hulD=T.bor/1000, rc=T.slag/2000, Re=T.ecc/2000, rJ=Re*0.635;   /* Re: excenterskivens radius (Bitzer-plejlstangens storende Ø58,3 mm i C-størrelsen; M skønnet), rJ: hovedlejetappens radius (forhold som 4NC: Ø45/Ø70) */
-  var vpl=Rk+0.046;                                              /* ventilpladens underside, målt fra akslen */
+  var vpl=S6?0.156:Rk+0.046;                                              /* ventilpladens underside, målt fra akslen */
   var krone=hulD*0.41, lr=vpl-0.0015-krone-rc;                   /* stempelbolt→top; stemplet når 1,5 mm fra ventilpladen i øverste dødpunkt (skadeligt rum) */
-  var cxs=[], dx=Lc*0.36, nb=banker.length;
-  for(var j=0;j<prBank;j++) cxs.push(x0+Lc*0.32+(j-0.5)*dx);
+  var cxs=[], dx=S6?0.096:Lc*0.36, nb=banker.length;
+  for(var j=0;j<prBank;j++) cxs.push((S6?-0.159:x0+Lc*0.32)+(j-0.5)*dx);
   var MM={alu:mat('#c4cad0',{m:.7,r:.32}),ring:mat('#3a4048',{m:.6,r:.4}),stang:mat('#8b96a0',{m:.8,r:.3}),bolt:mat('#5d6670',{m:.7,r:.35}),
           vent:mat('#6b7a88',{m:.75,r:.3}),fjeder:mat('#9aa6b0',{m:.6,r:.35}),plade:mat('#a9b2ba',{m:.72,r:.3}),pladeK:mat('#a9b2ba',{m:.72,r:.3,klip:1}),
           ventK:mat('#4f6f8f',{m:.7,r:.3,klip:1}),fjederK:mat('#9aa6b0',{m:.6,r:.35,klip:1}),boltK:mat('#5d6670',{m:.7,r:.35,klip:1})};
@@ -811,24 +1003,24 @@ function byg(navn){
   }
 
   banker.forEach(function(deg,bi){
-    var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), xoff=(bi-(nb-1)/2)*0.02;
+    var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), xoff=S6?XO6[bi]:(bi-(nb-1)/2)*0.02, fl=S6?FL6[bi]:1, ry=fl<0?Math.PI:0;
     var hg=new THREE.Group(); komp.add(hg); var vg=new THREE.Group(); komp.add(vg); spr.hoveder.push({g:hg,u:u,vg:vg});   /* vg: ventilplade med ventiler – løftes kun lidt i sprængskitsen, så den ses mellem cylinder og topstykke */
     function iBank(x,h){ return V(x,ay,0).addScaledVector(u,h); }
     /* topstykke med bolte */
-    var top=add(hg,rboks(dx*2.05,0.06,HB*1.55,0.009),M.gron,'topstykke');
-    top.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+0.0384)); top.rotation.x=a; fast(top);   /* bunden ligger på den øverste pakning */
+    var top=add(hg,S6?hoved6():rboks(dx*2.05,0.06,HB*1.55,0.009),M.gron,'topstykke');
+    top.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+0.0384)); top.rotation.set(a,ry,0); fast(top); if(S6){ soejler6(top); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry); }   /* bunden ligger på den øverste pakning */
     /* indvendigt (som på Bitzers topstykker): en skillevæg på langs deler topstykket i et sugekammer (grå) og et trykkammer (rødmalet, som på skolekompressoren).
        Begge kamre er fælles for bankens to cylindre. Lokal z < 0 er tryksiden, z > 0 er sugesiden */
-    var tw=dx*2.05-0.024, td=HB*1.55-0.024, th=0.048, VAEG=0.008, kd=td/2-VAEG/2;
-    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2','#c9ced2','#c9ced2',null,'#c9ced2','#c9ced2'],V(0,-0.006,VAEG/2+kd/2));
-    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c0392b','#c0392b','#c0392b',null,'#c0392b','#c0392b'],V(0,-0.006,-VAEG/2-kd/2));
+    var tw=S6?0.152:dx*2.05-0.024, td=S6?0.080:HB*1.55-0.024, th=S6?0.034:0.048, VAEG=0.008, kd=td/2-VAEG/2;
+    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2','#c9ced2','#c9ced2',null,'#c9ced2','#c9ced2'],V(0,S6?-0.013:-0.006,VAEG/2+kd/2));
+    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c0392b','#c0392b','#c0392b',null,'#c0392b','#c0392b'],V(0,S6?-0.013:-0.006,-VAEG/2-kd/2));
     for(var b=0;b<0;b++){ var bo=new THREE.Mesh(new THREE.CylinderGeometry(0.008,0.008,0.012,6),M.staalK);
       bo.position.copy(top.position).addScaledVector(u,0.035); bo.position.x+=(b%3-1)*dx*0.8; bo.position.addScaledVector(V(0,Math.sin(a),-Math.cos(a)),(b<3?-1:1)*hulD*0.55); bo.rotation.x=a; hg.add(bo); }
     /* CRII-kapacitetsregulator på topstykket: regulatorhus med styrestempel + magnetspole med stik */
     var cr=CRII[typeNavn];
     if(cr && cr.banker.indexOf(bi)>=0){
       anim.crii=anim.crii||{};
-      var rg=new THREE.Group(); rg.position.copy(iBank(cxs[0]+dx/2+xoff+dx*0.55,vpl+0.068)); rg.rotation.x=a; hg.add(rg);
+      var rg=new THREE.Group(); rg.position.copy(iBank(cxs[0]+dx/2+xoff+dx*0.55,vpl+(S6?0.0595:0.068))); rg.rotation.x=a; hg.add(rg);
       var hus=new THREE.Mesh(new THREE.CylinderGeometry(0.019,0.021,0.03,20),M.gronMork); hus.position.y=0.015; hus.userData.del='crii'; rg.add(hus); parts.push(hus);
       var spm=new THREE.MeshStandardMaterial({color:'#1d2329',roughness:.5,metalness:.2,emissive:'#FFD100',emissiveIntensity:0,clippingPlanes:[clip],side:THREE.DoubleSide});
       var spole=new THREE.Mesh(new THREE.CylinderGeometry(0.02,0.02,0.032,20),spm); spole.position.y=0.046; spole.userData.del='crii'; rg.add(spole); parts.push(spole);
@@ -837,37 +1029,37 @@ function byg(navn){
       /* CO₂-udgaven (KT-101 «Constructive design in compressors for R744»): styrestemplet sidder i skillevæggen mellem trykkammer og sugekammer.
          Ved dellast løfter det sig og åbner bypassportene, så gassen fra bankens cylindre løber tilbage til sugesiden uden at blive komprimeret.
          En kontraventil i trykkammerets udløb holder gaskølerens tryk ude. (Ved HFC lukker stemplet i stedet sugekanalen.) */
-      var cx2=dx*0.55, HVb=mat('#c9ced2',{r:.6,m:.3,klip:1,t:.55}), MK2=mat('#22272c',{r:.7,klip:1});
+      var cx2=dx*0.55*fl, HVb=mat('#c9ced2',{r:.6,m:.3,klip:1,t:.55}), MK2=mat('#22272c',{r:.7,klip:1});
       var bos=new THREE.Mesh(new THREE.CylinderGeometry(0.0105,0.0105,0.024,24),HVb); bos.position.set(cx2,0.006,0); bos.userData.del='styrestempel'; top.add(bos); parts.push(bos);
       [-1,1].forEach(function(sz){ var port=new THREE.Mesh(new THREE.CircleGeometry(0.0045,16),MK2); port.position.set(cx2,0.0015,sz*0.0106); port.rotation.y=sz>0?0:Math.PI; port.userData.del='styrestempel'; top.add(port); parts.push(port); });
       var stp=new THREE.Mesh(new THREE.CylinderGeometry(0.0072,0.0072,0.011,20),mat('#8b96a0',{m:.8,r:.3,klip:1})); stp.position.set(cx2,0.0015,0); stp.userData.del='styrestempel'; stp.userData.y0=0.0015; top.add(stp); parts.push(stp);
       /* kontraventil i trykkammerets udløb (mod trykgasforbindelsen): sæde, ventilkegle og fjeder */
-      var kvx=-tw/2+0.012, kvz=-(VAEG/2+kd/2), kvy=-0.026, KV=mat('#9aa6b0',{m:.75,r:.3,klip:1});
+      var kvx=fl*(-tw/2+0.012), kvz=-(VAEG/2+kd/2), kvy=-0.026, KV=mat('#9aa6b0',{m:.75,r:.3,klip:1});
       var saede=new THREE.Mesh(new THREE.TorusGeometry(0.0062,0.0016,8,20).rotateX(Math.PI/2),KV); saede.position.set(kvx,kvy,kvz); saede.userData.del='kontraventil'; top.add(saede); parts.push(saede);
       var kegle=new THREE.Mesh(new THREE.ConeGeometry(0.0058,0.006,20).rotateX(Math.PI),KV); kegle.position.set(kvx,kvy+0.004,kvz); kegle.userData.del='kontraventil'; kegle.userData.y0=kvy+0.004; top.add(kegle); parts.push(kegle);
       var kfj=new THREE.Mesh(new THREE.CylinderGeometry(0.0035,0.0035,0.012,10,1,true),mat('#c9ced2',{m:.6,r:.35,klip:1,side:THREE.DoubleSide})); kfj.position.set(kvx,kvy+0.013,kvz); kfj.userData.del='kontraventil'; top.add(kfj); parts.push(kfj);
       anim.crii[bi]={spm:spm,nr:cr.banker.indexOf(bi)+1,stp:stp,kegle:kegle};
     }
     /* cylinderblokken: støbt gods rundt om foringerne (skæres af snittet, så stemplerne ses) */
-    var blkH=vpl-Rk*0.78, blk=fast(add(komp,rboks(dx*2.0,blkH,HB*1.5,0.012),M.gronF||(M.gronF=(function(){ var m=M.gron.clone(); m.side=THREE.FrontSide; m.clippingPlanes=[clip]; return m; })()),'cylinderblok'));   /* kun forsider: blokkens top- og bundflade må ikke ligge som låg over boringen, set indefra */ blk.position.copy(iBank(cxs[0]+dx/2+xoff,(vpl+Rk*0.78)/2-0.0014)); blk.rotation.x=a; blk.userData.bank=bi;
+    var rB0=S6?0.125:Rk*0.78, blkH=vpl-rB0, blk=fast(add(komp,S6?blok6(blkH):rboks(dx*2.0,blkH,HB*1.5,0.012),M.gronF||(M.gronF=(function(){ var m=M.gron.clone(); m.side=THREE.FrontSide; m.clippingPlanes=[clip]; return m; })()),'cylinderblok'));   /* kun forsider: blokkens top- og bundflade må ikke ligge som låg over boringen, set indefra */ blk.position.copy(iBank(cxs[0]+dx/2+xoff,(vpl+rB0)/2-0.0014)); blk.rotation.set(a,ry,0); blk.userData.bank=bi;
     /* cylinderboringerne: honet stål indvendigt; boringen går helt igennem til krumtaphuset (hul-bit 6) */
     /* den del af cylinderblokken, der rager ind i krumtaphuset, er hvidmalet som resten af hulrummet (med huller til boringerne) */
-    (function(){ var w=dx*2.0+0.001, d=HB*1.5+0.001, hH=Rk*0.09, sh=new THREE.Shape(); sh.moveTo(-w/2,-d/2); sh.lineTo(w/2,-d/2); sh.lineTo(w/2,d/2); sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2);
+    (function(){ var w=dx*2.0+0.001, d=HB*1.5+0.001, hH=Rk*0.09, sh=new THREE.Shape(); sh.moveTo(-w/2,-d/2); sh.lineTo(w/2,-d/2); sh.lineTo(w/2,d/2); sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2); if(S6) sh=omr6(0.0035);
       cxs.forEach(function(cx){ var hp=new THREE.Path(); hp.absarc(cx-(cxs[0]+dx/2),0,hulD/2+0.0012,0,Math.PI*2,true); sh.holes.push(hp); });
       var hg2=new THREE.ExtrudeGeometry(sh,{depth:hH,bevelEnabled:false,curveSegments:24}); hg2.rotateX(-Math.PI/2);
       var hv=new THREE.Mesh(hg2,mat('#e7e4dc',{r:.8,m:.04,klip:1})); hv.position.y=-blkH/2-0.0005; hv.userData.del='cylinderblok'; hv.userData.indv=1; hv.receiveShadow=true; blk.add(hv); })();
     cxs.forEach(function(cx){ var lx=cx-(cxs[0]+dx/2), bh=vpl-0.0014-Rk*0.6;
-      var hy0=(Rk*0.6+vpl-0.0014)/2-(vpl+Rk*0.78)/2+0.0014;   /* den honede flade følger hele boringen ned gennem husets væg */
+      var hy0=(Rk*0.6+vpl-0.0014)/2-(vpl+rB0)/2+0.0014;   /* den honede flade følger hele boringen ned gennem husets væg */
       hulrum(blk,new THREE.CylinderGeometry(hulD/2+0.0012,hulD/2+0.0012,bh,32,1,true),null,'#aab4bc',V(lx,hy0,0),null,1);
       var hs=new THREE.Group(); hs.position.set(lx,hy0,0); blk.add(hs); stencil(hs,new THREE.CylinderGeometry(hulD/2+0.0012,hulD/2+0.0012,bh,32),'h6'); });
     /* køleribber og flere bolte på topstykket */
-    var side=V(0,-Math.sin(a),Math.cos(a));
-    for(var rb=0;rb<4;rb++){ var rib=fast(add(hg,rboks(dx*0.9,0.012,0.0055,0.0022),M.gron,'topstykke')); rib.position.copy(iBank(cxs[0]+xoff+dx*0.4,vpl+0.076)).addScaledVector(side,(rb-1.5)*HB*0.3); rib.rotation.x=a; }
+    var side=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(fl);
+    for(var rb=0;rb<(S6?0:4);rb++){ var rib=fast(add(hg,rboks(dx*0.9,0.012,0.0055,0.0022),M.gron,'topstykke')); rib.position.copy(iBank(cxs[0]+xoff+dx*0.4,vpl+0.076)).addScaledVector(side,(rb-1.5)*HB*0.3); rib.rotation.x=a; }
     var boltG=(function(){ var hx=new THREE.CylinderGeometry(0.0075,0.0075,0.0075,6); hx.translate(0,0.0028,0);
       var af=new THREE.CylinderGeometry(0.0061,0.0075,0.0022,6); af.translate(0,0.0076,0);                 /* affaset top */
       var sk=new THREE.CylinderGeometry(0.0102,0.0102,0.0016,24); sk.translate(0,-0.0017,0);                /* spændeskive */
       return [hx,af,sk]; })();
-    for(var b2=0;b2<4;b2++){ [-1,1].forEach(function(s2){ var bg=new THREE.Group();
+    for(var b2=0;b2<(S6?0:4);b2++){ [-1,1].forEach(function(s2){ var bg=new THREE.Group();
       bg.position.copy(iBank(cxs[0]+dx/2+xoff+(b2-1.5)*dx*0.62,vpl+0.0702)).addScaledVector(side,s2*HB*0.66); bg.rotation.x=a; hg.add(bg);
       boltG.forEach(function(gg){ var me=new THREE.Mesh(gg,M.staalK); me.castShadow=true; me.userData.del='topstykke'; bg.add(me); }); }); }
     /* ventilplade – opbygget som Bitzers ventilplader (fotos af originale reservedele, se ETAPE1_STATUS):
@@ -888,21 +1080,21 @@ function byg(navn){
       pts.slice().reverse().forEach(function(P){ while(hi.length>1&&kr(hi[hi.length-2],hi[hi.length-1],P)<=0) hi.pop(); hi.push(P); });
       var hl=lo.slice(0,-1).concat(hi.slice(0,-1)), sh=new THREE.Shape(); hl.forEach(function(P,i){ if(i) sh.lineTo(P[0],-P[1]); else sh.moveTo(P[0],-P[1]); }); return sh; }
     var SPX=h*0.15, SPZ=h*0.275, SPR=h*0.09, TPX=[-h*0.35,0,h*0.35], TPZ=-h*0.2, TPR=h*0.065, PINZ=-h*0.53;
-    var vps=rrekt(pw,pd,pd*0.3);
+    var vps=S6?omr6(0):rrekt(pw,pd,pd*0.3);
     pcx.forEach(function(lx){ [-1,1].forEach(function(sx){ vps.holes.push(cirk(lx+sx*SPX,SPZ,SPR)); vps.holes.push(cirk(lx+sx*SPX,PINZ,0.0009)); });
       TPX.forEach(function(tx){ vps.holes.push(cirk(lx+tx,TPZ,TPR)); }); });
     /* boltehuller under topstykkets 8 bolte (samme huller i pakningerne) */
-    var BH=[]; for(var b3=0;b3<4;b3++){ [-1,1].forEach(function(s3){ BH.push([(b3-1.5)*dx*0.62,s3*HB*0.66]); }); }
-    function boltHuller(sh){ BH.forEach(function(q){ sh.holes.push(cirk(q[0],q[1],0.0042)); }); return sh; }
+    var BH=S6?BOLT6:[]; for(var b3=0;b3<(S6?0:4);b3++){ [-1,1].forEach(function(s3){ BH.push([(b3-1.5)*dx*0.62,s3*HB*0.66]); }); }
+    function boltHuller(sh,kant){ BH.forEach(function(q){ if(kant&&S6&&!q[0]) return; sh.holes.push(cirk(q[0],q[1],0.0042)); }); return sh; }
     boltHuller(vps);
     var ventil=add(vg,pladeGeo(vps,0.007),MM.pladeK,'ventilplade'); stencil(ventil,ventil.geometry,'h4');
-    ventil.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+0.0035)); ventil.rotation.x=a;
+    ventil.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+0.0035)); ventil.rotation.set(a,ry,0);
     var PAK=mat('#4c545c',{r:.55,m:.35,klip:1}), pt=0.0014;
     /* nederste pakning (mod cylinderblokken): pladens omrids med huller til boringerne */
-    var pu=boltHuller(rrekt(pw,pd,pd*0.3)); pcx.forEach(function(lx){ pu.holes.push(cirk(lx,0,hulD/2+0.0015)); });
+    var pu=boltHuller(S6?omr6(0):rrekt(pw,pd,pd*0.3)); pcx.forEach(function(lx){ pu.holes.push(cirk(lx,0,hulD/2+0.0015)); });
     var pakU=add(ventil,pladeGeo(pu,pt),PAK,'pakning'); pakU.position.y=-0.0035-pt/2;
     /* øverste pakning (mod topstykket): yderramme + en bro på langs under skillevæggen, som holder sug og tryk adskilt */
-    var ramme=boltHuller(rrekt(pw,pd,pd*0.3)), iw=pw-0.014, idd=Math.min(HB*1.55-0.024,2*(HB*0.66-0.0042)-0.002);
+    var ramme=boltHuller(S6?omr6(0):rrekt(pw,pd,pd*0.3),1), iw=S6?0.152:pw-0.014, idd=S6?0.080:Math.min(HB*1.55-0.024,2*(HB*0.66-0.0042)-0.002);
     [-1,1].forEach(function(sd){ var z0=sd>0?VAEG/2:-idd/2, z1=sd>0?idd/2:-VAEG/2, hp=new THREE.Path(); hp.moveTo(-iw/2,-z0); hp.lineTo(iw/2,-z0); hp.lineTo(iw/2,-z1); hp.lineTo(-iw/2,-z1); hp.lineTo(-iw/2,-z0); ramme.holes.push(hp); });
     var pakO=add(ventil,pladeGeo(ramme,pt),PAK,'pakning'); pakO.position.y=0.0035+pt/2;
     /* lamelgeometrier: hver cylinder får sin egen kopi, så de kan bøje hver for sig */
@@ -925,7 +1117,7 @@ function byg(navn){
       lin.position.copy(iBank(cxb,(vpl+Rk*0.48)/2)); lin.rotation.x=a; lin.userData.bank=bi;
       var krave=add(komp,new THREE.TorusGeometry(hulD/2+0.003,0.0025,6,28),MM.pladeK,'cylinder'); krave.position.copy(iBank(cxb,vpl-0.004)); krave.rotation.x=a-Math.PI/2; krave.userData.bank=bi;
       /* ventilsæt i en lokal ramme: y langs cylinderaksen, y=0 er ventilpladens underside */
-      var cf=new THREE.Group(); cf.position.copy(iBank(cxb,vpl)); cf.rotation.x=a; vg.add(cf);
+      var cf=new THREE.Group(); cf.position.copy(iBank(cxb,vpl)); cf.rotation.set(a,ry,0); vg.add(cf);
       function m(geo,mt,del,y,par){ var me=new THREE.Mesh(geo,mt); me.position.y=y||0; me.userData.del=del; me.castShadow=true; (par||cf).add(me); parts.push(me); return me; }
       function mf(geo,mt,del,y,par){ var me=m(geo,mt,del,y,par); stencil(me,geo,'h4'); return me; }
       /* portene er rigtige huller i pladen; usynlige «greb», så man stadig kan trykke på en port og få forklaringen */
@@ -948,15 +1140,15 @@ function byg(navn){
       /* gassen i kompressionsrummet (farve efter takt) */
       var gm=new THREE.MeshStandardMaterial({color:f.sug,transparent:true,opacity:.28,roughness:1,depthWrite:false,clippingPlanes:[clip]});
       var gasC=new THREE.Mesh(new THREE.CylinderGeometry(hulD/2*0.94,hulD/2*0.94,1,24),gm); gasC.rotation.x=a; gasC.userData.del='kompressionsrum'; komp.add(gasC); parts.push(gasC);
-      var st=lavStempel(); st.rotation.x=a; komp.add(st);
+      var st=lavStempel(); st.rotation.set(a,ry,0); komp.add(st);
       var ps=lavPlejl(); komp.add(ps);
-      anim.pistons.push({cx:cxb,u:u,a:a,st:st,ps:ps,fase:ci*Math.PI,tv:tv,sv:sv,fj:fj,gas:gasC,bank:bi,ci:ci});
+      anim.pistons.push({cx:cxb,u:u,a:a,st:st,ps:ps,fase:ci*Math.PI,tv:tv,sv:sv,fj:fj,gas:gasC,bank:bi,ci:ci,fl:fl});
     });
     /* gassen i de to kamre: sugekammeret på sugesiden, trykkammeret på tryksiden af skillevæggen */
-    var kz=kd*0.96, sk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,0.044,kz),new THREE.MeshStandardMaterial({color:f.sug,transparent:true,opacity:.18,depthWrite:false,clippingPlanes:[clip]}));
-    sk.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+0.032)).addScaledVector(side,VAEG/2+kd/2); sk.rotation.x=a; sk.userData.del='sugekammer'; hg.add(sk); parts.push(sk);
-    var tk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,0.044,kz),new THREE.MeshStandardMaterial({color:f.tryk,transparent:true,opacity:.32,depthWrite:false,clippingPlanes:[clip]}));
-    tk.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+0.032)).addScaledVector(side,-VAEG/2-kd/2); tk.rotation.x=a; tk.userData.del='trykkammer'; hg.add(tk); parts.push(tk);
+    var kz=kd*0.96, sk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,S6?0.031:0.044,kz),new THREE.MeshStandardMaterial({color:f.sug,transparent:true,opacity:.18,depthWrite:false,clippingPlanes:[clip]}));
+    sk.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+(S6?0.0255:0.032))).addScaledVector(side,VAEG/2+kd/2); sk.rotation.x=a; sk.userData.del='sugekammer'; hg.add(sk); parts.push(sk);
+    var tk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,S6?0.031:0.044,kz),new THREE.MeshStandardMaterial({color:f.tryk,transparent:true,opacity:.32,depthWrite:false,clippingPlanes:[clip]}));
+    tk.position.copy(iBank(cxs[0]+dx/2+xoff,vpl+(S6?0.0255:0.032))).addScaledVector(side,-VAEG/2-kd/2); tk.rotation.x=a; tk.userData.del='trykkammer'; hg.add(tk); parts.push(tk);
   });
   komp.userData.geo={rc:rc,lr:lr,ay:ay,Rk:Rk,vpl:vpl,krone:krone,f:f,hulD:hulD,Re:Re,rJ:rJ};
 
@@ -968,7 +1160,7 @@ function byg(navn){
   var bred=nb*0.0175+0.002, AK=M.staal, MORK=mat('#22272c',{r:.7}), lxL=xm-0.016, lbL=0.028, xKr=lxL-lbL/2-0.00655, xE0=cxs[0]-bred/2;
   function akseldel(r,xa,xb,del){ var me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,xb-xa,36).rotateZ(Math.PI/2),AK); me.position.x=(xa+xb)/2; me.userData.del=del||'krumtap'; me.castShadow=true; krum.add(me); parts.push(me); return me; }
   function hul(x,r,ry){ var h=new THREE.Mesh(new THREE.CylinderGeometry(0.0022,0.0022,0.0006,10),MORK); h.position.set(x,ry,0); h.userData.del='krumtap'; krum.add(h); return h; }
-  var rP=rJ*0.6, bl=Math.max(0.006,Math.min(0.014,xE0-x0-0.003));
+  var rP=rJ*0.6, bl=Math.max(0.006,Math.min(S6?0.075:0.014,xE0-x0-0.003));
   akseldel(rP,x0+0.001,xE0); hul(x0+bl*0.5,rP,rP+0.0002);                                    /* lejetap i pumpeenden med tværhul */
   akseldel(rJ*0.78,xE0,xKr-0.002);                                                           /* kernen mellem skiverne og ind til kraven */
   cxs.forEach(function(cx,j){
@@ -1028,13 +1220,13 @@ function byg(navn){
     snor.userData.del='vikling'; snor.castShadow=true; mg.add(snor); parts.push(snor); })();
   /* PTC-følere i viklingshovedet i motorenden og de seks motorledninger op til klemkassen */
   for(var pi2=0;pi2<3;pi2++){ var pa=Math.PI/2+(pi2-1)*0.35, ptc=mm(new THREE.SphereGeometry(0.0055,10,8),mat('#f4f4f4',{r:.6}),'ptcfoler'); ptc.position.set(mx+Ls/2+0.026,Math.cos(pa-Math.PI/2)*Rw*0.0+Rw*Math.sin(pa),Rw*Math.cos(pa)); }
-  var kx=xm+Lm*0.55, ky=Rk*0.93;
+  var kx=S6?0.119:xm+Lm*0.55, ky=S6?0.180:Rk*0.93;
   /* motorledningerne har flettede glasfiberstrømper (beige) som isolering – krydsflettet mønster som tekstur */
   var flet=mat('#d9cba6',{r:.85,klip:1}); flet.map=(function(){ var c=document.createElement('canvas'); c.width=64; c.height=16; var x=c.getContext('2d');
     x.fillStyle='#f4ecd8'; x.fillRect(0,0,64,16); x.strokeStyle='rgba(110,90,50,.55)'; x.lineWidth=2;
     for(var i=-16;i<80;i+=8){ x.beginPath(); x.moveTo(i,0); x.lineTo(i+16,16); x.stroke(); x.beginPath(); x.moveTo(i+16,0); x.lineTo(i,16); x.stroke(); }
     var tx=new THREE.CanvasTexture(c); tx.wrapS=tx.wrapT=THREE.RepeatWrapping; tx.repeat.set(14,1); tx.encoding=THREE.sRGBEncoding; return tx; })();
-  for(var le=0;le<6;le++){ var lz=(le-2.5)*0.009, a0=V(mx+Ls/2+0.02,Rw*0.95,lz), c=new THREE.CatmullRomCurve3([a0,V(a0.x+0.02,Rw+0.03,lz),V(kx,ky-0.01,lz*1.6),V(kx,ky+0.004,lz*1.6)]);
+  for(var le=0;le<6;le++){ var lz=(le-2.5)*0.009, a0=V(mx+Ls/2+0.02,Rw*0.95,lz), c=new THREE.CatmullRomCurve3(S6?[a0,V(a0.x-0.030,Rw+0.021,lz),V(kx+0.040,0.1195,lz*1.2),V(kx+0.012,0.128,lz*1.4),V(kx,0.150,lz*1.5),V(kx,ky+0.004,lz*1.6)]:[a0,V(a0.x+0.02,Rw+0.03,lz),V(kx,ky-0.01,lz*1.6),V(kx,ky+0.004,lz*1.6)]);
     mm(new THREE.TubeGeometry(c,24,0.0034,8,false),flet,'motorledning'); }
   /* kortslutningsrotor på akslen (drejer med θ) */
   var rot=new THREE.Group(); rot.position.set(0,ay,0); spr.motor.add(rot); anim.rotor=rot;
@@ -1042,7 +1234,7 @@ function byg(navn){
   for(var bi2=0;bi2<28;bi2++){ var ba=bi2/28*Math.PI*2, stav=mm(new THREE.BoxGeometry(Ls+0.008,0.006,0.008),alu,'rotor',rot); stav.position.set(mx,Math.cos(ba)*(Rr-0.002),Math.sin(ba)*(Rr-0.002)); stav.rotation.x=ba; }
   [-1,1].forEach(function(s){ var ring=mm(new THREE.TorusGeometry(Rr*0.86,0.009,8,40).rotateY(Math.PI/2),alu,'kortslutningsring',rot); ring.position.x=mx+s*(Ls/2+0.006);
     for(var fi=0;fi<10;fi++){ var fa=fi/10*Math.PI*2, fin=mm(new THREE.BoxGeometry(0.004,0.022,0.006),alu,'kortslutningsring',rot); fin.position.set(mx+s*(Ls/2+0.014),Math.cos(fa)*Rr*0.7,Math.sin(fa)*Rr*0.7); fin.rotation.x=fa; } });
-  mm(new THREE.CylinderGeometry(rJ*0.92,rJ*0.92,Lm*0.98,24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*0.46;
+  mm(new THREE.CylinderGeometry(rJ*0.92,rJ*0.92,Lm*(S6?0.90:0.98),24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*(S6?0.42:0.46);
   /* kilenot i motortappen (rotoren er kilet fast på akslen) */
   mm(new THREE.BoxGeometry(Ls*0.9,0.0025,0.005),mat('#2b3035',{r:.7}),'aksel',rot).position.set(mx,rJ*0.92-0.0008,0);
   /* modvægte på rotorens kortslutningsringe (skønnet): Bitzers excenteraksel har ingen balancevægte, så massekraften fra stempler og plejlstænger
@@ -1062,24 +1254,24 @@ function byg(navn){
   bygOlie(T,Lc,x0,ay,Rk,cxs,rc);
   /* klemkasse */
   spr.klem=new THREE.Group(); spr.motor.add(spr.klem);
-  var kk=bygKlemkasse(spr.klem,xm+Lm*0.55,ay+mRk*0.985,Lm*0.55,Math.max(0.06,H-ay-mRk*0.985),B*0.55,T);
+  var kk=S6?bygKlemkasse(spr.klem,0.119,ay+0.174,0.166,0.0535,0.303,T):bygKlemkasse(spr.klem,xm+Lm*0.55,ay+mRk*0.985,Lm*0.55,Math.max(0.06,H-ay-mRk*0.985),B*0.55,T);
   /* rødt kabel fra krumtaphusvarmeren under huset og op til klemkassen (synligt på racket) */
   var KAB=mat('#1b1e21',{r:.55,klip:1});
-  function kabelInd(xi){ var e=V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);
+  function kabelInd(xi){ var e=S6?V(xm+Lm*xi,ay+0.190,0.1575):V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);
     var fs=add(spr.klem,new THREE.CylinderGeometry(0.0055,0.0065,0.01,12).rotateX(Math.PI/2),mat('#4a5157',{r:.55}),'klemkasse',e.clone().add(V(0,0,-0.002)));
     return e.clone().add(V(0,0,0.004)); }
   /* krumtaphusvarmer i tilslutning 10 (lommen ved skueglasset, BITZER KP-130): sekskantet indskruning, sort hoved med kabelforskruning */
-  var pwV=0.15*Rk/(0.353*0.4), vx=x0+0.33*Lc+0.4*pwV, vyb=ay-0.73*Rk-0.012, vz=Rk*0.925, rodK=KAB, stV=mat('#a9b3bb',{m:.8,r:.32,klip:1});
+  var pwV=0.15*Rk/(0.353*0.4), vx=S6?-0.1514:x0+0.33*Lc+0.4*pwV, vyb=(S6?ay-0.118:ay-0.73*Rk)-0.012, vz=Rk*SG.z, rodK=KAB, stV=mat('#a9b3bb',{m:.8,r:.32,klip:1});
   add(komp,new THREE.CylinderGeometry(0.0095,0.0095,0.005,6).rotateX(Math.PI/2),stV,'varmer',V(vx,vyb+0.012,vz+0.0025));
   add(komp,new THREE.CylinderGeometry(0.0085,0.0085,0.016,20).rotateX(Math.PI/2),mat('#2a3540',{r:.7,klip:1}),'varmer',V(vx,vyb+0.012,vz+0.013));
   add(komp,new THREE.CylinderGeometry(0.0045,0.0055,0.008,12).rotateX(Math.PI/2),mat('#3b4148',{r:.6,klip:1}),'varmer',V(vx,vyb+0.012,vz+0.025));
   var kc=new THREE.CatmullRomCurve3([V(vx,vyb+0.012,vz+0.029),V(vx+0.015,vyb+0.004,vz+0.045),V(xm+0.04,ay-Rk*0.55,Rk*1.06),V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86),kabelInd(0.36)]);
-  add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer');
+  add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer'); if(S6) komp.userData.kab6.push(parts[parts.length-1]);
   /* olieovervågning OLM-IQ på skueglasset (alle ECOLINE+ med IQ-modul, BITZERs produktfoto): aluminiumshus med sort kabel til klemkassen */
-  if(T.cyl===6){ (function(){ var qy=ay-0.55*Rk, qx=x0+0.33*Lc, zF=Rk*0.925, dz=0.036,
+  if(T.cyl===6){ (function(){ var qy=ay-SG.y*Rk, qx=x0+SG.x*Lc, zF=Rk*SG.z, dz=0.036,
       alu=mat('#8f959b',{m:.6,r:.45,klip:1}), sort=mat('#17191c',{r:.62,klip:1}), staal=mat('#c8d0d6',{m:.85,r:.25,klip:1}), KAB=mat('#1b1e21',{r:.55,klip:1}), D='oliesensor';
     function cyl(r,h,n,m,x,y,z){ return add(komp,new THREE.CylinderGeometry(r,r,h,n).rotateX(Math.PI/2),m,D,V(qx+x,qy+y,zF+z)); }
-    function slange(q,r,m){ add(komp,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(function(a){ return a.isVector3?a:V(qx+a[0],qy+a[1],zF+a[2]); })),48,r,10,false),m,D); }
+    function slange(q,r,m){ add(komp,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(function(a){ return a.isVector3?a:V(qx+a[0],qy+a[1],zF+a[2]); })),48,r,10,false),m,D); if(r<0.003) komp.userData.kab6.push(parts[parts.length-1]); }
     /* skueglassets glas, oliestand og streger følger med ud i regulatorens front */
     olie.g.children.forEach(function(o){ var q=o.position; if(o.isMesh&&Math.abs(q.x-qx)<0.02&&Math.abs(q.y-qy)<0.02&&q.z>zF-0.001&&q.z<zF+0.02) q.z+=dz; });
     cyl(0.0175,0.012,32,staal,0,0,0.005);                                               /* indskruningen i skueglassets hul */
@@ -1115,7 +1307,7 @@ function byg(navn){
   /* afspærringsventil (vinkelventil) i smedet stål: afrundet ventilhus, pakdåse med sekskantmøtrik, spindelhals og sekskantet tætningshætte
      (spindlen betjenes med ventilnøgle, når hætten er skruet af), serviceport med messinghætte på siden og loddemuffe til røret ovenpå.
      Udformning som Bitzers afspærringsventiler, mål skønnet */
-  var VHUS=new THREE.MeshPhysicalMaterial({color:'#4a5259',roughness:.42,metalness:.45,clearcoat:.4,clearcoatRoughness:.3,bumpMap:stobTx,bumpScale:0.0008,envMapIntensity:.8,clippingPlanes:[clip],clipShadows:true});
+  var VHUS=S6?M.gron:new THREE.MeshPhysicalMaterial({color:'#4a5259',roughness:.42,metalness:.45,clearcoat:.4,clearcoatRoughness:.3,bumpMap:stobTx,bumpScale:0.0008,envMapIntensity:.8,clippingPlanes:[clip],clipShadows:true});
   var VMES=mat('#c9a43a',{m:.75,r:.3,klip:1}), VSTAL=mat('#c8d0d6',{m:.85,r:.22,klip:1});
   function langs(geo,dir){ geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V(0,1,0),dir)); return geo; }
   function cylL(par,r1,r2,len,seg,dir,c,m,del){ return add(par,langs(new THREE.CylinderGeometry(r1,r2,len,seg),dir),m,del,c); }
@@ -1152,27 +1344,28 @@ function byg(navn){
   function flangeBolte(par,c,dir,r,del){ var a1=new THREE.Vector3(), a2=new THREE.Vector3(); a1.crossVectors(dir,Math.abs(dir.y)>0.9?V(1,0,0):V(0,1,0)).normalize(); a2.crossVectors(dir,a1).normalize();
     for(var k=0;k<4;k++){ var an=Math.PI/4+k*Math.PI/2, q=c.clone().addScaledVector(a1,Math.cos(an)*r).addScaledVector(a2,Math.sin(an)*r);
       cylL(par,0.0052,0.0052,0.005,6,dir,q.clone().addScaledVector(dir,0.0025),VSTAL,del); cylL(par,0.0072,0.0072,0.0012,20,dir,q,VSTAL,del); } }
-  var slS=V(xm+Lm+0.03,ay+Rk*0.5,0);
+  var slS=S6?V(0.347,ay+0.010,0):V(xm+Lm+0.03,ay+Rk*0.5,0); if(!S6){
   add(spr.ende,new THREE.CylinderGeometry(sl/2+0.006,sl/2+0.006,0.05,20).rotateZ(Math.PI/2),M.staal,'SL',slS.clone().add(V(0.025,0,0)));
   add(spr.ende,new THREE.CylinderGeometry(sl/2+0.014,sl/2+0.014,0.01,24).rotateZ(Math.PI/2),M.staal,'SL',slS.clone().add(V(0.052,0,0)));
-  var slP=slS.clone().add(V(0.085,0,0));
+  } var slP=S6?V(0.4155,ay+0.010,0):slS.clone().add(V(0.085,0,0));
   var lavKode=T.fn==='LT'?'RL':'TX';   /* 4CSL: Di28/Da35/RL · CO₂-transkritisk: TX (BITZER AT-320) */
   afspaerring(spr.ende,slP,V(1,0,0),V(-1,0,0),sl,'SL',V(0,1,0),lavKode);                  /* vinkelventil: spindel modsat flangen, røret op */
-  flangeBolte(spr.ende,slS.clone().add(V(0.057,0,0)),V(1,0,0),sl/2+0.009,'SL');   /* flange med 4 skruer (BITZER AT-320: «Connection to compressor: flange», 4LA52/4LA56) */
+  if(!S6) flangeBolte(spr.ende,slS.clone().add(V(0.057,0,0)),V(1,0,0),sl/2+0.009,'SL');   /* flange med 4 skruer (BITZER AT-320: «Connection to compressor: flange», 4LA52/4LA56) */
   /* DL: én fælles trykstuds ved pumpeenden (KP-130-11 s. 14). På 6-cyl. sidder den på det øverste topstykke, på 4-cyl. på en samleblok mellem bankerne.
      Trykgassen fra de andre topstykker føres hertil gennem kanaler i godset (som hos Bitzer); de ses med røntgen eller snit. */
-  var xH=cxs[0]-dx*0.3, topBank=banker.indexOf(0), hubC, hubTop, dlg=topBank>=0?spr.hoveder[topBank].g:komp, endGrp=dlg, broData=[];   /* DL sidder på det øverste topstykke og følger det i sprængskitsen */
+  var xH=S6?-0.2892:cxs[0]-dx*0.3, topBank=S6?-1:banker.indexOf(0), hubC, hubTop, dlg=topBank>=0?spr.hoveder[topBank].g:komp, endGrp=dlg, broData=[];   /* DL sidder på det øverste topstykke og følger det i sprængskitsen */
   if(topBank>=0){ hubC=V(xH,ay+vpl+0.04,0); hubTop=V(xH,ay+vpl+0.07,0); }
+  else if(S6){ hubC=V(xH,ay+0.165,0); hubTop=V(xH,ay+0.191,0); dl6(xH,ay,dl); }
   else { hubC=V(xH,ay+Rk*0.93+0.04,0); hubTop=hubC.clone().add(V(0,0.035,0));
     fast(add(komp,rboks(0.08,0.07,0.1,0.01),M.gron,'trykbro',hubC.clone())); }
-  var dlB=hubTop.clone();
+  var dlB=hubTop.clone(); if(!S6){
   add(dlg,new THREE.CylinderGeometry(dl/2+0.012,dl/2+0.012,0.01,24),M.staal,'DL',dlB.clone().add(V(0,0.005,0)));
   add(dlg,new THREE.CylinderGeometry(dl/2+0.005,dl/2+0.005,0.03,20),M.staal,'DL',dlB.clone().add(V(0,0.02,0)));
-  var dlP=dlB.clone().add(V(0,0.06,0));
-  afspaerring(dlg,dlP,V(0,1,0),V(0,-1,0),dl,'DL',V(-1,0,0),'TX');                         /* vinkelventil som hos BITZER: flange nedad, spindel opad, røret ud til siden */
-  flangeBolte(dlg,dlB.clone().add(V(0,0.01,0)),V(0,1,0),dl/2+0.008,'DL');
+  } var dlP=S6?V(xH,ay+0.2305,0.041):dlB.clone().add(V(0,0.06,0));
+  if(!S6) afspaerring(dlg,dlP,V(0,1,0),V(0,-1,0),dl,'DL',V(-1,0,0),'TX');                         /* vinkelventil som hos BITZER: flange nedad, spindel opad, røret ud til siden */
+  if(!S6) flangeBolte(dlg,dlB.clone().add(V(0,0.01,0)),V(0,1,0),dl/2+0.008,'DL');
   var broer=[];
-  banker.forEach(function(deg,bi){ if(deg===0) return;
+  banker.forEach(function(deg,bi){ if(S6) return kanal6(bi,deg*Math.PI/180,xH,ay,vpl,broer,broData,glas(lak('#b5392c',{r:.6}))); if(deg===0) return;
     var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), sg=Math.sign(deg), xo=(bi-(nb-1)/2)*0.02;
     var S=V(xH+xo,ay,0).addScaledVector(u,vpl+0.07);
     var E=topBank>=0? V(xH,ay+vpl+0.04,sg*HB*0.78) : V(xH,hubC.y,sg*0.05);
@@ -1253,7 +1446,7 @@ function startPakke(){
   /* vælg et stempel i en bank, der ikke er afkoblet af CRII */
   var pi=0; for(var i=0;i<anim.pistons.length;i++){ if(!(anim.bankAf&&anim.bankAf[anim.pistons[i].bank])){ pi=i; break; } }
   var P0=anim.pistons[pi], b=P0.bank, g=komp.userData.geo, d=komp.userData.dim;
-  var side=V(0,-Math.sin(P0.a),Math.cos(P0.a)), hs=side.clone().multiplyScalar(d.hulD*0.6);
+  var side=V(0,-Math.sin(P0.a),Math.cos(P0.a)).multiplyScalar(P0.fl), hs=side.clone().multiplyScalar(d.hulD*0.6);
   var sug=gas.veje[2*b].slice(); sug.push(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+0.03).add(hs.clone().multiplyScalar(0.5)));
   var ud=gas.veje[2*b+1].slice(1); ud.unshift(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+0.03));
   var cs=polyline(sug), cu=polyline(ud);
@@ -1294,7 +1487,7 @@ function pakkeStation(n){
 function opdPakke(dt){
   if(!pakke.aktiv) return;
   var P0=pakke.P0, g=komp.userData.geo, d=komp.userData.dim, pos=pakke.mesh.position, k=0, v=0.15;
-  var base=V(P0.cx,d.ay,0), e2v=V(0,-Math.sin(P0.a),Math.cos(P0.a));
+  var base=V(P0.cx,d.ay,0), e2v=V(0,-Math.sin(P0.a),Math.cos(P0.a)).multiplyScalar(P0.fl);
   if(pakke.vent){ /* venter på «Næste» */ }
   else if(pakke.hold>0){ pakke.hold-=dt; }
   else if(pakke.fase==='vej'){
@@ -1352,7 +1545,7 @@ function bygKoel(T,f){
       mKr=maerke(V(d.xm-0.02,d.ay-d.Rk*0.2,d.Rk*0.9)), mDL=maerke(dP.clone().add(V(-0.07,0.1,0)));
   /* rim: en hvid skal over motorenden og SL-ventilen */
   var rimM=new THREE.MeshStandardMaterial({color:'#f4f8fb',roughness:1,transparent:true,opacity:0,depthWrite:false,bumpMap:stobTx,bumpScale:0.006,clippingPlanes:[clip]});
-  var rim=new THREE.Mesh(rund(d.Rk*0.97,d.Lm*0.45),rimM); rim.position.set(d.xm+d.Lm*0.78,d.ay,0); komp.userData.spr.motor.add(rim);
+  var rim=new THREE.Mesh(T.cyl===6?okt6(1.012,0.995,d.Lm*0.45):rund(d.Rk*0.97,d.Lm*0.45),rimM); rim.position.set(d.xm+d.Lm*0.78,d.ay,0); komp.userData.spr.motor.add(rim);
   var rim2=new THREE.Mesh(rboks(0.044+T.SL/1000*0.35+0.008,0.044+T.SL/1000*0.35+0.008,(0.044+T.SL/1000*0.35)*0.9+0.008,0.014),rimM); rim2.position.copy(sP); komp.userData.spr.ende.add(rim2);
   koel={lbl:lbl,mSL:mSL,mMot:mMot,mKr:mKr,mDL:mDL,rimM:rimM,fn:T.fn,t0:T0[T.fn],tdl:TDL[T.fn]};
   trykT=koel.tdl; koelStop=false; visKoel();
@@ -1395,7 +1588,7 @@ function opdKoel(dt){
 var olie=null, olieNiveau=1, olieFejl=false, olieAlarm=0, olieStop=false, olieKold=false, olieTemp=40, olieSkum=0;
 function bygOlie(T,Lc,x0,ay,Rk,cxs,rc){
   var g=new THREE.Group(); komp.add(g);
-  var yb=ay-Rk*0.84, h0=Rk*0.54, bred=Rk*0.85, lang=Lc*0.85,   /* bred 0,85·Rk: sumpen holdes inden for husets skrå underside (1,2·Rk stak ud) */ xc=x0+Lc*0.5;
+  var yb=ay-Rk*0.84, h0=Rk*(T.cyl===6?0.38:0.54), bred=Rk*0.85, lang=Lc*0.85,   /* bred 0,85·Rk: sumpen holdes inden for husets skrå underside (1,2·Rk stak ud) */ xc=x0+Lc*0.5;
   /* sumpen: geometrien starter i bunden, så niveauet kan skaleres op og ned */
   var sumpG=new THREE.BoxGeometry(lang,h0,bred); sumpG.translate(0,h0/2,0);
   var sump=new THREE.Mesh(sumpG,new THREE.MeshPhysicalMaterial({color:'#c07a12',transparent:true,opacity:.7,roughness:.06,metalness:0,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.1}));
@@ -1403,12 +1596,12 @@ function bygOlie(T,Lc,x0,ay,Rk,cxs,rc){
   /* krumtaphusvarmer: stav i bunden af sumpen, gløder ved stilstand */
   var vm=new THREE.MeshStandardMaterial({color:'#3a3f44',metalness:.6,roughness:.4,emissive:'#ff4a1c',emissiveIntensity:0,clippingPlanes:[clip]});
   /* varmeren sidder i en lomme (boring) i bunden af huset og stikkes ind fra siden (nr. 10). Den kan skiftes uden at åbne kølekredsen (KB-130 §4.3) */
-  var vx=x0+0.33*Lc+0.4*(0.15*Rk/(0.353*0.4)), vlen=Rk*0.95;   /* lommen går fra tilslutning 10 (ved skueglasset) ind i sumpen */
+  var vx=T.cyl===6?-0.1514:x0+0.33*Lc+0.4*(0.15*Rk/(0.353*0.4)), vlen=Rk*0.95;   /* lommen går fra tilslutning 10 (ved skueglasset) ind i sumpen */
   var lomme=new THREE.Mesh(new THREE.CylinderGeometry(0.0085,0.0085,vlen,14,1,true).rotateX(Math.PI/2),mat('#9aa6b0',{m:.7,r:.35,klip:1}));
-  lomme.position.set(vx,ay-0.73*Rk,Rk*0.925-vlen/2); lomme.userData.del='varmer'; g.add(lomme); parts.push(lomme);
+  lomme.position.set(vx,T.cyl===6?ay-0.118:ay-0.73*Rk,Rk*SG.z-vlen/2); lomme.userData.del='varmer'; g.add(lomme); parts.push(lomme);
   var varmer=new THREE.Mesh(new THREE.CylinderGeometry(0.0055,0.0055,vlen*0.96,12).rotateX(Math.PI/2),vm); varmer.position.copy(lomme.position); varmer.userData.del='varmer'; g.add(varmer); parts.push(varmer);
   /* smøresystem efter Bitzers husstørrelser (KP-100-1): de små huse (1–2) og CE3-huset (4FES..4CES, «C»-familien) har centrifugalsmøring
-     med en dynamisk skive (KP-120-8 for SL-serien; for 4CTEU og 4MTEU skønnet ud fra huset). 6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS) */
+     med en dynamisk skive (KP-120-8 for SL-serien; for 4CTEU og 4MTEU skønnet ud fra huset). 6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet */
   var pumpe=T.cyl===6, ox=x0+0.03;
   /* si (oliefilter) på pumpens sugerør */
   var si=pumpe&&new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,0.03,14,1,true),mat('#9aa6b0',{m:.6,r:.4,side:THREE.DoubleSide})); if(si){ si.position.set(x0+Lc*0.14,yb+0.02,0); si.userData.del='oliesi'; g.add(si); parts.push(si); }
@@ -1437,17 +1630,17 @@ function bygOlie(T,Lc,x0,ay,Rk,cxs,rc){
     for(var sk2=0;sk2<8;sk2++){ var sa=sk2/8*Math.PI*2, vinge=new THREE.Mesh(new THREE.BoxGeometry(tD+0.004,rD*0.22,0.003),mat('#7f8b95',{m:.7,r:.3})); vinge.position.set(0,Math.cos(sa)*rD*0.84,Math.sin(sa)*rD*0.84); vinge.rotation.x=-sa; skive.add(vinge); }
   }
   if(pumpe){
-    var ph=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.034,0.03,24).rotateZ(Math.PI/2),mat('#2f6f61',{klip:1})); ph.position.set(x0-0.012,ay,0); ph.userData.del='oliepumpe'; g.add(ph); parts.push(ph);
+    var ph=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.034,0.03,24).rotateZ(Math.PI/2),mat('#2f6f61',{klip:1})); ph.position.set(x0+0.0135,ay,0); ph.userData.del='oliepumpe'; g.add(ph); parts.push(ph);
     [[0.012,0],[-0.012,0]].forEach(function(o,i){ var th=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.012,10).rotateZ(Math.PI/2),mat('#c9a43a',{m:.7,r:.3,klip:1}));
-      th.position.set(x0-0.012,ay+o[0],o[1]); th.userData.del='oliepumpe'; g.add(th); parts.push(th); tandhjul.push({m:th,s:i?-1:1}); });
+      th.position.set(x0+0.0135,ay+o[0],o[1]); th.userData.del='oliepumpe'; g.add(th); parts.push(th); tandhjul.push({m:th,s:i?-1:1}); });
   }
   /* skueglas (26) på siden: viser oliestanden */
   /* skueglas (26) efter BITZERs målskitse (KP-130 s. 13–14): rundt skueglas lavt på krumtaphusets side, nær pumpeenden,
      i en hævet, firkantet lomme med afrundede hjørner. Over lommen en prop (5), i lommens nederste hjørne en lille tilslutning (10, Ø12).
      Skueglasset er et rundt stålhus med indsmeltet glas (gevind 1 1/8-18 UNEF) – ingen sekskant */
-  var kL=Rk/(0.353*0.4), zF=Rk*0.925, sgY=ay-0.55*Rk, sgX=x0+0.33*Lc, sgZ=zF+0.0043, gR=0.0125;
+  var kL=Rk/(0.353*0.4), zF=Rk*SG.z, sgY=ay-SG.y*Rk, sgX=x0+SG.x*Lc, sgZ=zF+0.0043, gR=0.0125;
   var pW=0.15*kL, pY0=ay-0.86*Rk, pY1=ay-0.3*Rk, pZ0=Rk*0.45;
-  var lomme=new THREE.Mesh(rboks(pW,pY1-pY0,zF-pZ0,0.012),M.gron); lomme.position.set(sgX+pW*0.1,(pY0+pY1)/2,(zF+pZ0)/2); lomme.userData.del='kappe'; lomme.castShadow=lomme.receiveShadow=true; g.add(lomme); parts.push(lomme); stencil(lomme,lomme.geometry,'+');
+  var lomme=new THREE.Mesh(rboks(pW,pY1-pY0,zF-pZ0,0.012),M.gron); lomme.position.set(sgX+pW*0.1,(pY0+pY1)/2,(zF+pZ0)/2); lomme.userData.del='kappe'; lomme.castShadow=lomme.receiveShadow=true; if(T.cyl!==6){ g.add(lomme); parts.push(lomme); stencil(lomme,lomme.geometry,'+'); }   /* 6CTEU: lommen er en del af huset (model6) */
   var sgStal=mat('#c8d0d6',{m:.85,r:.25,klip:1});
   var kp=[[gR+0.0012,0],[0.0215,0],[0.0215,0.0045],[0.0195,0.0068],[gR+0.0035,0.0068],[gR+0.0012,0.0055]].map(function(q){ return new THREE.Vector2(q[0],q[1]); });
   var krave=new THREE.Mesh(new THREE.LatheGeometry(kp,48).rotateX(Math.PI/2),sgStal); krave.position.set(sgX,sgY,zF); krave.userData.del='skueglasolie'; krave.castShadow=true; g.add(krave); parts.push(krave);
@@ -1676,6 +1869,7 @@ function skemaSVG(m){
 var tilsl=null, visTilsl=false;
 function tilslPos(a,d){
   /* returnerer [punkt, normal] i kompressorens koordinater */
+  if(komp.userData.T.cyl===6) return til6(a[0],d.ay);
   var x;
   if(a[1]==='hoved'){ var deg=d.banker[Math.min(a[2],d.banker.length-1)]*Math.PI/180, u=V(0,Math.cos(deg),Math.sin(deg));
     x=d.cxs[0]-d.dx*0.5+a[3]*d.dx*2; return [V(x,d.ay,0).addScaledVector(u,d.Rk+0.12),u]; }
@@ -1694,6 +1888,12 @@ function bygTilsl(T,f,spr){
     var pn=tilslPos(a,d), p=pn[0], n=pn[1], q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),n), dele=[];
     function del3(geo,mt,h){ var m=new THREE.Mesh(geo,mt); m.position.copy(p).addScaledVector(n,h); m.quaternion.copy(q); dele.push(m); return m; }
     if(a[0]==='26'||a[0]==='10'){ /* skueglas og krumtaphusvarmer er selv modelleret – kun nummeret vises */ }
+    else if(a[0]==='16'&&T.cyl===6){ /* føleren er modelleret i model6 */ }
+    else if(a[0]==='22'&&T.cyl===6){   /* sikkerhedsventilen sidder inde i et støbt øje og lukkes af en stor sekskant (KP-130-11) */
+      del3(new THREE.CylinderGeometry(0.0175,0.0185,0.062,40),M.gron,-0.031); del3(new THREE.CylinderGeometry(0.0173,0.0173,0.0056,6),PST,0.0028); del3(new THREE.CylinderGeometry(0.0145,0.0173,0.0014,6),PST,0.0063); }
+    else if(T.cyl===6&&PROP[a[4]]){   /* KP-130-11: propperne har høj sekskant og sidder i et støbt øje */
+      var r6=PROP[a[4]], h6=a[0]==='6'?0.0064:0.0115; if(a[0]!=='6') del3(new THREE.CylinderGeometry(r6*1.4,r6*1.55,0.006,32),M.gron,0.001);
+      del3(new THREE.CylinderGeometry(r6,r6,h6,6),PST,0.004+h6/2); del3(new THREE.CylinderGeometry(r6*0.82,r6,0.0015,6),PST,0.0047+h6); }
     else if(a[0]==='22'){   /* sikkerhedsventil (HP) til det fri: sekskant, ventilhus, fjederhus og plomberet hætte */
       del3(new THREE.CylinderGeometry(0.0125,0.0125,0.007,6),PST,0.0035); del3(new THREE.CylinderGeometry(0.0085,0.0095,0.022,24),messing,0.018);
       del3(new THREE.CylinderGeometry(0.0072,0.0072,0.012,6),messing,0.035); del3(new THREE.CylinderGeometry(0.0062,0.0072,0.006,24),mat('#c0262d',{r:.5,klip:1}),0.044);
@@ -1733,6 +1933,8 @@ function bygTilsl(T,f,spr){
     /* rørbærer: bøjle om røret med en gevindstang op mod racket */
     var hb=pts[pts.length-2], bo=new THREE.Mesh(new THREE.TorusGeometry(yd+0.003,0.0025,8,24),mat('#9aa4ac',{m:.8,r:.35})); bo.position.copy(hb); bo.lookAt(hb.clone().add(roerUd(nr))); bo.userData.del='roerbaerer'; par.add(bo); parts.push(bo);
     var st=new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.003,0.12,10),mat('#9aa4ac',{m:.8,r:.35})); st.position.copy(hb).add(V(0,yd+0.063,0)); st.userData.del='roerbaerer'; par.add(st); parts.push(st);
+    if(nr==='DL'&&roerUd(nr).z>0){   /* unionen mellem kobberrøret og manifoldens stålrør (360-billederne) */
+      var US=mat('#cfd6db',{m:.85,r:.25}), up=pts[pts.lige]; [[0.0245,0.014,6,0.052],[0.0205,0.022,32,0.069],[0.0245,0.016,6,0.086]].forEach(function(q){ var n=new THREE.Mesh(new THREE.CylinderGeometry(q[0],q[0],q[1],q[2]),US); n.position.copy(up).add(V(0,q[3]-0.012,0)); n.castShadow=true; n.userData.del='tilsl:DL'; par.add(n); parts.push(n); }); }
     return {m:m,ende:e}; }
   var rs=roer('SL',slP.clone().add(V(0,0.027,0)),f.sug,spr.ende,T.SL/1000,true), rd=roer('DL',dlP.clone().add(V(0,0.025,0)),f.tryk,komp.userData.dlGrp||komp,T.DL/1000,false);
   [['SL',rs.ende.clone().add(V(0,0.035,0)),spr.ende],['DL',rd.ende.clone().add(V(0,0.035,0)),komp.userData.dlGrp||komp]].forEach(function(r){ var o=new THREE.Object3D(); o.position.copy(r[1]); r[2].add(o);
@@ -1744,18 +1946,18 @@ function bygTilsl(T,f,spr){
     var sf=new THREE.Mesh(new THREE.CylinderGeometry(0.0045,0.0045,0.018,12),mat('#a9b3bb',{m:.8,r:.3})); sf.position.copy(p2).addScaledVector(n2,0.009); sf.quaternion.copy(q2);
     var st=new THREE.Mesh(rboks(0.016,0.022,0.016,0.003),SORT); st.position.copy(p2).addScaledVector(n2,0.028); st.quaternion.copy(q2);
     [sf,st].forEach(function(m){ m.userData.del='trykgasfoeler'; m.castShadow=true; kabler.add(m); parts.push(m); });
-    var ks=p2.clone().addScaledVector(n2,0.04), ke=V(d.xm+d.Lm*0.62,d.ay+d.Rk*0.96*0.985+0.016,d.B*0.275+0.01);
-    var kc2=new THREE.CatmullRomCurve3([ks,ks.clone().addScaledVector(n2,0.03).add(V(0.02,0,0)),ks.clone().lerp(ke,0.5).add(V(0,0.04,0.03)),ke.clone().add(V(0,0,0.025)),ke]);
+    var ks=p2.clone().addScaledVector(n2,0.04), ke=T.cyl===6?V(0.085,d.ay+0.196,-0.1515):V(d.xm+d.Lm*0.62,d.ay+d.Rk*0.96*0.985+0.016,d.B*0.275+0.01);
+    var kc2=new THREE.CatmullRomCurve3(T.cyl===6?[ks,V(-0.275,d.ay+0.168,-0.096),V(-0.225,d.ay+0.168,-0.106),V(-0.09,d.ay+0.173,-0.108),V(0.030,d.ay+0.186,-0.122),V(0.072,d.ay+0.196,-0.164),ke]:[ks,ks.clone().addScaledVector(n2,0.03).add(V(0.02,0,0)),ks.clone().lerp(ke,0.5).add(V(0,0.04,0.03)),ke.clone().add(V(0,0,0.025)),ke]);
     var km2=new THREE.Mesh(new THREE.TubeGeometry(kc2,40,0.003,8,false),SORT); km2.userData.del='trykgasfoeler'; kabler.add(km2); parts.push(km2); }
   g.visible=true; komp.add(g); tilsl={g:g,lbl:lbl,fam:fam,kabler:kabler};
 }
 
 /* rørføring fra en afspærringsventil: lodret op, bøjning (radius ≈ 3×d) og vandret væk. Punkter fra ventilen og ud */
 function roerRute(P,ud,d){
-  if(ud.x<0){   /* DL: røret går vandret ud af ventilens side, bøjer op og bøjer igen vandret væk fra pumpeenden */
+  if(ud.x<0||ud.z>0){   /* DL: røret går vandret ud af ventilens side, bøjer op og bøjer igen vandret væk fra pumpeenden */
     var bw=0.044+d*0.35, Pc=P.clone().add(V(0,-0.025,0)), R=Math.max(0.03,d*2.5), S=Pc.clone().addScaledVector(ud,bw/2+0.004), A=S.clone().addScaledVector(ud,0.02), C1=A.clone().add(V(0,R,0)), q=[S.clone(),A.clone()];
     for(var i=1;i<=7;i++){ var a=i/8*Math.PI/2; q.push(C1.clone().addScaledVector(ud,R*Math.sin(a)).add(V(0,-R*Math.cos(a),0))); }
-    var B=C1.clone().addScaledVector(ud,R), top=Pc.y+0.17, k2=V(B.x,top-R,B.z), C2=k2.clone().addScaledVector(ud,R);
+    var B=C1.clone().addScaledVector(ud,R), top=Pc.y+(ud.z>0?0.25:0.17), k2=V(B.x,top-R,B.z), C2=k2.clone().addScaledVector(ud,R);
     q.push(B.clone()); var mid=B.clone().lerp(k2,0.5); q.push(mid); q.lige=q.length-1; q.push(k2.clone());
     for(var j=1;j<8;j++){ var b=j/8*Math.PI/2; q.push(C2.clone().addScaledVector(ud,-Math.cos(b)*R).add(V(0,Math.sin(b)*R,0))); }
     var E=C2.clone().add(V(0,R,0)); q.push(E.clone(),E.clone().addScaledVector(ud,0.06),E.clone().addScaledVector(ud,0.12)); return q; }
@@ -1763,7 +1965,7 @@ function roerRute(P,ud,d){
   pts.push(P.clone().add(V(0,(H-R)*0.5,0)),k.clone());
   for(var i=1;i<8;i++){ var a=i/8*Math.PI/2; pts.push(c.clone().addScaledVector(ud,-Math.cos(a)*R).add(V(0,Math.sin(a)*R,0))); }
   var e=c.clone().add(V(0,R,0)); pts.push(e.clone(),e.clone().addScaledVector(ud,L*0.5),e.clone().addScaledVector(ud,L)); pts.lige=1; return pts; }
-function roerUd(n){ return n==='SL'?V(1,0,0):V(-1,0,0); }   /* SL fører væk fra motorenden, DL væk fra pumpeenden */
+function roerUd(n){ return n==='SL'?V(1,0,0):(komp.userData.T.cyl===6?V(0,0,1):V(-1,0,0)); }   /* SL fører væk fra motorenden, DL væk fra pumpeenden */
 /* ── gas: partikler fra SL gennem motoren, op i cylindrene og ud til DL ── */
 function bygGas(T,f){
   if(gas){ komp.remove(gas.pts); }
@@ -1772,16 +1974,17 @@ function bygGas(T,f){
   /* faste veje: sugegas SL → motor → krumtaphus → kanal op til topstykkets sugekammer;
      trykgas fra trykkamrene langs topstykket → DL. Selve passagen gennem ventilerne laves pr. cylinder i opdCylGas. */
   var veje=[], farve=[];
-  d.banker.forEach(function(deg,bi){ var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), side=V(0,-Math.sin(a),Math.cos(a)), xoff=(bi-(d.banker.length-1)/2)*0.02;
+  d.banker.forEach(function(deg,bi){ var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), S6=komp.userData.T.cyl===6, side=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(S6?FL6[bi]:1), xoff=S6?XO6[bi]:(bi-(d.banker.length-1)/2)*0.02;
     var cx=d.cxs[0]+d.dx/2+xoff, hs=side.clone().multiplyScalar(d.hulD*0.6);
     /* gennem motoren: bank 0's gas i luftspalten mellem rotor og stator, bank 1's mellem stator og motorhus */
     var mr=bi%2===0?d.Rk*0.448:d.Rk*0.82,   /* 0,82: inden for husets inderside ved ottekantens flader (0,855·Rk) */ mzz=0, sP=komp.userData.slP, sS=komp.userData.slS;
     veje.push(roerRute(sP.clone().add(V(0,0.027,0)),roerUd('SL'),komp.userData.T.SL/1000).reverse().concat([sP.clone(),sS.clone().add(V(0.03,0,0)),sS.clone().add(V(-0.04,0,0)),
-      V(d.xm+d.Lm-0.03,d.ay+mr,mzz),V(d.xm+d.Lm*0.48,d.ay+mr,mzz),V(d.xm+0.01,d.ay+mr,mzz),V(d.xm-0.01,d.ay+d.Rk*0.4,0),V(cx+d.dx*0.9,d.ay,0).addScaledVector(u,d.Rk*0.5).add(hs),
-      V(cx+d.dx*0.9,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs),V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)])); farve.push(0);
+      V(d.xm+d.Lm-0.03,d.ay+mr,mzz),V(d.xm+d.Lm*0.48,d.ay+mr,mzz),V(d.xm+0.01,d.ay+mr,mzz),V(d.xm-0.01,d.ay+d.Rk*0.4,0),V(cx+d.dx*(S6?0.7:0.9),d.ay,0).addScaledVector(u,d.Rk*0.5).add(hs),
+      V(cx+d.dx*(S6?0.7:0.9),d.ay,0).addScaledVector(u,g.vpl+(S6?0.024:0.03)).add(hs),V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)])); farve.push(0);
     /* trykgas: langs topstykket til forenden, over trykforbindelsen til den fælles DL og op i røret */
     var xH=d.cxs[0]-d.dx*0.3, hub=komp.userData.hubC, dB=komp.userData.dlB, dP=komp.userData.dlP, bro=komp.userData.broer[bi];
     var tv=[V(cx+d.dx*0.5,d.ay,0).addScaledVector(u,g.vpl+0.04),V(cx-d.dx*0.5,d.ay,0).addScaledVector(u,g.vpl+0.04),V(xH+xoff,d.ay,0).addScaledVector(u,g.vpl+0.045)];
+    if(S6){ var ts6=side.clone().multiplyScalar(-0.022); tv=[V(cx+d.dx*0.5,d.ay,0).addScaledVector(u,g.vpl+0.025).add(ts6),V(cx-d.dx*0.5,d.ay,0).addScaledVector(u,g.vpl+0.025).add(ts6)]; }
     if(bro) tv=tv.concat(bro.getPoints(14), [hub.clone()]);
     tv.push(dB.clone().add(V(0,0.01,0)),dP.clone()); tv=tv.concat(roerRute(dP.clone().add(V(0,0.025,0)),roerUd('DL'),komp.userData.T.DL/1000));
     veje.push(tv); farve.push(1); });
@@ -1913,7 +2116,7 @@ function opdCylGas(dt,cS,cT){
   function skjul(){ A[idx*3]=0; A[idx*3+1]=-50; A[idx*3+2]=0; idx++; }
   anim.pistons.forEach(function(p){
     if(p.d===undefined){ for(var z=0;z<per;z++) skjul(); return; }
-    e2.set(0,-Math.sin(p.a),Math.cos(p.a));
+    e2.set(0,-Math.sin(p.a),Math.cos(p.a)).multiplyScalar(p.fl);
     var bund=p.top, gap=Math.max(0.0005,g.vpl-bund), base=V(p.cx,g.ay,0);
     tmpC.copy(cS).lerp(cT,p.k);
     if(fokusBank!==null && p.bank!==fokusBank){ for(var z2=0;z2<per;z2++) skjul(); return; }
@@ -1978,7 +2181,7 @@ function saetSnit(){
 }
 function saetSpr(){
   if(!komp) return; var e=+document.getElementById('spr').value/100, s=komp.userData.spr;
-  if(typeof tilsl!=='undefined'&&tilsl&&tilsl.kabler) tilsl.kabler.visible=e<0.02;
+  if(typeof tilsl!=='undefined'&&tilsl&&tilsl.kabler) tilsl.kabler.visible=e<0.02; (komp.userData.kab6||[]).forEach(function(k){ k.visible=e<0.02; });
   if(fokusBank===null){ s.hoveder.forEach(function(h){ h.g.visible=h.vg.visible=true; }); (komp.userData.broData||[]).forEach(function(b){ b.mesh.visible=true; }); }
   s.hoveder.forEach(function(h){ h.g.position.copy(h.u).multiplyScalar(e*0.16); h.vg.position.copy(h.u).multiplyScalar(e*0.055); });
   s.motor.position.set(e*0.16,0,0); s.ende.position.set(e*0.12,0,0); s.klem.position.set(0,e*0.14,0);
@@ -2103,7 +2306,7 @@ function visVentilplade(){   /* (tidligere knappen «Se cylinderen») bruges af 
   H.forEach(function(h,i){ if(h.u.z<H[bi].u.z) bi=i; });
   var e=0.75, sn=document.getElementById('snit'); sn.value=100; saetSnit();
   var sp=document.getElementById('spr'); sp.value=e*100; saetSpr();
-  var k=d.L/0.653, xoff=(bi-(nb-1)/2)*0.02, u=H[bi].u;
+  var k=d.L/0.653, xoff=nb>2?XO6[bi]:(bi-(nb-1)/2)*0.02, u=H[bi].u;
   var mid=V(d.cxs[0]+d.dx/2+xoff,g.ay+komp.position.y,0).addScaledVector(u,g.vpl+e*0.04);
   /* 6 cyl.: de andre bankers topstykker og ventilplader skjules, så den midterste (halvt skåret) ikke dækker. Vises igen ved næste snit/sprængskitse */
   if(nb>2){ H.forEach(function(h,i){ if(i!==bi){ h.g.visible=false; h.vg.visible=false; } }); (komp.userData.broData||[]).forEach(function(b){ b.mesh.visible=false; }); }
@@ -2329,7 +2532,7 @@ function kigPaa(v){
   var d=komp.userData.dim, ly=komp.position.y, mål=null;
   if(v==='pe'||v==='ss') mål=komp.localToWorld(komp.userData.slP.clone());
   else if(v==='pc'||v==='sd') mål=komp.localToWorld(komp.userData.dlP.clone());
-  else if(v==='skue'||v==='olieT') mål=new THREE.Vector3(d.x0+0.33*d.Lc,d.ay-0.55*d.Rk+ly,d.Rk*0.93);
+  else if(v==='skue'||v==='olieT') mål=new THREE.Vector3(d.x0+SG.x*d.Lc,d.ay-SG.y*d.Rk+ly,d.Rk*(SG.z+0.005));
   else if(v==='strom'||v==='iq') mål=new THREE.Vector3(d.xm+d.Lm*0.55,d.H*0.95+ly,0);
   else if(v==='ir') mål=new THREE.Vector3(d.x0+d.Lc*0.35,d.H*0.85+ly,0);
   if(!mål) return; if(fokusBank!==null) fokus(false);
@@ -2568,7 +2771,7 @@ function termoNoegle(o){ var d=o.userData.del||'', p=o;
   while(p&&p!==komp){ var H=komp.userData.spr.hoveder; for(var i=0;i<H.length;i++) if(p===H[i].g||p===H[i].vg) return d==='crii'?'crii'+i:'top'+i; p=p.parent; }
   if(d==='DL'||d==='tilsl:DL'||d==='trykbro'||d==='trykkanal') return 'DL';
   if(d==='SL'||d==='tilsl:SL') return 'SL';
-  if(d==='motorhus'||d==='typeskilt'||d==='vikling'||d==='statorkerne') return 'motor';
+  if(d==='loefteoeje'||d==='tilsl:3'||d==='tilsl:23'||d==='motorhus'||d==='typeskilt'||d==='vikling'||d==='statorkerne') return 'motor';
   if(d==='cylinderblok') return 'blok';
   if(d==='fod'||d==='ramme'||d==='daemper'||d==='menneske') return 'omg';
   if(/^(klemkasse|laag|modul|klemme|kabel|bro|ptc)$/.test(d)) return 'klem';

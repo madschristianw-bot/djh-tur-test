@@ -20,10 +20,10 @@ RET = [
 ]
 
 # Olieregulatoren på den 6-cylindrede: DEKA COM2-230 tegnet efter IMG_1019/1020 (mål skønnet). Skueglasset med oliestanden flyttes ud i dens front.
-DEKA = """  if(T.cyl===6){ (function(){ var qy=ay-0.55*Rk, qx=x0+0.33*Lc, zF=Rk*0.925, dz=0.036,
+DEKA = """  if(T.cyl===6){ (function(){ var qy=ay-SG.y*Rk, qx=x0+SG.x*Lc, zF=Rk*SG.z, dz=0.036,
       alu=mat('#8f959b',{m:.6,r:.45,klip:1}), sort=mat('#17191c',{r:.62,klip:1}), staal=mat('#c8d0d6',{m:.85,r:.25,klip:1}), KAB=mat('#1b1e21',{r:.55,klip:1}), D='oliesensor';
     function cyl(r,h,n,m,x,y,z){ return add(komp,new THREE.CylinderGeometry(r,r,h,n).rotateX(Math.PI/2),m,D,V(qx+x,qy+y,zF+z)); }
-    function slange(q,r,m){ add(komp,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(function(a){ return a.isVector3?a:V(qx+a[0],qy+a[1],zF+a[2]); })),48,r,10,false),m,D); }
+    function slange(q,r,m){ add(komp,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q.map(function(a){ return a.isVector3?a:V(qx+a[0],qy+a[1],zF+a[2]); })),48,r,10,false),m,D); if(r<0.003) komp.userData.kab6.push(parts[parts.length-1]); }
     /* skueglassets glas, oliestand og streger følger med ud i regulatorens front */
     olie.g.children.forEach(function(o){ var q=o.position; if(o.isMesh&&Math.abs(q.x-qx)<0.02&&Math.abs(q.y-qy)<0.02&&q.z>zF-0.001&&q.z<zF+0.02) q.z+=dz; });
     cyl(0.0175,0.012,32,staal,0,0,0.005);                                               /* indskruningen i skueglassets hul */
@@ -56,6 +56,108 @@ RET += [
  ("OLM i fejlsagen", "olieovervågningen (OLM-IQ) stopper", "olieovervågningen stopper"),
  ("OLM i alarmen", "for lidt olie (OLM-IQ)", "for lidt olie (olieniveau)"),
 ]
+
+# ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
+M6 = (pathlib.Path(__file__).parent / 'model6.js').read_text('utf8').rstrip('\n') + '\n'
+S6 = [
+ ("function byg(navn){", M6 + "function byg(navn){"),
+ ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
+ ("var Rk=B*0.40, ay=H*0.42;", "var Rk=S6?0.1488:B*0.40, ay=S6?0.145:H*0.42;"),
+ ("var x0=-L/2, Lc=L*0.40, Lm=L*0.50, xm=x0+Lc;", "var x0=S6?-0.3615:-L/2, Lc=S6?0.3255:L*0.40, Lm=S6?0.373:L*0.50, xm=x0+Lc;"),
+ ("var mRk=Rk*0.96; ", "var mRk=S6?Rk:Rk*0.96; "),
+ ("  var kh=add(komp,octAaben(Rk,Lc),", "  var kR=Rk-vt; if(S6) hus6(T,{x0:x0,xm:xm,ay:ay,Lc:Lc,vt:vt,spr:spr}); else {\n  var kh=add(komp,octAaben(Rk,Lc),"),
+ ("  /* fødder */", "  }\n  /* fødder */"),
+ ("var fx=[x0+Lc*0.35, x0+Lc*0.35+T.fodL/1000]", "var fx=S6?[-0.2805,-0.2805+T.fodL/1000]:[x0+Lc*0.35, x0+Lc*0.35+T.fodL/1000]"),
+ ("  fx.forEach(function(x){ [-fz,fz].forEach(function(z){\r\n    add(komp,rboks(0.072", "  (S6?[]:fx).forEach(function(x){ [-fz,fz].forEach(function(z){\n    add(komp,rboks(0.072"),
+ ("komp.add(fodBase);", "if(!S6) komp.add(fodBase);"),
+ ("[-55,0,55]", "[-60,0,60]"),
+ ("var vpl=Rk+0.046; ", "var vpl=S6?0.156:Rk+0.046; "),
+ ("dx=Lc*0.36, nb=banker.length;", "dx=S6?0.096:Lc*0.36, nb=banker.length;"),
+ ("cxs.push(x0+Lc*0.32+(j-0.5)*dx);", "cxs.push((S6?-0.159:x0+Lc*0.32)+(j-0.5)*dx);"),
+ ("var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), xoff=(bi-(nb-1)/2)*0.02;", "var a=deg*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), xoff=S6?XO6[bi]:(bi-(nb-1)/2)*0.02, fl=S6?FL6[bi]:1, ry=fl<0?Math.PI:0;"),
+ ("add(hg,rboks(dx*2.05,0.06,HB*1.55,0.009),M.gron,'topstykke');", "add(hg,S6?hoved6():rboks(dx*2.05,0.06,HB*1.55,0.009),M.gron,'topstykke');"),
+ ("top.rotation.x=a; fast(top);", "top.rotation.set(a,ry,0); fast(top); if(S6){ soejler6(top); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry); }"),
+ ("var tw=dx*2.05-0.024, td=HB*1.55-0.024, th=0.048,", "var tw=S6?0.152:dx*2.05-0.024, td=S6?0.080:HB*1.55-0.024, th=S6?0.034:0.048,"),
+ ("V(0,-0.006,VAEG/2+kd/2)", "V(0,S6?-0.013:-0.006,VAEG/2+kd/2)"),
+ ("V(0,-0.006,-VAEG/2-kd/2)", "V(0,S6?-0.013:-0.006,-VAEG/2-kd/2)"),
+ ("xoff+dx*0.55,vpl+0.068)", "xoff+dx*0.55,vpl+(S6?0.0595:0.068))"),
+ ("var cx2=dx*0.55,", "var cx2=dx*0.55*fl,"),
+ ("var kvx=-tw/2+0.012,", "var kvx=fl*(-tw/2+0.012),"),
+ ("var blkH=vpl-Rk*0.78, blk=fast(add(komp,rboks(dx*2.0,blkH,HB*1.5,0.012),", "var rB0=S6?0.125:Rk*0.78, blkH=vpl-rB0, blk=fast(add(komp,S6?blok6(blkH):rboks(dx*2.0,blkH,HB*1.5,0.012),"),
+ ("(vpl+Rk*0.78)/2-0.0014)); blk.rotation.x=a;", "(vpl+rB0)/2-0.0014)); blk.rotation.set(a,ry,0);"),
+ ("-(vpl+Rk*0.78)/2+0.0014;", "-(vpl+rB0)/2+0.0014;"),
+ ("sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2);", "sh.lineTo(-w/2,d/2); sh.lineTo(-w/2,-d/2); if(S6) sh=omr6(0.0035);"),
+ ("for(var rb=0;rb<4;rb++){ var rib=fast(", "for(var rb=0;rb<(S6?0:4);rb++){ var rib=fast("),
+ ("for(var b2=0;b2<4;b2++)", "for(var b2=0;b2<(S6?0:4);b2++)"),
+ ("var side=V(0,-Math.sin(a),Math.cos(a));", "var side=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(fl);"),
+ ("var vps=rrekt(pw,pd,pd*0.3);", "var vps=S6?omr6(0):rrekt(pw,pd,pd*0.3);"),
+ ("var BH=[]; for(var b3=0;b3<4;b3++)", "var BH=S6?BOLT6:[]; for(var b3=0;b3<(S6?0:4);b3++)"),
+ ("function boltHuller(sh){ BH.forEach(function(q){", "function boltHuller(sh,kant){ BH.forEach(function(q){ if(kant&&S6&&!q[0]) return;"),
+ ("ventil.rotation.x=a;", "ventil.rotation.set(a,ry,0);"),
+ ("var pu=boltHuller(rrekt(pw,pd,pd*0.3));", "var pu=boltHuller(S6?omr6(0):rrekt(pw,pd,pd*0.3));"),
+ ("var ramme=boltHuller(rrekt(pw,pd,pd*0.3)), iw=pw-0.014, idd=Math.min(", "var ramme=boltHuller(S6?omr6(0):rrekt(pw,pd,pd*0.3),1), iw=S6?0.152:pw-0.014, idd=S6?0.080:Math.min("),
+ ("cf.rotation.x=a; vg.add(cf);", "cf.rotation.set(a,ry,0); vg.add(cf);"),
+ ("st.rotation.x=a; komp.add(st);", "st.rotation.set(a,ry,0); komp.add(st);"),
+ ("gas:gasC,bank:bi,ci:ci}", "gas:gasC,bank:bi,ci:ci,fl:fl}"),
+ ("sk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,0.044,kz)", "sk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,S6?0.031:0.044,kz)"),
+ ("tk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,0.044,kz)", "tk=new THREE.Mesh(new THREE.BoxGeometry(tw*0.97,S6?0.031:0.044,kz)"),
+ ("vpl+0.032)).addScaledVector(side,VAEG/2+kd/2)", "vpl+(S6?0.0255:0.032))).addScaledVector(side,VAEG/2+kd/2)"),
+ ("vpl+0.032)).addScaledVector(side,-VAEG/2-kd/2)", "vpl+(S6?0.0255:0.032))).addScaledVector(side,-VAEG/2-kd/2)"),
+ ("bl=Math.max(0.006,Math.min(0.014,xE0-x0-0.003));", "bl=Math.max(0.006,Math.min(S6?0.075:0.014,xE0-x0-0.003));"),
+ ("Lm*0.98,24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*0.46;", "Lm*(S6?0.90:0.98),24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*(S6?0.42:0.46);"),
+ ("var kx=xm+Lm*0.55, ky=Rk*0.93;", "var kx=S6?0.119:xm+Lm*0.55, ky=S6?0.180:Rk*0.93;"),
+ ("new THREE.CatmullRomCurve3([a0,V(a0.x+0.02,Rw+0.03,lz),V(kx,ky-0.01,lz*1.6),V(kx,ky+0.004,lz*1.6)]);", "new THREE.CatmullRomCurve3(S6?[a0,V(a0.x-0.030,Rw+0.021,lz),V(kx+0.040,0.1195,lz*1.2),V(kx+0.012,0.128,lz*1.4),V(kx,0.150,lz*1.5),V(kx,ky+0.004,lz*1.6)]:[a0,V(a0.x+0.02,Rw+0.03,lz),V(kx,ky-0.01,lz*1.6),V(kx,ky+0.004,lz*1.6)]);"),
+ ("var kk=bygKlemkasse(spr.klem,", "var kk=S6?bygKlemkasse(spr.klem,0.119,ay+0.174,0.166,0.0535,0.303,T):bygKlemkasse(spr.klem,"),
+ ("var e=V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);", "var e=S6?V(xm+Lm*xi,ay+0.190,0.1575):V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);"),
+ ("vx=x0+0.33*Lc+0.4*pwV, vyb=ay-0.73*Rk-0.012, vz=Rk*0.925,", "vx=S6?-0.1514:x0+0.33*Lc+0.4*pwV, vyb=(S6?ay-0.118:ay-0.73*Rk)-0.012, vz=Rk*SG.z,"),
+ ("var vx=x0+0.33*Lc+0.4*(0.15*Rk/(0.353*0.4)), vlen=Rk*0.95;", "var vx=T.cyl===6?-0.1514:x0+0.33*Lc+0.4*(0.15*Rk/(0.353*0.4)), vlen=Rk*0.95;"),
+ ("lomme.position.set(vx,ay-0.73*Rk,Rk*0.925-vlen/2);", "lomme.position.set(vx,T.cyl===6?ay-0.118:ay-0.73*Rk,Rk*SG.z-vlen/2);"),
+ ("var yb=ay-Rk*0.84, h0=Rk*0.54,", "var yb=ay-Rk*0.84, h0=Rk*(T.cyl===6?0.38:0.54),"),
+ ("ph.position.set(x0-0.012,ay,0);", "ph.position.set(x0+0.0135,ay,0);"),
+ ("th.position.set(x0-0.012,ay+o[0],o[1]);", "th.position.set(x0+0.0135,ay+o[0],o[1]);"),
+ ("zF=Rk*0.925, sgY=ay-0.55*Rk, sgX=x0+0.33*Lc, sgZ=zF+0.0043,", "zF=Rk*SG.z, sgY=ay-SG.y*Rk, sgX=x0+SG.x*Lc, sgZ=zF+0.0043,"),
+ ("lomme.userData.del='kappe'; lomme.castShadow=lomme.receiveShadow=true; g.add(lomme); parts.push(lomme); stencil(lomme,lomme.geometry,'+');", "lomme.userData.del='kappe'; lomme.castShadow=lomme.receiveShadow=true; if(T.cyl!==6){ g.add(lomme); parts.push(lomme); stencil(lomme,lomme.geometry,'+'); }   /* 6CTEU: lommen er en del af huset (model6) */"),
+ ("var slS=V(xm+Lm+0.03,ay+Rk*0.5,0);", "var slS=S6?V(0.347,ay+0.010,0):V(xm+Lm+0.03,ay+Rk*0.5,0); if(!S6){"),
+ ("  var slP=slS.clone().add(V(0.085,0,0));", "  } var slP=S6?V(0.4155,ay+0.010,0):slS.clone().add(V(0.085,0,0));"),
+ ("  flangeBolte(spr.ende,slS.clone()", "  if(!S6) flangeBolte(spr.ende,slS.clone()"),
+ ("var VHUS=new THREE.MeshPhysicalMaterial(", "var VHUS=S6?M.gron:new THREE.MeshPhysicalMaterial("),
+ ("var xH=cxs[0]-dx*0.3, topBank=banker.indexOf(0),", "var xH=S6?-0.2892:cxs[0]-dx*0.3, topBank=S6?-1:banker.indexOf(0),"),
+ ("  else { hubC=V(xH,ay+Rk*0.93+0.04,0);", "  else if(S6){ hubC=V(xH,ay+0.165,0); hubTop=V(xH,ay+0.191,0); dl6(xH,ay,dl); }\n  else { hubC=V(xH,ay+Rk*0.93+0.04,0);"),
+ ("  var dlB=hubTop.clone();", "  var dlB=hubTop.clone(); if(!S6){"),
+ ("  var dlP=dlB.clone().add(V(0,0.06,0));\r\n  afspaerring(", "  } var dlP=S6?V(xH,ay+0.2305,0.041):dlB.clone().add(V(0,0.06,0));\n  if(!S6) afspaerring("),
+ ("  flangeBolte(dlg,dlB.clone()", "  if(!S6) flangeBolte(dlg,dlB.clone()"),
+ ("banker.forEach(function(deg,bi){ if(deg===0) return;", "banker.forEach(function(deg,bi){ if(S6) return kanal6(bi,deg*Math.PI/180,xH,ay,vpl,broer,broData,glas(lak('#b5392c',{r:.6}))); if(deg===0) return;"),
+ ("var side=V(0,-Math.sin(P0.a),Math.cos(P0.a)), hs=side", "var side=V(0,-Math.sin(P0.a),Math.cos(P0.a)).multiplyScalar(P0.fl), hs=side"),
+ ("e2v=V(0,-Math.sin(P0.a),Math.cos(P0.a));", "e2v=V(0,-Math.sin(P0.a),Math.cos(P0.a)).multiplyScalar(P0.fl);"),
+ ("var rim=new THREE.Mesh(rund(d.Rk*0.97,d.Lm*0.45),rimM); rim.position.set(d.xm+d.Lm*0.78,d.ay,0);", "var rim=new THREE.Mesh(T.cyl===6?okt6(1.012,0.995,d.Lm*0.45):rund(d.Rk*0.97,d.Lm*0.45),rimM); rim.position.set(d.xm+d.Lm*0.78,d.ay,0);"),
+ ("  /* returnerer [punkt, normal] i kompressorens koordinater */", "  /* returnerer [punkt, normal] i kompressorens koordinater */\n  if(komp.userData.T.cyl===6) return til6(a[0],d.ay);"),
+ ("    else if(a[0]==='22'){", "    else if(a[0]==='16'&&T.cyl===6){ /* føleren er modelleret i model6 */ }\n    else if(a[0]==='22'&&T.cyl===6){   /* sikkerhedsventilen sidder inde i et støbt øje og lukkes af en stor sekskant (KP-130-11) */\n      del3(new THREE.CylinderGeometry(0.0175,0.0185,0.062,40),M.gron,-0.031); del3(new THREE.CylinderGeometry(0.0173,0.0173,0.0056,6),PST,0.0028); del3(new THREE.CylinderGeometry(0.0145,0.0173,0.0014,6),PST,0.0063); }\n    else if(T.cyl===6&&PROP[a[4]]){   /* KP-130-11: propperne har høj sekskant og sidder i et støbt øje */\n      var r6=PROP[a[4]], h6=a[0]==='6'?0.0064:0.0115; if(a[0]!=='6') del3(new THREE.CylinderGeometry(r6*1.4,r6*1.55,0.006,32),M.gron,0.001);\n      del3(new THREE.CylinderGeometry(r6,r6,h6,6),PST,0.004+h6/2); del3(new THREE.CylinderGeometry(r6*0.82,r6,0.0015,6),PST,0.0047+h6); }\n    else if(a[0]==='22'){"),
+ ("ke=V(d.xm+d.Lm*0.62,d.ay+d.Rk*0.96*0.985+0.016,d.B*0.275+0.01);", "ke=T.cyl===6?V(0.085,d.ay+0.196,-0.1515):V(d.xm+d.Lm*0.62,d.ay+d.Rk*0.96*0.985+0.016,d.B*0.275+0.01);"),
+ ("var kc2=new THREE.CatmullRomCurve3([ks,", "var kc2=new THREE.CatmullRomCurve3(T.cyl===6?[ks,V(-0.275,d.ay+0.168,-0.096),V(-0.225,d.ay+0.168,-0.106),V(-0.09,d.ay+0.173,-0.108),V(0.030,d.ay+0.186,-0.122),V(0.072,d.ay+0.196,-0.164),ke]:[ks,"),
+ ("  if(ud.x<0){ ", "  if(ud.x<0||ud.z>0){ "),
+ ("top=Pc.y+0.17,", "top=Pc.y+(ud.z>0?0.25:0.17),"),
+ ("function roerUd(n){ return n==='SL'?V(1,0,0):V(-1,0,0); }", "function roerUd(n){ return n==='SL'?V(1,0,0):(komp.userData.T.cyl===6?V(0,0,1):V(-1,0,0)); }"),
+ ("    return {m:m,ende:e}; }\r\n", "    if(nr==='DL'&&roerUd(nr).z>0){   /* unionen mellem kobberrøret og manifoldens stålrør (360-billederne) */\n      var US=mat('#cfd6db',{m:.85,r:.25}), up=pts[pts.lige]; [[0.0245,0.014,6,0.052],[0.0205,0.022,32,0.069],[0.0245,0.016,6,0.086]].forEach(function(q){ var n=new THREE.Mesh(new THREE.CylinderGeometry(q[0],q[0],q[1],q[2]),US); n.position.copy(up).add(V(0,q[3]-0.012,0)); n.castShadow=true; n.userData.del='tilsl:DL'; par.add(n); parts.push(n); }); }\n    return {m:m,ende:e}; }\n"),
+ ("side=V(0,-Math.sin(a),Math.cos(a)), xoff=(bi-(d.banker.length-1)/2)*0.02;", "S6=komp.userData.T.cyl===6, side=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(S6?FL6[bi]:1), xoff=S6?XO6[bi]:(bi-(d.banker.length-1)/2)*0.02;"),
+ ("V(cx+d.dx*0.9,d.ay,0).addScaledVector(u,d.Rk*0.5).add(hs),", "V(cx+d.dx*(S6?0.7:0.9),d.ay,0).addScaledVector(u,d.Rk*0.5).add(hs),"),
+ ("V(cx+d.dx*0.9,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs),", "V(cx+d.dx*(S6?0.7:0.9),d.ay,0).addScaledVector(u,g.vpl+(S6?0.024:0.03)).add(hs),"),
+ ("    if(bro) tv=tv.concat(", "    if(S6){ var ts6=side.clone().multiplyScalar(-0.022); tv=[V(cx+d.dx*0.5,d.ay,0).addScaledVector(u,g.vpl+0.025).add(ts6),V(cx-d.dx*0.5,d.ay,0).addScaledVector(u,g.vpl+0.025).add(ts6)]; }\n    if(bro) tv=tv.concat("),
+ ("    e2.set(0,-Math.sin(p.a),Math.cos(p.a));", "    e2.set(0,-Math.sin(p.a),Math.cos(p.a)).multiplyScalar(p.fl);"),
+ ("var k=d.L/0.653, xoff=(bi-(nb-1)/2)*0.02,", "var k=d.L/0.653, xoff=nb>2?XO6[bi]:(bi-(nb-1)/2)*0.02,"),
+ ("new THREE.Vector3(d.x0+0.33*d.Lc,d.ay-0.55*d.Rk+ly,d.Rk*0.93);", "new THREE.Vector3(d.x0+SG.x*d.Lc,d.ay-SG.y*d.Rk+ly,d.Rk*(SG.z+0.005));"),
+ ("  oliepumpe:['Oliepumpe',", "  olievagt16:['Olieovervågning (nr. 16)','Sort føler med kabel i «TOP»-lommen på pumpedækslet. Den ses på 360-billederne af den 6-cylindrede MT-kompressor. BITZER viser to muligheder i tilslutning 16: optisk olievagt OLC-K1 eller differenstrykvagten Delta-PII. Hvilken af dem der sidder på anlægget, kan ikke aflæses på billederne.'],\n  loefteoeje:['Løfteøje','Øjebolten, som kompressoren løftes i. Den sidder mellem det øverste topstykke og klemkassen (KP-130-11).'],\n  oliepumpe:['Oliepumpe',"),
+ ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
+]
+S6 += [
+ # dæmperne ligger mellem ramme og fod og ikke halvt inde i begge
+ ("  komp.position.y=RH;", "  komp.position.y=RH;\n  if(S6){ komp.position.y=RH+0.0208; parts.forEach(function(o){ if(o.userData.del==='ramme') o.position.y-=0.0208; else if(o.geometry===gummiG||o.geometry===skiveG) o.position.y-=0.0090; }); }"),
+ ("  if(d==='motorhus'||d==='typeskilt'||", "  if(d==='loefteoeje'||d==='tilsl:3'||d==='tilsl:23'||d==='motorhus'||d==='typeskilt'||"),
+ ("add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer');", "add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer'); if(S6) komp.userData.kab6.push(parts[parts.length-1]);"),
+ ("tilsl.kabler.visible=e<0.02;", "tilsl.kabler.visible=e<0.02; (komp.userData.kab6||[]).forEach(function(k){ k.visible=e<0.02; });"),
+ ("  hu=stencil(me,me.geometry,'h5');", "  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); return; }\n  hu=stencil(me,me.geometry,'h5');"),
+]
+for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))
+RET += [('6CTEU ' + a.strip()[:46].replace('\r\n', ' '), a, ny) for a, ny in S6]
 
 def ret(fil):
     b = pathlib.Path(fil).read_bytes(); n = 0
