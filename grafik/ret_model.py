@@ -149,6 +149,12 @@ S6 = [
  ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
 ]
 S6 += [
+ ("  var sug=gas.veje[2*b].slice(); sug.push(", "  var sug=gas.veje[2*b].slice(); if(komp.userData.T.cyl===6) [7,6,5].forEach(function(q){ var w=sug.length-q; sug[w]=sug[w].clone(); sug[w].y=d.ay+d.Rk*0.448; });   /* luftspalten mellem rotor og stator */\n  sug.push("),
+ # «Følg pakken»: stationerne følger de rigtige steder (alle typer); på 6CTEU går pakken gennem den lodrette bank og ud i trykkammeret
+ ("  pakke.stS=[cs[3],cs[6],cs[10],cs[cs.length-1]];              /* SL, motoren, krumtaphuset, sugekammeret */", "  var nS=cs.length; pakke.stS=[0,cs[nS-8],(cs[nS-5]+cs[nS-4])/2,cs[nS-1]];   /* SL, motorens ende, inde i krumtaphuset, sugekammeret – talt bagfra, for rørets antal punkter skifter */"),
+ ("  var P0=anim.pistons[pi], b=P0.bank,", "  if(komp.userData.T.cyl===6) for(i=0;i<anim.pistons.length;i++) if(anim.pistons[i].bank===1&&!(anim.bankAf&&anim.bankAf[1])){ pi=i; break; }\n  var P0=anim.pistons[pi], b=P0.bank,"),
+ ("ud.unshift(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+0.03));", "ud.unshift(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+(komp.userData.T.cyl===6?0.025:0.03)).add(komp.userData.T.cyl===6?side.clone().multiplyScalar(-0.022):V(0,0,0)));"),
+ ("port2=base.clone().addScaledVector(P0.u,g.vpl+0.004);", "port2=base.clone().addScaledVector(P0.u,g.vpl+0.004); if(komp.userData.T.cyl===6) port2.addScaledVector(e2v,-0.016);"),
  # klemkassens indmad efter foto af en BITZER-klemkasse
  ("new THREE.BoxGeometry(w*0.62,0.01,d*0.5),mork); pl.position.set(cx-w*0.08,by,0);", "new THREE.BoxGeometry(w*0.62,0.01,T.cyl===6?0.096:d*0.5),mork), zc=T.cyl===6?-0.055:0; pl.position.set(cx-w*0.08,by,zc);"),
  ("sz=d*0.13, navne=", "sz=T.cyl===6?0.0215:d*0.13, navne="),

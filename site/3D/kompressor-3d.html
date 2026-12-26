@@ -1528,13 +1528,15 @@ function startPakke(){
   if(!komp||!gas) return; if(fokusBank!==null) fokus(false); if(!pakke.mesh||pakke.mesh.parent!==komp) bygPakke();
   /* vælg et stempel i en bank, der ikke er afkoblet af CRII */
   var pi=0; for(var i=0;i<anim.pistons.length;i++){ if(!(anim.bankAf&&anim.bankAf[anim.pistons[i].bank])){ pi=i; break; } }
+  if(komp.userData.T.cyl===6) for(i=0;i<anim.pistons.length;i++) if(anim.pistons[i].bank===1&&!(anim.bankAf&&anim.bankAf[1])){ pi=i; break; }
   var P0=anim.pistons[pi], b=P0.bank, g=komp.userData.geo, d=komp.userData.dim;
   var side=V(0,-Math.sin(P0.a),Math.cos(P0.a)).multiplyScalar(P0.fl), hs=side.clone().multiplyScalar(d.hulD*0.6);
-  var sug=gas.veje[2*b].slice(); sug.push(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+0.03).add(hs.clone().multiplyScalar(0.5)));
-  var ud=gas.veje[2*b+1].slice(1); ud.unshift(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+0.03));
+  var sug=gas.veje[2*b].slice(); if(komp.userData.T.cyl===6) [7,6,5].forEach(function(q){ var w=sug.length-q; sug[w]=sug[w].clone(); sug[w].y=d.ay+d.Rk*0.448; });   /* luftspalten mellem rotor og stator */
+  sug.push(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+0.03).add(hs.clone().multiplyScalar(0.5)));
+  var ud=gas.veje[2*b+1].slice(1); ud.unshift(V(P0.cx,d.ay,0).addScaledVector(P0.u,g.vpl+(komp.userData.T.cyl===6?0.025:0.03)).add(komp.userData.T.cyl===6?side.clone().multiplyScalar(-0.022):V(0,0,0)));
   var cs=polyline(sug), cu=polyline(ud);
   pakke.P0=P0; pakke.sug=sug; pakke.ud=ud; pakke.cs=cs; pakke.cu=cu;
-  pakke.stS=[cs[3],cs[6],cs[10],cs[cs.length-1]];              /* SL, motoren, krumtaphuset, sugekammeret */
+  var nS=cs.length; pakke.stS=[0,cs[nS-8],(cs[nS-5]+cs[nS-4])/2,cs[nS-1]];   /* SL, motorens ende, inde i krumtaphuset, sugekammeret – talt bagfra, for rørets antal punkter skifter */
   pakke.aktiv=true; pakke.st=0; pakke.s=0; pakke.hold=0; pakke.vent=false; pakke.fase='vej'; pakke.q=0; pakke.sporN=0; pakke.slut=0;
   pakke.gem={ront:rontgen,fart:document.getElementById('fart').value};
   if(!rontgen) saetRontgen(true); document.getElementById('rontBtn').setAttribute('aria-pressed','true');
@@ -1591,7 +1593,7 @@ function opdPakke(dt){
     if(P0.tA){ pakke.fase='ud'; pakke.q=0; pakkeStation(6); }
   }
   else if(pakke.fase==='ud'){
-    pakke.q=Math.min(1,pakke.q+dt*1.4); var cen2=base.clone().addScaledVector(P0.u,(P0.top+g.vpl)/2), port2=base.clone().addScaledVector(P0.u,g.vpl+0.004);
+    pakke.q=Math.min(1,pakke.q+dt*1.4); var cen2=base.clone().addScaledVector(P0.u,(P0.top+g.vpl)/2), port2=base.clone().addScaledVector(P0.u,g.vpl+0.004); if(komp.userData.T.cyl===6) port2.addScaledVector(e2v,-0.016);
     if(pakke.q<0.5) pos.copy(cen2).lerp(port2,pakke.q*2); else pos.copy(port2).lerp(pakke.ud[0],(pakke.q-0.5)*2);
     if(pakke.q>=1){ pakke.fase='tryk'; pakke.s=0; pakkeStation(7); }
   }
