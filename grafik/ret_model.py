@@ -149,8 +149,16 @@ S6 = [
  ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
 ]
 S6 += [
+ # klemkassens indmad efter foto af en BITZER-klemkasse
+ ("new THREE.BoxGeometry(w*0.62,0.01,d*0.5),mork); pl.position.set(cx-w*0.08,by,0);", "new THREE.BoxGeometry(w*0.62,0.01,T.cyl===6?0.096:d*0.5),mork), zc=T.cyl===6?-0.055:0; pl.position.set(cx-w*0.08,by,zc);"),
+ ("sz=d*0.13, navne=", "sz=T.cyl===6?0.0215:d*0.13, navne="),
+ ("z=(ri?1:-1)*sz;", "z=zc+(ri?1:-1)*sz;"),
+ ("  [['U','#7a4a24'],['V','#1d1d1d'],['W','#8e959b']].forEach(function(c,i){", "  [['U','#7a4a24'],['V','#1d1d1d'],['W','#8e959b']].forEach(function(c,i){ if(T.cyl===6) return;"),
+ ("pz=sz2*sz*0.45;", "pz=zc+sz2*sz*0.45;"),
+ ("okab.userData.del='ptc'; g.add(okab); parts.push(okab);", "okab.userData.del='ptc'; if(T.cyl===6) indmad6(g,cx,y0,by,pos,messing,ptcP); else { g.add(okab); parts.push(okab); }"),
+ ("  kabel:['Forsyningskabel',", "  pe:['Jordklemme (PE)','Den gul/grønne beskyttelsesleder er skruet fast med kabelsko på sin egen klemme. Den forbinder kompressorhuset med jord, så en isolationsfejl får beskyttelsen til at koble ud.'],\n  kabelindgang:['Kabelindgang','Kraftkablet går ind gennem en stor forskruning i en metalplade i kassens korte ende. De huller, der ikke bruges, er lukket med blindpropper, så kassen forbliver tæt. Antal og placering er skønnet efter et foto af en anden BITZER-klemkasse.'],\n  kabel:['Forsyningskabel',"),
  ("V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)", "S6?V(0.092,ay+0.040,0.156):V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),S6?V(0.104,ay+0.112,0.160):V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)"),
- ("cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); ctl.update(); } };", "cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); if(komp.userData.T.cyl===6){ ctl.target.set(0.119,d.H+0.045+ly,-0.05); cam.position.set(0.40,d.H+0.36+ly,0.74); } ctl.update(); } };"),
+ ("cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); ctl.update(); } };", "cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); if(komp.userData.T.cyl===6){ ctl.target.set(0.119,d.H-0.02+ly,-0.015); cam.position.set(0.30,d.H+0.50+ly,0.36); } ctl.update(); } };"),
  ("  /* rødt kabel fra krumtaphusvarmeren", "  if(S6){ ind6(spr.klem,[-0.0625,0.0300],ay,'x'); ind6(spr.klem,[-0.1106,0.0300],ay,'x'); }   /* olieføler og trykgasføler går ind i pumpeenden */\n  /* rødt kabel fra krumtaphusvarmeren"),
  # klemkassen som én høj kasse (KP-130-11 side 14) og serviceventil 11/12 i flugt med studsen
  ("  function kabelInd(xi){ ", "  var ind6nr=0; function kabelInd(xi){ if(S6) return ind6(spr.klem,[[0.0754,0.0431],[0.1033,0.0431],[0.0893,0.0632]][ind6nr++],ay,'z');\n    "),
@@ -163,8 +171,8 @@ S6 += [
  ("for(var gi=0;gi<7;gi++)", "for(var gi=0;T.cyl!==6&&gi<7;gi++)"),
  ("for(var gj=0;gj<4;gj++)", "for(var gj=0;T.cyl!==6&&gj<4;gj++)"),
  ("led.userData.del='modul'; hinge.add(led); parts.push(led);", "led.userData.del='modul'; if(T.cyl!==6){ hinge.add(led); parts.push(led); }"),
- ("(klemkasse|laag|modul|", "(klemkasse|laag|modul|modul6|"),
- ("  modul:['Kompressormodul CM-RC-01 (IQ)',", "  modul6:['Kompressormodul CM-RC-01 (IQ)','Modulet er vist inde i klemkassen, skruet op under låget; den nøjagtige plads er skønnet, for Bitzers måltegning (KP-130-11) viser kun den lukkede kasse. Det overvåger motor- og trykgastemperatur, højtrykspressostat og olietryk eller oliestand, styrer oliebehandlingsvarmeren og kapacitetsreguleringen og har en status-LED. Data kan læses via Modbus eller med BEST-softwaren via Bluetooth.'],\n  modul:['Kompressormodul CM-RC-01 (IQ)',"),
+ ("(klemkasse|laag|modul|", "(klemkasse|laag|modul|modul6|pe|kabelindgang|"),
+ ("  modul:['Kompressormodul CM-RC-01 (IQ)',", "  modul6:['Kompressormodul CM-RC-01 (IQ)','Modulet er vist i bunden af klemkassen, i den ende der vender væk fra kraftkablerne. Pladsen er skønnet efter et foto af en anden BITZER-klemkasse, for måltegningen (KP-130-11) viser kun den lukkede kasse. Det overvåger motor- og trykgastemperatur, højtrykspressostat og olietryk eller oliestand, styrer oliebehandlingsvarmeren og kapacitetsreguleringen og har en status-LED. Data kan læses via Modbus eller med BEST-softwaren via Bluetooth.'],\n  modul:['Kompressormodul CM-RC-01 (IQ)',"),
  ("    else if(/7\\/16-20 UNF/.test(a[4])){", "    else if(T.cyl===6&&(a[0]==='11'||a[0]==='12')) port6(del3,messing,PST);\n    else if(/7\\/16-20 UNF/.test(a[4])){"),
  ("ke=T.cyl===6?V(0.085,d.ay+0.196,-0.1515):", "ke=T.cyl===6?V(0.020,d.ay+0.207,-0.1106):"),
  ("V(-0.09,d.ay+0.173,-0.108),V(0.030,d.ay+0.186,-0.122),V(0.072,d.ay+0.196,-0.164),ke]", "V(-0.09,d.ay+0.173,-0.108),V(-0.035,d.ay+0.190,-0.1100),V(-0.005,d.ay+0.205,-0.1106),ke]"),
