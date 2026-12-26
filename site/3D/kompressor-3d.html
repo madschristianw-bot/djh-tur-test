@@ -344,6 +344,7 @@ var DELE={
   bro:['Stjernelask','På dette anlæg samler én lask Z, X og Y til stjernepunktet. Motoren er koblet i stjerne ved 400 V (motorkode 40S). Ved trekant ville laskene i stedet sidde lodret: U–Z, V–X og W–Y.'],
   kabel:['Forsyningskabel','Faserne L1, L2 og L3 fra motorværnet eller frekvensomformeren i el-tavlen. Arbejd aldrig i klemkassen, før anlægget er spændingsløst og sikret mod genindkobling.'],
   ptc:['Motorbeskyttelse (PTC)','PTC-følerne i viklingshovedet er ført til to små klemmer på klemrækken. Modulets orange PTC-kabel er sat på dem, så modulet stopper motoren, hvis viklingen bliver for varm.'],
+  modul6:['Kompressormodul CM-RC-01 (IQ)','Modulet er vist inde i klemkassen, skruet op under låget; den nøjagtige plads er skønnet, for Bitzers måltegning (KP-130-11) viser kun den lukkede kasse. Det overvåger motor- og trykgastemperatur, højtrykspressostat og olietryk eller oliestand, styrer oliebehandlingsvarmeren og kapacitetsreguleringen og har en status-LED. Data kan læses via Modbus eller med BEST-softwaren via Bluetooth.'],
   modul:['Kompressormodul CM-RC-01 (IQ)','Modulet sidder i et gråt modulhus (IP65), der er skruet oven på klemkassen. Langs siderne er der kabelgennemføringer til forsyning (115–230 V), højtrykspressostat, sensorer, oliebehandling og CRII, og på toppen en status-LED. Det overvåger motor- og trykgastemperatur, oliestand eller olietryk og styrer oliebehandlingsvarmeren og CRII. Data kan læses med BEST-appen via Bluetooth (KT-230/231).'],
   stempelring:['Stempelringe','To ringe i riller tæt under stempeltoppen tætner mod cylindervæggen, så gassen ikke slipper forbi stemplet (blow-by), og skraber olien ned.'],
   stempelbolt:['Stempelbolt','Hul stålbolt gennem stemplets boltnav og plejlstangens lilleende, holdt på plads af en låsering i hver side. Stemplet kan vippe om bolten, når plejlstangen svinger.'],
@@ -720,7 +721,7 @@ function hus6(T,c){ komp.userData.kab6=[]; var x0=c.x0, xm=c.xm, ay=c.ay, Lc=c.L
   (function(){ var so=mat('#1b1e21',{r:.5,klip:1}), y=ay+0.0758, D='olievagt16';
     function k(r1,r2,l,x,n,m){ add(komp,new THREE.CylinderGeometry(r1,r2,l,n).rotateZ(Math.PI/2),m,D,V(x0-x,y,0)); }
     k(0.0125,0.0125,0.008,0.0068,6,mat('#a9b3bb',{m:.8,r:.32,klip:1})); k(0.0105,0.0105,0.006,0.0135,24,so); k(0.0145,0.0145,0.034,0.033,28,so); k(0.0118,0.0145,0.004,0.052,28,so); k(0.0055,0.0065,0.010,0.058,16,so);
-    var kb=new THREE.CatmullRomCurve3([V(x0-0.060,y,0),V(x0-0.078,y+0.002,-0.012),V(x0-0.072,y+0.018,-0.060),V(x0-0.030,y+0.045,-0.106),V(x0+0.050,ay+0.150,-0.112),V(x0+0.13,ay+0.172,-0.103),V(x0+0.27,ay+0.180,-0.104),V(0.030,ay+0.192,-0.120),V(0.047,ay+0.196,-0.158),V(0.056,ay+0.196,-0.158),V(0.060,ay+0.196,-0.150)]);
+    var kb=new THREE.CatmullRomCurve3([V(x0-0.060,y,0),V(x0-0.078,y+0.002,-0.012),V(x0-0.072,y+0.018,-0.060),V(x0-0.030,y+0.045,-0.106),V(x0+0.050,ay+0.150,-0.112),V(x0+0.13,ay+0.172,-0.103),V(x0+0.27,ay+0.180,-0.104),V(-0.030,ay+0.192,-0.082),V(0.000,ay+0.205,-0.0640),V(0.020,ay+0.207,-0.0625)]);
     komp.userData.kab6.push(add(komp,new THREE.TubeGeometry(kb,90,0.0031,8,false),so,D)); })();
 
   /* støbte forhøjninger på huset: dæk under topstykkerne, skuldrene om motoren, sokkel til klemkassen */
@@ -811,6 +812,51 @@ function kanal6(bi,a,xH,ay,vpl,broer,broData,glasM6){ var u=V(0,Math.cos(a),Math
 var TIL6={'1':[46.5,152,0,[-1,0,0]],'2':[86.8,167,-40,[0,0,-1]],'3':[388,119,76,[0,.77,.64]],'22':[127.9,191,69,[0,1,0]],'23':[451.5,125.6,116,[0,0,1]],'5':[166.7,-30,137.5,[0,0,1]],'26':[166.7,-89.7,148.8,[0,0,1]],'10':[224.6,-118,148.8,[0,0,1]],
   '9':[166.7,-81,-137.5,[0,0,-1]],'6':[14.5,-123.3,0,[-1,0,0]],'11':[11.5,-75,4.6,[-1,0,0]],'12':[11.5,20,78,[-1,0,0]],'16':[0,75.8,0,[-1,0,0]]};
 function til6(nr,ay){ var q=TIL6[nr]; return [V(q[0]/1000-0.376,ay+q[1]/1000,q[2]/1000),V(q[3][0],q[3][1],q[3][2]).normalize()]; }
+/* klemkassen på 6CTEU, målt på KP-130-11 side 14: én høj, let konisk kasse med krave, seks skrueknaster og fladt låg. Højder regnes fra kassens bund (akslen + 177 mm) */
+var KAS6={y0:0.177,w:0.160,h:0.0825,d:0.299};
+function kasRand6(w,d,r){ var s=new THREE.Shape(), a=w/2, b=d/2; s.moveTo(-a+r,-b); s.lineTo(a-r,-b); s.absarc(a-r,-b+r,r,-Math.PI/2,0,false); s.lineTo(a,b-r); s.absarc(a-r,b-r,r,0,Math.PI/2,false); s.lineTo(-a+r,b); s.absarc(-a+r,b-r,r,Math.PI/2,Math.PI,false); s.lineTo(-a,-b+r); s.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5,false); return s; }
+function kasRoer6(w,d,r,t,y0,y1,b){ var s=kasRand6(w,d,r), h=new THREE.Path(kasRand6(w-2*t,d-2*t,Math.max(0.001,r-t)).getPoints(6).reverse()); s.holes.push(h); return opad6(s,y0,y1,b); }
+/* afstand fra midten til kassens yderside i højden y (siderne skråner lidt udad) */
+function kasUd6(y,led){ var q=y/0.071; return led==='x'?0.0798+0.0034*q:0.1495+0.0030*q; }
+function kasse6(g,hinge,cx,y0,hv){
+  var K=KAS6, sort=mat('#15181b',{r:.75}), st=mat('#a9b3bb',{m:.8,r:.32});
+  function ind(geo,m,x,y,z,del,par){ var o=new THREE.Mesh(geo,m); o.position.set(x,y,z); o.userData.del=del; o.castShadow=true; o.receiveShadow=true; (par||g).add(o); parts.push(o); return o; }
+  /* kassen: siderne skråner, bunden er tyk */
+  var gs=kasRoer6(K.w,K.d,0.012,0.004,0,0.0790,0); (function(){ var p=gs.attributes.position; for(var i=0;i<p.count;i++){ var q=p.getY(i)/0.071; p.setX(i,p.getX(i)*(1+0.0425*q)); p.setZ(i,p.getZ(i)*(1+0.0201*q)); } gs.computeVertexNormals(); })();
+  ind(gs,hv,cx,y0,0,'klemkasse'); ind(opad6(kasRand6(K.w-0.004,K.d-0.004,0.010),0,0.005,0),hv,cx,y0,0,'klemkasse');
+  /* krave og pakning mod låget */
+  ind(kasRoer6(0.1758,0.3137,0.010,0.0090,0.0780,0.0815,0.0008),hv,cx,y0,0,'klemkasse'); ind(kasRoer6(0.1725,0.3104,0.009,0.0070,0.0812,0.0838,0),mat('#5a6168',{r:.7}),cx,y0,0,'klemkasse');
+  /* skrueknaster under kraven og lågets skruer: fire hjørner og midt på de to lange kanter */
+  [-1,1].forEach(function(sx){ [-1,0,1].forEach(function(sz){ var x=sx*0.0822, z=sz*0.1510;
+    ind(rboks(0.0110,0.0085,sz?0.0110:0.0200,0.002),hv,cx+sx*0.0822,y0+0.0745,z,'klemkasse');
+    ind(new THREE.CylinderGeometry(0.0043,0.0043,0.0025,6),sort,cx+x-sx*0.0005,y0+0.0695,z,'klemkasse');
+    ind(new THREE.CylinderGeometry(0.0040,0.0040,0.0009,24),st,x-sx*0.0005,0.0108,z+K.d/2,'laag',hinge); ind(new THREE.CylinderGeometry(0.0021,0.0021,0.0003,6),sort,x-sx*0.0005,0.0114,z+K.d/2,'laag',hinge); }); });
+  /* kabelhuller: fire M16 i siden og en M25 og syv M16 i pumpeenden; de ubrugte er lukket med en blindprop */
+  function hul(x,y,z,r,n){ var grp=new THREE.Group(); grp.position.set(cx+x,y0+y,z); grp.quaternion.setFromUnitVectors(V(0,1,0),n); g.add(grp);
+    [[new THREE.TorusGeometry(r-0.0012,0.0012,8,36).rotateX(Math.PI/2),hv,0.0004],[new THREE.CylinderGeometry(r-0.0014,r-0.0014,0.0010,32),sort,0]].forEach(function(q){ var o=new THREE.Mesh(q[0],q[1]); o.position.y=q[2]; o.userData.del='klemkasse'; o.receiveShadow=true; grp.add(o); parts.push(o); }); }
+  [[-0.0576,0.0632],[-0.0297,0.0632],[-0.0436,0.0431],[-0.0157,0.0431]].forEach(function(q){ hul(q[0],q[1],kasUd6(q[1],'z'),0.0090,V(0,0,1)); });
+  [[-0.1106,0.0569,0.0133],[-0.0625,0.0569,0.0089],[0.0515,0.0569,0.0089],[0.0996,0.0569,0.0089],[-0.1106,0.0300,0.0089],[-0.0625,0.0300,0.0089],[0.0515,0.0300,0.0089],[0.0996,0.0300,0.0089]].forEach(function(q){ hul(-kasUd6(q[1],'x'),q[1],q[0],q[2],V(-1,0,0)); });
+  var pt=tekstPlan([{t:'M16x1,5',y:.5,s:.8,b:1}],0.027,0.0055,{f:'#4b5258',r:.6}); pt.position.set(cx-0.034,y0+0.0065,kasUd6(0.0065,'z')+0.0006); pt.userData.del='klemkasse'; g.add(pt); parts.push(pt);
+  /* IQ-modulet inde i kassen, skruet op under låget: sort printplade i hus med grønne klemrækker (Bitzers foto, KP-130-11 side 6). Pladsen i kassen er skønnet */
+  var mz=K.d*0.70; ind(rboks(0.118,0.012,0.128,0.002),mat('#1b1e22',{r:.55}),0,-0.007,mz,'modul6',hinge);
+  var gron=mat('#3f9b3a',{r:.55}), et=tekstPlan([{t:'BITZER',y:.3,s:.3,b:1,f:'#ffffff'},{t:'IQ MODULE  CM-RC-01',y:.7,s:.17,f:'#d5dadd'}],0.060,0.030,{bg:'#2b3035',r:.5});
+  et.rotation.x=Math.PI/2; et.position.set(0.012,-0.0134,mz-0.010); et.userData.del='modul6'; hinge.add(et); parts.push(et);
+  [[-0.048,-0.032,0.044],[-0.048,0.018,0.040]].forEach(function(q){ ind(new THREE.BoxGeometry(0.010,0.008,q[2]),gron,q[0],-0.0165,mz+q[1],'modul6',hinge); for(var i=0;i<8;i++) ind(new THREE.CylinderGeometry(0.0014,0.0014,0.0006,10),st,q[0],-0.0207,mz+q[1]+(i-3.5)*q[2]/8.6,'modul6',hinge); });
+  ind(new THREE.BoxGeometry(0.080,0.008,0.010),gron,0.006,-0.0165,mz+0.054,'modul6',hinge); for(var i=0;i<14;i++) ind(new THREE.CylinderGeometry(0.0014,0.0014,0.0006,10),st,0.006+(i-6.5)*0.0056,-0.0207,mz+0.054,'modul6',hinge);
+  ind(new THREE.CylinderGeometry(0.0022,0.0022,0.0012,12),new THREE.MeshStandardMaterial({color:'#2ecc71',emissive:'#2ecc71',emissiveIntensity:.9}),0.046,-0.0135,mz-0.052,'modul6',hinge);
+  /* logo på låget */
+  var lo=tekstPlan([{t:'BITZER',y:.5,s:.72,b:1}],0.075,0.022,{f:'#4d545a',r:.55}); lo.rotation.x=-Math.PI/2; lo.position.set(0,0.01065,K.d/2); lo.userData.del='laag'; hinge.add(lo); parts.push(lo);
+  /* fladt låg med en smal fals rundt i kanten; nulpunktet passer med hængslets placering */
+  var lg=opad6(kasRand6(0.1758,0.3137,0.010),-0.0047,0.0044,0.0012); return new THREE.Mesh(lg,hv); }
+/* forskruning i et af kassens huller; returnerer kablets sidste punkter */
+function ind6(par,h,ay,n){ var x=n==='z'?h[0]:0.119-kasUd6(h[1],'x'), z=n==='z'?kasUd6(h[1],'z'):h[0], y=ay+KAS6.y0+h[1], u=n==='z'?V(0,0,1):V(-1,0,0), gl=mat('#3b4248',{r:.55});
+  [[0.0092,0.0092,0.005,6,0.0025],[0.0066,0.0080,0.008,24,0.0090],[0.0044,0.0062,0.004,24,0.0148]].forEach(function(q){ var m=add(par,new THREE.CylinderGeometry(q[0],q[1],q[2],q[3]),gl,'klemkasse',V(x,y,z).addScaledVector(u,q[4])); m.quaternion.setFromUnitVectors(V(0,1,0),u); });
+  return n==='z'?[V(x,ay+0.170,z+0.024),V(x,y-0.010,z+0.030),V(x,y,z+0.015)]:[]; }
+/* serviceventil 11 og 12: ventilen sidder forsænket i en rund studs og flugter med studsens kant (752 mm, KP-130-11) */
+function port6(del3,messing,st){ var L=0.0115, pf=[[0,-0.002],[0.0124,-0.002],[0.0118,L-0.0018],[0.0100,L],[0.0082,L],[0.0080,L-0.0070],[0,L-0.0070]].map(function(q){ return new THREE.Vector2(q[0],q[1]); });
+  var lp=new THREE.LatheGeometry(pf,40); del3(lp,M.gron,0);
+  var np=[[0,L-0.0070],[0.0054,L-0.0070]]; for(var i=0;i<5;i++){ np.push([0.0049,L-0.0062+i*0.0012],[0.0055,L-0.0056+i*0.0012]); } np.push([0.0046,L-0.0001],[0.0024,L-0.0001],[0.0022,L-0.0030],[0,L-0.0030]);
+  del3(new THREE.LatheGeometry(np.map(function(q){ return new THREE.Vector2(q[0],q[1]); }),28),st,0); del3(new THREE.CylinderGeometry(0.0007,0.0007,0.0022,10),messing,L-0.0020); }
 function byg(navn){
   if(typeof pakke!=='undefined'&&pakke.aktiv) stopPakke();
   if(komp){ S.remove(komp); komp.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
@@ -1254,10 +1300,12 @@ function byg(navn){
   bygOlie(T,Lc,x0,ay,Rk,cxs,rc);
   /* klemkasse */
   spr.klem=new THREE.Group(); spr.motor.add(spr.klem);
-  var kk=S6?bygKlemkasse(spr.klem,0.119,ay+0.174,0.166,0.0535,0.303,T):bygKlemkasse(spr.klem,xm+Lm*0.55,ay+mRk*0.985,Lm*0.55,Math.max(0.06,H-ay-mRk*0.985),B*0.55,T);
+  var kk=S6?bygKlemkasse(spr.klem,0.119,ay+KAS6.y0,KAS6.w,KAS6.h,KAS6.d,T):bygKlemkasse(spr.klem,xm+Lm*0.55,ay+mRk*0.985,Lm*0.55,Math.max(0.06,H-ay-mRk*0.985),B*0.55,T);
+  if(S6){ ind6(spr.klem,[-0.0625,0.0300],ay,'x'); ind6(spr.klem,[-0.1106,0.0300],ay,'x'); }   /* olieføler og trykgasføler går ind i pumpeenden */
   /* rødt kabel fra krumtaphusvarmeren under huset og op til klemkassen (synligt på racket) */
   var KAB=mat('#1b1e21',{r:.55,klip:1});
-  function kabelInd(xi){ var e=S6?V(xm+Lm*xi,ay+0.190,0.1575):V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);
+  var ind6nr=0; function kabelInd(xi){ if(S6) return ind6(spr.klem,[[0.0754,0.0431],[0.1033,0.0431],[0.0893,0.0632]][ind6nr++],ay,'z');
+    var e=S6?V(xm+Lm*xi,ay+0.190,0.1575):V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);
     var fs=add(spr.klem,new THREE.CylinderGeometry(0.0055,0.0065,0.01,12).rotateX(Math.PI/2),mat('#4a5157',{r:.55}),'klemkasse',e.clone().add(V(0,0,-0.002)));
     return e.clone().add(V(0,0,0.004)); }
   /* krumtaphusvarmer i tilslutning 10 (lommen ved skueglasset, BITZER KP-130): sekskantet indskruning, sort hoved med kabelforskruning */
@@ -1265,7 +1313,7 @@ function byg(navn){
   add(komp,new THREE.CylinderGeometry(0.0095,0.0095,0.005,6).rotateX(Math.PI/2),stV,'varmer',V(vx,vyb+0.012,vz+0.0025));
   add(komp,new THREE.CylinderGeometry(0.0085,0.0085,0.016,20).rotateX(Math.PI/2),mat('#2a3540',{r:.7,klip:1}),'varmer',V(vx,vyb+0.012,vz+0.013));
   add(komp,new THREE.CylinderGeometry(0.0045,0.0055,0.008,12).rotateX(Math.PI/2),mat('#3b4148',{r:.6,klip:1}),'varmer',V(vx,vyb+0.012,vz+0.025));
-  var kc=new THREE.CatmullRomCurve3([V(vx,vyb+0.012,vz+0.029),V(vx+0.015,vyb+0.004,vz+0.045),V(xm+0.04,ay-Rk*0.55,Rk*1.06),V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86),kabelInd(0.36)]);
+  var kc=new THREE.CatmullRomCurve3([V(vx,vyb+0.012,vz+0.029),V(vx+0.015,vyb+0.004,vz+0.045),V(xm+0.04,ay-Rk*0.55,Rk*1.06),S6?V(0.092,ay+0.040,0.156):V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),S6?V(0.104,ay+0.112,0.160):V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)].concat(kabelInd(0.36)));
   add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer'); if(S6) komp.userData.kab6.push(parts[parts.length-1]);
   /* olieovervågning OLM-IQ på skueglasset (alle ECOLINE+ med IQ-modul, BITZERs produktfoto): aluminiumshus med sort kabel til klemkassen */
   if(T.cyl===6){ (function(){ var qy=ay-SG.y*Rk, qx=x0+SG.x*Lc, zF=Rk*SG.z, dz=0.036,
@@ -1287,8 +1335,8 @@ function byg(navn){
     /* mærkningen på oversiden */
     var mk=tekstPlan([{t:'COM2-230',y:.2,s:.24},{t:'DEKA',y:.52,s:.40,b:1},{t:'controls · PS 130 bar',y:.85,s:.2}],0.044,0.015,{klip:1}); mk.rotation.x=-Math.PI/2; mk.position.set(qx-0.014,qy+0.0264,zF+0.0218); mk.userData.del=D; komp.add(mk); parts.push(mk);
     /* ledninger: samlet bundt op til klemkassen */
-    slange([[-0.043,-0.012,0.050],[-0.056,-0.020,0.050],[-0.056,-0.062,0.048],[-0.030,-0.078,0.046],[0.012,-0.072,0.050],[0.040,-0.045,0.045],V(xm+0.045,ay-Rk*0.1,Rk*1.05),V(xm+Lm*0.37,ay+Rk*0.55,Rk*1.0),V(xm+Lm*0.44,ay+Rk*0.78,Rk*0.84),kabelInd(0.44)],0.0026,KAB);
-    slange([[-0.043,-0.034,0.050],[-0.050,-0.042,0.050],[-0.040,-0.070,0.050],[-0.010,-0.080,0.052],[0.018,-0.070,0.055],[0.043,-0.040,0.049],V(xm+0.050,ay-Rk*0.1,Rk*1.07),V(xm+Lm*0.38,ay+Rk*0.55,Rk*1.02),V(xm+Lm*0.45,ay+Rk*0.78,Rk*0.86),kabelInd(0.44)],0.0026,KAB);
+    slange([[-0.043,-0.012,0.050],[-0.056,-0.020,0.050],[-0.056,-0.062,0.048],[-0.030,-0.078,0.046],[0.012,-0.072,0.050],[0.040,-0.045,0.045],V(xm+0.045,ay-Rk*0.1,Rk*1.05),V(0.108,ay+0.080,0.158),V(0.113,ay+0.118,0.163)].concat(kabelInd(0.44)),0.0026,KAB);
+    slange([[-0.043,-0.034,0.050],[-0.050,-0.042,0.050],[-0.040,-0.070,0.050],[-0.010,-0.080,0.052],[0.018,-0.070,0.055],[0.043,-0.040,0.049],V(xm+0.050,ay-Rk*0.1,Rk*1.07),V(0.114,ay+0.080,0.161),V(0.120,ay+0.118,0.166)].concat(kabelInd(0.44)),0.0026,KAB);
     /* olietilgang på siden: vinkel og slange fra den fælles oliemanifold (V-114); slangen er vist afbrudt */
     add(komp,new THREE.CylinderGeometry(0.0075,0.0075,0.010,6).rotateZ(Math.PI/2),staal,D,V(qx+0.027,qy-0.020,zF+0.018));
     slange([[0.030,-0.020,0.018],[0.046,-0.019,0.020],[0.060,-0.010,0.024]],0.0048,staal);
@@ -1780,16 +1828,16 @@ function bygKlemkasse(par,cx,y0,w,h,d,T){
   var hv=lak('#25292d',{r:.5,cc:.25,bump:0.001,klip:0}), mork=   /* sort klemkasse med IQ-modul (BITZERs produktfoto) */mat('#2a3540',{r:.7}), messing=mat('#c9a43a',{m:.7,r:.3}), kob=mat('#c47a3a',{m:.6,r:.35});
   var t=0.006;
   [[w,t,d,0,t/2,0],[w,h,t,0,h/2,-d/2],[w,h,t,0,h/2,d/2],[t,h,d,-w/2,h/2,0],[t,h,d,w/2,h/2,0]].forEach(function(b){
-    var m=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),hv); m.position.set(cx+b[3],y0+b[4],b[5]); m.userData.del='klemkasse'; m.castShadow=true; m.receiveShadow=true; g.add(m); parts.push(m); });
+    if(T.cyl===6) return; var m=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),hv); m.position.set(cx+b[3],y0+b[4],b[5]); m.userData.del='klemkasse'; m.castShadow=true; m.receiveShadow=true; g.add(m); parts.push(m); });
   /* en mørk pakning i kanten, hvor låget/modulet slutter tæt */
   var pakM=mat('#5a6168',{r:.7});
-  [[w+t*2,0.003,t*1.6,0,-d/2],[w+t*2,0.003,t*1.6,0,d/2],[t*1.6,0.003,d,-w/2,0],[t*1.6,0.003,d,w/2,0]].forEach(function(b){ var pk=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),pakM); pk.position.set(cx+b[3],y0+h+0.0012,b[4]); pk.userData.del='klemkasse'; g.add(pk); parts.push(pk); });
+  [[w+t*2,0.003,t*1.6,0,-d/2],[w+t*2,0.003,t*1.6,0,d/2],[t*1.6,0.003,d,-w/2,0],[t*1.6,0.003,d,w/2,0]].forEach(function(b){ if(T.cyl===6) return; var pk=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),pakM); pk.position.set(cx+b[3],y0+h+0.0012,b[4]); pk.userData.del='klemkasse'; g.add(pk); parts.push(pk); });
   /* låget hængslet i bagkanten */
   var hinge=new THREE.Group(); hinge.position.set(cx,y0+h,-d/2); g.add(hinge);
-  var laag=new THREE.Mesh(rboks(w+0.01,0.012,d+0.01,0.005),hv); laag.position.set(0,0.006,d/2); laag.userData.del='laag'; laag.castShadow=true; hinge.add(laag); parts.push(laag);
+  var laag=T.cyl===6?kasse6(g,hinge,cx,y0,hv):new THREE.Mesh(rboks(w+0.01,0.012,d+0.01,0.005),hv); laag.position.set(0,0.006,d/2); laag.userData.del='laag'; laag.castShadow=true; hinge.add(laag); parts.push(laag);
   /* typeskilt på modulet: BITZER · IQ MODULE CM-RC-01 */
   var logo=tekstPlan([{t:'BITZER',y:.36,s:.36,b:1,f:'#ffffff'},{t:'IQ MODULE · CM-RC-01',y:.74,s:.15,f:'#d9efe9'}],w*0.5,d*0.26,{bg:'#34393e',r:.45});
-  logo.rotation.x=-Math.PI/2; logo.position.set(-w*0.08,0.0125+Math.min(0.05,h*0.55)+0.0006,d/2+d*0.06); logo.userData.del='modul'; hinge.add(logo); parts.push(logo);
+  logo.rotation.x=-Math.PI/2; logo.position.set(-w*0.08,0.0125+Math.min(0.05,h*0.55)+0.0006,d/2+d*0.06); logo.userData.del='modul'; if(T.cyl!==6){ hinge.add(logo); parts.push(logo); }
   /* klemrække: plade med 6 klemmer i to rækker */
   var by=y0+0.012, pl=new THREE.Mesh(new THREE.BoxGeometry(w*0.62,0.01,d*0.5),mork); pl.position.set(cx-w*0.08,by,0); pl.userData.del='klemme'; g.add(pl); parts.push(pl);
   var sx=w*0.17, sz=d*0.13, navne=[['U','V','W'],['Z','X','Y']], pos={};   /* Bitzers mærkning for 40S-motorer (KT-420): U V W og X Y Z */
@@ -1816,7 +1864,7 @@ function bygKlemkasse(par,cx,y0,w,h,d,T){
   var oc=new THREE.CatmullRomCurve3([ptcP[0],V(ptcP[0].x+0.01,by+h*0.6,0),V(ptcP[0].x+0.012,y0+h-0.004,0)]);
   var okab=new THREE.Mesh(new THREE.TubeGeometry(oc,16,0.0025,6,false),mat('#e8792a',{r:.6})); okab.userData.del='ptc'; g.add(okab); parts.push(okab);
   /* CM-RC-01: modulhuset (IP65) er skruet oven på klemkassen som låg – kabelgennemføringer langs siderne og en status-LED på toppen (KT-230/231) */
-  var mh=Math.min(0.05,h*0.55), modM=mat('#1f2327',{r:.6,m:.1}), mod=new THREE.Mesh(rboks(w*0.96,mh,d*0.96,0.006),modM); mod.position.set(0,0.012+mh/2,d/2); mod.userData.del='modul'; mod.castShadow=true; hinge.add(mod); parts.push(mod);
+  var mh=Math.min(0.05,h*0.55), modM=mat('#1f2327',{r:.6,m:.1}), mod=new THREE.Mesh(rboks(w*0.96,mh,d*0.96,0.006),modM); mod.position.set(0,0.012+mh/2,d/2); mod.userData.del='modul'; mod.castShadow=true; if(T.cyl!==6){ hinge.add(mod); parts.push(mod); }
   var gl=mat('#4a5157',{r:.55});
   var kabM=mat('#16191c',{r:.55});
   function forskruning(gr,pos,akse,kabel){ var fg=new THREE.Group(); fg.position.copy(pos);
@@ -1826,10 +1874,10 @@ function bygKlemkasse(par,cx,y0,w,h,d,T){
     var ri=new THREE.Mesh(new THREE.TorusGeometry(gr*0.78,gr*0.16,6,18),gl); ri.rotation.x=Math.PI/2; ri.position.y=0.012; fg.add(ri);   /* afrundet kant */
     if(kabel){ var kb=new THREE.Mesh(new THREE.CylinderGeometry(gr*0.55,gr*0.55,0.018,12),kabM); kb.position.y=0.02; fg.add(kb); }
     fg.traverse(function(o){ if(o.isMesh){ o.userData.del='modul'; o.castShadow=true; parts.push(o); } }); hinge.add(fg); }
-  for(var gi=0;gi<7;gi++){ var gx=-w*0.38+gi*w*0.125, gr=gi===0?0.0075:(gi<4?0.006:0.0045);
+  for(var gi=0;T.cyl!==6&&gi<7;gi++){ var gx=-w*0.38+gi*w*0.125, gr=gi===0?0.0075:(gi<4?0.006:0.0045);
     forskruning(gr,V(gx,0.012+mh*0.45,d/2+d*0.48),'z',gi<3); }
-  for(var gj=0;gj<4;gj++) forskruning(0.0055,V(w*0.48,0.012+mh*0.45,d/2+(gj-1.5)*d*0.2),'x',gj===1);
-  var led=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.002,12),new THREE.MeshStandardMaterial({color:'#2ecc71',emissive:'#2ecc71',emissiveIntensity:.9})); led.position.set(w*0.3,0.012+mh+0.001,d/2-d*0.25); led.userData.del='modul'; hinge.add(led); parts.push(led);
+  for(var gj=0;T.cyl!==6&&gj<4;gj++) forskruning(0.0055,V(w*0.48,0.012+mh*0.45,d/2+(gj-1.5)*d*0.2),'x',gj===1);
+  var led=new THREE.Mesh(new THREE.CylinderGeometry(0.004,0.004,0.002,12),new THREE.MeshStandardMaterial({color:'#2ecc71',emissive:'#2ecc71',emissiveIntensity:.9})); led.position.set(w*0.3,0.012+mh+0.001,d/2-d*0.25); led.userData.del='modul'; if(T.cyl!==6){ hinge.add(led); parts.push(led); }
   klem={g:g,hinge:hinge,broY:broY,broD:broD,pos:pos,d:d};
   saetKobling(kobling,true);
   /* navne på klemmerne (vises, når kassen er åben) */
@@ -1898,6 +1946,7 @@ function bygTilsl(T,f,spr){
       del3(new THREE.CylinderGeometry(0.0125,0.0125,0.007,6),PST,0.0035); del3(new THREE.CylinderGeometry(0.0085,0.0095,0.022,24),messing,0.018);
       del3(new THREE.CylinderGeometry(0.0072,0.0072,0.012,6),messing,0.035); del3(new THREE.CylinderGeometry(0.0062,0.0072,0.006,24),mat('#c0262d',{r:.5,klip:1}),0.044);
       var ud=del3(new THREE.CylinderGeometry(0.0045,0.0045,0.012,16).rotateZ(Math.PI/2),messing,0.016); ud.position.add(V(0,0,0)); }   /* afblæsningsåbning */
+    else if(T.cyl===6&&(a[0]==='11'||a[0]==='12')) port6(del3,messing,PST);
     else if(/7\/16-20 UNF/.test(a[4])){   /* serviceventil (Schrader) med messinghætte – til differenstrykspressostat */
       del3(new THREE.CylinderGeometry(0.0085,0.0085,0.006,6),PST,0.003); del3(new THREE.CylinderGeometry(0.0055,0.0055,0.008,16),PST,0.01);
       del3(new THREE.CylinderGeometry(0.0062,0.0065,0.009,6),messing,0.0185); }
@@ -1946,8 +1995,8 @@ function bygTilsl(T,f,spr){
     var sf=new THREE.Mesh(new THREE.CylinderGeometry(0.0045,0.0045,0.018,12),mat('#a9b3bb',{m:.8,r:.3})); sf.position.copy(p2).addScaledVector(n2,0.009); sf.quaternion.copy(q2);
     var st=new THREE.Mesh(rboks(0.016,0.022,0.016,0.003),SORT); st.position.copy(p2).addScaledVector(n2,0.028); st.quaternion.copy(q2);
     [sf,st].forEach(function(m){ m.userData.del='trykgasfoeler'; m.castShadow=true; kabler.add(m); parts.push(m); });
-    var ks=p2.clone().addScaledVector(n2,0.04), ke=T.cyl===6?V(0.085,d.ay+0.196,-0.1515):V(d.xm+d.Lm*0.62,d.ay+d.Rk*0.96*0.985+0.016,d.B*0.275+0.01);
-    var kc2=new THREE.CatmullRomCurve3(T.cyl===6?[ks,V(-0.275,d.ay+0.168,-0.096),V(-0.225,d.ay+0.168,-0.106),V(-0.09,d.ay+0.173,-0.108),V(0.030,d.ay+0.186,-0.122),V(0.072,d.ay+0.196,-0.164),ke]:[ks,ks.clone().addScaledVector(n2,0.03).add(V(0.02,0,0)),ks.clone().lerp(ke,0.5).add(V(0,0.04,0.03)),ke.clone().add(V(0,0,0.025)),ke]);
+    var ks=p2.clone().addScaledVector(n2,0.04), ke=T.cyl===6?V(0.020,d.ay+0.207,-0.1106):V(d.xm+d.Lm*0.62,d.ay+d.Rk*0.96*0.985+0.016,d.B*0.275+0.01);
+    var kc2=new THREE.CatmullRomCurve3(T.cyl===6?[ks,V(-0.275,d.ay+0.168,-0.096),V(-0.225,d.ay+0.168,-0.106),V(-0.09,d.ay+0.173,-0.108),V(-0.035,d.ay+0.190,-0.1100),V(-0.005,d.ay+0.205,-0.1106),ke]:[ks,ks.clone().addScaledVector(n2,0.03).add(V(0.02,0,0)),ks.clone().lerp(ke,0.5).add(V(0,0.04,0.03)),ke.clone().add(V(0,0,0.025)),ke]);
     var km2=new THREE.Mesh(new THREE.TubeGeometry(kc2,40,0.003,8,false),SORT); km2.userData.del='trykgasfoeler'; kabler.add(km2); parts.push(km2); }
   g.visible=true; komp.add(g); tilsl={g:g,lbl:lbl,fam:fam,kabler:kabler};
 }
@@ -2384,7 +2433,7 @@ document.getElementById('motorBtn').onclick=function(){
   var ly=komp.position.y; ctl.target.set(mo.mx,g.ay+ly,0); cam.position.set(mo.mx+0.18,g.ay+0.2+ly,0.4); ctl.update();
   if(!drejefelt) document.getElementById('feltBtn').click(); };
 document.getElementById('klemBtn').onclick=function(){ klemMaal=klemMaal?0:1; this.textContent=klemMaal?'Luk klemkassen':'Åbn klemkassen'; this.setAttribute('aria-pressed',String(!!klemMaal));
-  if(klemMaal){ var d=komp.userData.dim, ly=komp.position.y; ctl.target.set(d.xm+d.Lm*0.55,d.H*0.9+ly,0); cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); ctl.update(); } };
+  if(klemMaal){ var d=komp.userData.dim, ly=komp.position.y; ctl.target.set(d.xm+d.Lm*0.55,d.H*0.9+ly,0); cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); if(komp.userData.T.cyl===6){ ctl.target.set(0.119,d.H+0.045+ly,-0.05); cam.position.set(0.40,d.H+0.36+ly,0.74); } ctl.update(); } };
 document.getElementById('nulstil').onclick=function(){ if(fokusBank!==null) fokus(false); if(pakke.aktiv) stopPakke(); klemMaal=0; document.getElementById('klemBtn').textContent='Åbn klemkassen'; document.getElementById('klemBtn').setAttribute('aria-pressed','false'); document.getElementById('snit').value=0; document.getElementById('spr').value=0; saetSnit(); saetSpr(); kamera(); };
 
 function kamera(){ var d=komp.userData.dim; var ly=komp.position.y; ctl.target.set(0,d.H*0.4+ly*0.7,0); cam.position.set(d.L*1.2,d.H*1.6+ly,d.L*1.7); ctl.update(); }
@@ -2774,7 +2823,7 @@ function termoNoegle(o){ var d=o.userData.del||'', p=o;
   if(d==='loefteoeje'||d==='tilsl:3'||d==='tilsl:23'||d==='motorhus'||d==='typeskilt'||d==='vikling'||d==='statorkerne') return 'motor';
   if(d==='cylinderblok') return 'blok';
   if(d==='fod'||d==='ramme'||d==='daemper'||d==='menneske') return 'omg';
-  if(/^(klemkasse|laag|modul|klemme|kabel|bro|ptc)$/.test(d)) return 'klem';
+  if(/^(klemkasse|laag|modul|modul6|klemme|kabel|bro|ptc)$/.test(d)) return 'klem';
   if(/olie|skueglas|varmer/.test(d)) return 'olie';
   return 'kappe'; }
 function termoOpd(){

@@ -39,8 +39,8 @@ DEKA = """  if(T.cyl===6){ (function(){ var qy=ay-SG.y*Rk, qx=x0+SG.x*Lc, zF=Rk*
     /* mærkningen på oversiden */
     var mk=tekstPlan([{t:'COM2-230',y:.2,s:.24},{t:'DEKA',y:.52,s:.40,b:1},{t:'controls · PS 130 bar',y:.85,s:.2}],0.044,0.015,{klip:1}); mk.rotation.x=-Math.PI/2; mk.position.set(qx-0.014,qy+0.0264,zF+0.0218); mk.userData.del=D; komp.add(mk); parts.push(mk);
     /* ledninger: samlet bundt op til klemkassen */
-    slange([[-0.043,-0.012,0.050],[-0.056,-0.020,0.050],[-0.056,-0.062,0.048],[-0.030,-0.078,0.046],[0.012,-0.072,0.050],[0.040,-0.045,0.045],V(xm+0.045,ay-Rk*0.1,Rk*1.05),V(xm+Lm*0.37,ay+Rk*0.55,Rk*1.0),V(xm+Lm*0.44,ay+Rk*0.78,Rk*0.84),kabelInd(0.44)],0.0026,KAB);
-    slange([[-0.043,-0.034,0.050],[-0.050,-0.042,0.050],[-0.040,-0.070,0.050],[-0.010,-0.080,0.052],[0.018,-0.070,0.055],[0.043,-0.040,0.049],V(xm+0.050,ay-Rk*0.1,Rk*1.07),V(xm+Lm*0.38,ay+Rk*0.55,Rk*1.02),V(xm+Lm*0.45,ay+Rk*0.78,Rk*0.86),kabelInd(0.44)],0.0026,KAB);
+    slange([[-0.043,-0.012,0.050],[-0.056,-0.020,0.050],[-0.056,-0.062,0.048],[-0.030,-0.078,0.046],[0.012,-0.072,0.050],[0.040,-0.045,0.045],V(xm+0.045,ay-Rk*0.1,Rk*1.05),V(0.108,ay+0.080,0.158),V(0.113,ay+0.118,0.163)].concat(kabelInd(0.44)),0.0026,KAB);
+    slange([[-0.043,-0.034,0.050],[-0.050,-0.042,0.050],[-0.040,-0.070,0.050],[-0.010,-0.080,0.052],[0.018,-0.070,0.055],[0.043,-0.040,0.049],V(xm+0.050,ay-Rk*0.1,Rk*1.07),V(0.114,ay+0.080,0.161),V(0.120,ay+0.118,0.166)].concat(kabelInd(0.44)),0.0026,KAB);
     /* olietilgang på siden: vinkel og slange fra den fælles oliemanifold (V-114); slangen er vist afbrudt */
     add(komp,new THREE.CylinderGeometry(0.0075,0.0075,0.010,6).rotateZ(Math.PI/2),staal,D,V(qx+0.027,qy-0.020,zF+0.018));
     slange([[0.030,-0.020,0.018],[0.046,-0.019,0.020],[0.060,-0.010,0.024]],0.0048,staal);
@@ -107,7 +107,7 @@ S6 = [
  ("Lm*0.98,24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*0.46;", "Lm*(S6?0.90:0.98),24).rotateZ(Math.PI/2),aksel,'aksel',rot).position.x=xm+Lm*(S6?0.42:0.46);"),
  ("var kx=xm+Lm*0.55, ky=Rk*0.93;", "var kx=S6?0.119:xm+Lm*0.55, ky=S6?0.180:Rk*0.93;"),
  ("new THREE.CatmullRomCurve3([a0,V(a0.x+0.02,Rw+0.03,lz),V(kx,ky-0.01,lz*1.6),V(kx,ky+0.004,lz*1.6)]);", "new THREE.CatmullRomCurve3(S6?[a0,V(a0.x-0.030,Rw+0.021,lz),V(kx+0.040,0.1195,lz*1.2),V(kx+0.012,0.128,lz*1.4),V(kx,0.150,lz*1.5),V(kx,ky+0.004,lz*1.6)]:[a0,V(a0.x+0.02,Rw+0.03,lz),V(kx,ky-0.01,lz*1.6),V(kx,ky+0.004,lz*1.6)]);"),
- ("var kk=bygKlemkasse(spr.klem,", "var kk=S6?bygKlemkasse(spr.klem,0.119,ay+0.174,0.166,0.0535,0.303,T):bygKlemkasse(spr.klem,"),
+ ("var kk=bygKlemkasse(spr.klem,", "var kk=S6?bygKlemkasse(spr.klem,0.119,ay+KAS6.y0,KAS6.w,KAS6.h,KAS6.d,T):bygKlemkasse(spr.klem,"),
  ("var e=V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);", "var e=S6?V(xm+Lm*xi,ay+0.190,0.1575):V(xm+Lm*xi,ay+mRk*0.985+0.016,B*0.275+0.006);"),
  ("vx=x0+0.33*Lc+0.4*pwV, vyb=ay-0.73*Rk-0.012, vz=Rk*0.925,", "vx=S6?-0.1514:x0+0.33*Lc+0.4*pwV, vyb=(S6?ay-0.118:ay-0.73*Rk)-0.012, vz=Rk*SG.z,"),
  ("var vx=x0+0.33*Lc+0.4*(0.15*Rk/(0.353*0.4)), vlen=Rk*0.95;", "var vx=T.cyl===6?-0.1514:x0+0.33*Lc+0.4*(0.15*Rk/(0.353*0.4)), vlen=Rk*0.95;"),
@@ -149,6 +149,25 @@ S6 = [
  ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
 ]
 S6 += [
+ ("V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)", "S6?V(0.092,ay+0.040,0.156):V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),S6?V(0.104,ay+0.112,0.160):V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)"),
+ ("cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); ctl.update(); } };", "cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); if(komp.userData.T.cyl===6){ ctl.target.set(0.119,d.H+0.045+ly,-0.05); cam.position.set(0.40,d.H+0.36+ly,0.74); } ctl.update(); } };"),
+ ("  /* rødt kabel fra krumtaphusvarmeren", "  if(S6){ ind6(spr.klem,[-0.0625,0.0300],ay,'x'); ind6(spr.klem,[-0.1106,0.0300],ay,'x'); }   /* olieføler og trykgasføler går ind i pumpeenden */\n  /* rødt kabel fra krumtaphusvarmeren"),
+ # klemkassen som én høj kasse (KP-130-11 side 14) og serviceventil 11/12 i flugt med studsen
+ ("  function kabelInd(xi){ ", "  var ind6nr=0; function kabelInd(xi){ if(S6) return ind6(spr.klem,[[0.0754,0.0431],[0.1033,0.0431],[0.0893,0.0632]][ind6nr++],ay,'z');\n    "),
+ (",kabelInd(0.36)]);", "].concat(kabelInd(0.36)));"),
+ ("    var m=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),hv); m.position.set(cx+b[3]", "    if(T.cyl===6) return; var m=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),hv); m.position.set(cx+b[3]"),
+ ("var pk=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),pakM);", "if(T.cyl===6) return; var pk=new THREE.Mesh(new THREE.BoxGeometry(b[0],b[1],b[2]),pakM);"),
+ ("  var laag=new THREE.Mesh(rboks(w+0.01,0.012,d+0.01,0.005),hv);", "  var laag=T.cyl===6?kasse6(g,hinge,cx,y0,hv):new THREE.Mesh(rboks(w+0.01,0.012,d+0.01,0.005),hv);"),
+ ("logo.userData.del='modul'; hinge.add(logo); parts.push(logo);", "logo.userData.del='modul'; if(T.cyl!==6){ hinge.add(logo); parts.push(logo); }"),
+ ("mod.castShadow=true; hinge.add(mod); parts.push(mod);", "mod.castShadow=true; if(T.cyl!==6){ hinge.add(mod); parts.push(mod); }"),
+ ("for(var gi=0;gi<7;gi++)", "for(var gi=0;T.cyl!==6&&gi<7;gi++)"),
+ ("for(var gj=0;gj<4;gj++)", "for(var gj=0;T.cyl!==6&&gj<4;gj++)"),
+ ("led.userData.del='modul'; hinge.add(led); parts.push(led);", "led.userData.del='modul'; if(T.cyl!==6){ hinge.add(led); parts.push(led); }"),
+ ("(klemkasse|laag|modul|", "(klemkasse|laag|modul|modul6|"),
+ ("  modul:['Kompressormodul CM-RC-01 (IQ)',", "  modul6:['Kompressormodul CM-RC-01 (IQ)','Modulet er vist inde i klemkassen, skruet op under låget; den nøjagtige plads er skønnet, for Bitzers måltegning (KP-130-11) viser kun den lukkede kasse. Det overvåger motor- og trykgastemperatur, højtrykspressostat og olietryk eller oliestand, styrer oliebehandlingsvarmeren og kapacitetsreguleringen og har en status-LED. Data kan læses via Modbus eller med BEST-softwaren via Bluetooth.'],\n  modul:['Kompressormodul CM-RC-01 (IQ)',"),
+ ("    else if(/7\\/16-20 UNF/.test(a[4])){", "    else if(T.cyl===6&&(a[0]==='11'||a[0]==='12')) port6(del3,messing,PST);\n    else if(/7\\/16-20 UNF/.test(a[4])){"),
+ ("ke=T.cyl===6?V(0.085,d.ay+0.196,-0.1515):", "ke=T.cyl===6?V(0.020,d.ay+0.207,-0.1106):"),
+ ("V(-0.09,d.ay+0.173,-0.108),V(0.030,d.ay+0.186,-0.122),V(0.072,d.ay+0.196,-0.164),ke]", "V(-0.09,d.ay+0.173,-0.108),V(-0.035,d.ay+0.190,-0.1100),V(-0.005,d.ay+0.205,-0.1106),ke]"),
  # dæmperne ligger mellem ramme og fod og ikke halvt inde i begge
  ("  komp.position.y=RH;", "  komp.position.y=RH;\n  if(S6){ komp.position.y=RH+0.0208; parts.forEach(function(o){ if(o.userData.del==='ramme') o.position.y-=0.0208; else if(o.geometry===gummiG||o.geometry===skiveG) o.position.y-=0.0090; }); }"),
  ("  if(d==='motorhus'||d==='typeskilt'||", "  if(d==='loefteoeje'||d==='tilsl:3'||d==='tilsl:23'||d==='motorhus'||d==='typeskilt'||"),
