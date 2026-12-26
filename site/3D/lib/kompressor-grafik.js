@@ -155,7 +155,7 @@ function olieSnit(K,d){ var sump=null, ov=null; K.traverse(function(o){ if(o.isM
   [sump,ov].forEach(function(o){ saet(o.scale,'x',(xb-xa)/w); saet(o.position,'x',(xa+xb)/2); saet(o.material,'clippingPlanes',[snit]); o.material.needsUpdate=true; });
   var c=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({color:'#d08a22',roughness:.25,transparent:true,opacity:.93,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
   c.userData.del='olie'; c.userData.djhSnit=1; sump.parent.add(c); ekstra.push(c);
-  oliesnit=function(){ var z=snit.constant, H=h*sump.scale.y; c.visible=sump.visible&&snit.normal.z<-0.999&&Math.abs(z)<dyb/2; if(c.visible){ c.position.set((xa+xb)/2,sump.position.y+H/2,z-0.0002); c.scale.set(xb-xa,H,1); } }; }
+  oliesnit=function(){ var z=snit.constant, H=h*sump.scale.y, hv=sump.userData.halv||[dyb/2,dyb/2], y0=H*Math.max(0,(Math.abs(z)-hv[0])/(hv[1]-hv[0]||1)); c.visible=sump.visible&&snit.normal.z<-0.999&&Math.abs(z)<hv[1]&&y0<H; if(c.visible){ c.position.set((xa+xb)/2,sump.position.y+(y0+H)/2,z-0.0002); c.scale.set(xb-xa,H-y0,1); } }; }
 /* bløde normaler: støbte kasser har afrundede kanter i få flader. Flader, der mødes i en flad vinkel (under ca. 40°), får fælles normal,
    så rundingen ser glat ud, mens skarpe kanter bliver ved med at være skarpe. Selve formen (og dermed snittet) ændres ikke */
 function bloed(g){ if(g.index||g.userData.djhB) return; g.userData.djhB=1; var p=g.attributes.position, n=p.count, F=new Float32Array(n), a=new THREE.Vector3(), b=new THREE.Vector3(), c=new THREE.Vector3(), fn=[], kort={}, i, k;

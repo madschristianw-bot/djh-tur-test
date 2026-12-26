@@ -15,7 +15,7 @@ var gods6C={};
 function gods6(navn){ if(gods6C[navn]) return gods6C[navn]; var D=GODS6[navn], n=D.n;
   function b(t,T){ var q=atob(t), u=new Uint8Array(q.length); for(var i=0;i<q.length;i++) u[i]=q.charCodeAt(i); return new T(u.buffer); }
   var p=b(D.p,Int16Array), P=new Float32Array(n*3), U=new Float32Array(n*2), ix=b(D.i,D.b===4?Uint32Array:Uint16Array), i;
-  for(i=0;i<n;i++){ P[i*3]=p[i*3]*D.s+D.o[0]-0.376*(navn==='hoved'?0:1); P[i*3+1]=p[i*3+1]*D.s+D.o[1]; P[i*3+2]=p[i*3+2]*D.s+D.o[2]; U[i*2]=(P[i*3]+P[i*3+1]*0.7)*4; U[i*2+1]=(P[i*3+2]+P[i*3+1]*0.7)*4; }
+  for(i=0;i<n;i++){ P[i*3]=p[i*3]*D.s+D.o[0]-0.376*(/^(hoved|plejl|stempel)$/.test(navn)?0:1); P[i*3+1]=p[i*3+1]*D.s+D.o[1]; P[i*3+2]=p[i*3+2]*D.s+D.o[2]; U[i*2]=(P[i*3]+P[i*3+1]*0.7)*4; U[i*2+1]=(P[i*3+2]+P[i*3+1]*0.7)*4; }
   var A={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(b(D.d,Int8Array),3,true),uv:new THREE.BufferAttribute(U,2)};
   function g(I){ var q=new THREE.BufferGeometry(); Object.keys(A).forEach(function(k){ q.setAttribute(k,A[k]); }); q.setIndex(new THREE.BufferAttribute(I,1)); return q; }
   var o=0, L=D.g.map(function(m){ var q=g(ix.slice(o,o+m)); o+=m; return q; });
@@ -72,17 +72,17 @@ function hus6(T,c){ komp.userData.kab6=[]; komp.userData.kant6=[]; var x0=c.x0, 
   var kantM=mat(HVI,{r:.8,m:.04,klip:1,side:THREE.DoubleSide});
   /* krumtaphus: 35 mm forvæg, åbent mod motorrummet */
   var kh=gods(komp,'kappe',x0+Lc/2,['kappe','fod','trykbro']);
-  var kL=Lc-0.035, khI=hulrum(kh,okt6(ki,ki,kL),okt6(ki,ki,kL,1),HVI,V(0.0175,0,0));
-  function vaeg(s,x,par,skub){ var sh=new THREE.Shape(OKT6.map(function(q){ return new THREE.Vector2(-q.z*s,q.y*s); })), g=new THREE.ShapeGeometry(sh); g.rotateY(Math.PI/2); if(skub<0) g.rotateY(Math.PI);
-    var me=new THREE.Mesh(g,mat(HVI,{r:.8,m:.04,klip:1,side:THREE.DoubleSide})); me.position.x=x; me.receiveShadow=true; me.userData.indv=1; me.userData.del='kappe'; par.add(me); snitObj.push(me); return me; }
-  vaeg(ki,-kL/2+0.0008,khI,1);
+  /* hulrummet er også ét støbt net (gods6.py): afrundede hjørner, cylinderforinger, lejevæg, lejehus og kanalribber. Formen er skønnet. Fladerne vender ind mod luften, så '+' på dem tæller som et hulrum */
+  function indre(par,navn,dele){ var G=gods6(navn+'I'); dele.forEach(function(d,i){ var me=add(par,G.vis[i],mat(HVI,{r:.8,m:.04,klip:1}),d,V(0,ay,0)); if(!i){ me.userData.indv=1; snitObj.push(me); } });
+    var an=new THREE.Group(); an.position.set(0,ay,0); par.add(an); stencil(an,G.alle,'+'); }
+  indre(komp,'kappe',['kappe','cylinderblok','lejevaeg','pumpedaeksel']);
   /* motorhus og det koniske motordæksel (hult) */
   spr.motor=new THREE.Group(); komp.add(spr.motor); spr.ende=new THREE.Group(); spr.motor.add(spr.ende);
-  var Lh=xs-xm, mh=gods(spr.motor,'motor',xm+Lh/2,['motorhus','fod']); hulrum(mh,okt6(ki,ki,Lh),okt6(ki,ki,Lh,1),HVI,V(0,0,0));
+  var Lh=xs-xm, mh=gods(spr.motor,'motor',xm+Lh/2,['motorhus','fod']); indre(spr.motor,'motor',['motorhus']);
   function ring(par,s1,s2,x,mod,m,del){ var sh=new THREE.Shape(OKT6.map(function(q){ return new THREE.Vector2(q.z*s2,q.y*s2); })); sh.holes.push(new THREE.Path(OKT6.map(function(q){ return new THREE.Vector2(q.z*s1,q.y*s1); })));
     var me=new THREE.Mesh(new THREE.ShapeGeometry(sh).rotateY(mod>0?Math.PI/2:-Math.PI/2),m); me.position.set(x,ay,0); me.receiveShadow=true; me.userData.del=del; par.add(me); parts.push(me); return me; }
   var Ld=xe-xs, md=gods(spr.ende,'ende',xs+Ld/2,['motorhus']);
-  var LI=Ld-0.015, mi=hulrum(md,okt6(ki,ki*0.985,LI),okt6(ki,ki*0.985,LI,1),HVI,V(-0.0075,0,0)); vaeg(ki*0.985,LI/2-0.0006,mi,-1);
+  indre(spr.ende,'ende',['motorhus']);
   /* samlinger: smal fuge i pumpedækslet og ved motordækslet */
   [[komp,x0+0.0243],[spr.motor,xs-0.0004]].forEach(function(q){ add(q[0],okt6(1.0012,1.0012,0.0011),M.gronMork,q[0]===komp?'kappe':'motorhus',V(q[1],ay,0)); });
 
@@ -114,8 +114,8 @@ function hus6(T,c){ komp.userData.kab6=[]; komp.userData.kant6=[]; var x0=c.x0, 
     stoeb(spr.motor,prX6([[0.168,-0.090],[0.168,0.090],[0.174,0.090],[0.174,-0.090]],X(410),X(579),0.0015),'motorhus');
     var g=new THREE.CylinderGeometry(0.040,0.040,0.0625,40,1,true), h=new THREE.Mesh(g,indMat(HVI)); h.position.set(0.119,ay+0.1445,0); h.userData.del='motorhus'; h.userData.indv=1; spr.motor.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(0.040,0.040,0.0625,40),'h6'); })();
   /* løfteøje */
-  add(komp,new THREE.TorusGeometry(0.0203,0.0052,16,48),M.staal,'loefteoeje',P(377.5,180.5)); 
-  add(komp,new THREE.CylinderGeometry(0.0135,0.0165,0.011,6),M.staal,'loefteoeje',P(377.5,154.5)); add(komp,new THREE.CylinderGeometry(0.018,0.019,0.006,32),M.gron,'motorhus',P(377.5,149));
+  add(spr.motor,new THREE.TorusGeometry(0.0203,0.0052,16,48),M.staal,'loefteoeje',P(377.5,180.5)); 
+  add(spr.motor,new THREE.CylinderGeometry(0.0135,0.0165,0.011,6),M.staal,'loefteoeje',P(377.5,154.5)); add(spr.motor,new THREE.CylinderGeometry(0.018,0.019,0.006,32),M.gron,'motorhus',P(377.5,149));
 
   /* motordækslets skruer og SL-flangen */
   for(b=0;b<28;b++){ v=b/28*Math.PI*2; skrue6(spr.ende,V(xe,ay+Math.cos(v)*0.1205,Math.sin(v)*0.1205),V(1,0,0),0.0100,0.0064,'motorhus'); }
@@ -162,9 +162,6 @@ function kanal6(bi,a,xH,ay,vpl,broer,broData,glasM6){ var u=V(0,Math.cos(a),Math
   else { pk=[B(xc-0.066,vpl+0.024,0.029),B(xc-0.070,vpl+0.006,0.031),B(xc-0.075,0.136,0.032)]; var v0=Math.atan2(pk[2].z,pk[2].y-ay), x2=pk[2].x;
     for(var i=1;i<=5;i++){ var k=i/5, v=v0+(sg*0.29-v0)*k, R=0.1215; pk.push(V(x2+(xH-x2)*k,ay+Math.cos(v)*R,Math.sin(v)*R)); } pk.push(V(xH,ay+0.138,sg*0.022),V(xH,ay+0.150,sg*0.0128)); }
   var c=new THREE.CatmullRomCurve3(pk,false,'centripetal'), me=add(komp,new THREE.TubeGeometry(c,90,r,14,false),glasM6,'trykkanal'); kanalHul(me,c,r);
-  /* kanalens støbte ribbe på indersiden af væggen */
-  var rc=new THREE.CatmullRomCurve3((bi===1?pk.slice(3,5):pk.slice(3,pk.length-2)).map(function(q){ return q.clone(); }),false,'centripetal'), HV=mat('#e7e4dc',{r:.8,m:.04,klip:1}), rr=0.0135, rib=add(komp,new THREE.TubeGeometry(rc,40,rr,16,false),HV,'kappe'), lk=luk6(rib.geometry); stencil(rib,lk,'+');
-  lk.computeVertexNormals(); rib.geometry=lk;
   broData.push({bi:bi,pts:pk.map(function(q){ return q.clone(); }),own:pk.map(function(q,i){ return i===0?'B':'S'; }),mesh:me,r:r,seg:90}); broer[bi]=c; }
 /* tilslutningerne: [X, y over akslen, z, retning] i mm */
 var TIL6={'1':[46.5,152,0,[-1,0,0]],'2':[86.8,167,-40,[0,0,-1]],'3':[388,119,76,[0,.77,.64]],'22':[127.9,191,69,[0,1,0]],'23':[451.5,125.6,116,[0,0,1]],'5':[166.7,-30,137.5,[0,0,1]],'26':[166.7,-89.7,148.8,[0,0,1]],'10':[224.6,-118,148.8,[0,0,1]],

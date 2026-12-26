@@ -191,6 +191,29 @@ S6 += [
  ('''  if(d==='fod'||d==='ramme'||''', '''  if(d==='fod'&&komp.userData.T.cyl===6) return o.parent===komp?'kappe':'motor';\n  if(d==='fod'||d==='ramme'||'''),
  ("  hu=stencil(me,me.geometry,'h5');", "  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); return; }\n  hu=stencil(me,me.geometry,'h5');"),
 ]
+S6 += [
+ # indmaden som støbt net: de gamle klodser udelades på den 6-cylindrede
+ ("var hv=new THREE.Mesh(hg2,", "if(S6) return; var hv=new THREE.Mesh(hg2,"),
+ ("  function lavStempel(){\r\n", "  function net6(g,navn,m,d){ var me=new THREE.Mesh(gods6(navn).alle,m); me.userData.del=d; g.add(me); stencil(me,me.geometry,'h4').forEach(function(o){ o.renderOrder=1.92; }); return me; }\n  function lavStempel(){\n"),
+ ("    dh(new THREE.Mesh(new THREE.LatheGeometry(prof,48),MK.alu),'stempel');", "    if(S6) net6(g,'stempel',MK.alu,'stempel'); else {\n    dh(new THREE.Mesh(new THREE.LatheGeometry(prof,48),MK.alu),'stempel');"),
+ ("    dh(new THREE.Mesh(tg,MK.alu),'stempel');", "    dh(new THREE.Mesh(tg,MK.alu),'stempel'); }"),
+ ("    [-1,1].forEach(function(sx){ roer(pr,rn,nl,MK.alu,", "    if(!S6) [-1,1].forEach(function(sx){ roer(pr,rn,nl,MK.alu,"),
+ ("    ring(Re+0.0002,ro,0); ring(pr+0.0002,so,lr);", "    if(S6) net6(g,'plejl',AL,D); else {\n    ring(Re+0.0002,ro,0); ring(pr+0.0002,so,lr);"),
+ ("    kant.holes.push(hp); dh(new THREE.Mesh(plade(kant,w*0.86),AL));", "    kant.holes.push(hp); dh(new THREE.Mesh(plade(kant,w*0.86),AL)); }"),
+ ("var oh=del(g,new THREE.Mesh(new THREE.CylinderGeometry(0.0012", "if(!S6) var oh=del(g,new THREE.Mesh(new THREE.CylinderGeometry(0.0012"),
+ ("mat('#2a2f34',{r:.7,klip:1})),D); oh.position.y=lr+so+0.0001;", "mat('#2a2f34',{r:.7,klip:1})),D); if(oh) oh.position.y=lr+so+0.0001;"),
+ # tilslutning 3 og 23 sidder på motorhuset og følger det, når delene trækkes fra hinanden
+ ("m.castShadow=true; g.add(m); parts.push(m); });\r\n    var o=new THREE.Object3D(); o.position.copy(p).addScaledVector(n,0.03); g.add(o);", "m.castShadow=true; (T.cyl===6&&/^(3|23)$/.test(a[0])?spr.motor:g).add(m); parts.push(m); });\n    var o=new THREE.Object3D(); o.position.copy(p).addScaledVector(n,0.03); (T.cyl===6&&/^(3|23)$/.test(a[0])?spr.motor:g).add(o);"),
+ ("Væggen er kun ribber, så sugegassen kan strømme fra motoren ind i krumtaphuset mellem dem.'", "Væggen er kun ribber, så sugegassen kan strømme fra motoren ind i krumtaphuset mellem dem. Ribbernes form er skønnet: BITZERs måltegning viser kun ydersiden.'"),
+ # olien når ud til husets skrå sider (var en smal kasse)
+ ("function saetOlieNiveau(){\r\n  if(!olie) return;", "function saetOlieNiveau(){\n  if(!olie) return; if(komp.userData.T.cyl===6){ var h6=function(y){ return 0.0479+(y+0.1263)*1.254; }, y6=olie.yb-olie.ay, b6=h6(y6), t6=h6(y6+olie.h0*Math.max(0.05,olieNiveau)), p6=olie.sump.geometry.attributes.position;\n    for(var i6=0;i6<p6.count;i6++) p6.setZ(i6,(p6.getZ(i6)<0?-1:1)*(p6.getY(i6)>olie.h0/2?t6:b6)); p6.needsUpdate=true; olie.sump.geometry.computeVertexNormals(); olie.sump.geometry.computeBoundingSphere(); olie.sump.userData.halv=[b6,t6]; olie.ov.scale.z=t6*2/(olie.bred*0.985); }"),
+ # excenterakslen får affasede kanter
+ ("  function akseldel(r,xa,xb,del){ var me=new THREE.Mesh(new THREE.CylinderGeometry(r,r,xb-xa,36).rotateZ(Math.PI/2),AK);", "  function drej6(r,l,n){ var f=Math.min(0.0009,l*0.3), a=l/2; return new THREE.LatheGeometry([[0,-a],[r-f,-a],[r-f,-a],[r,-a+f],[r,-a+f],[r,a-f],[r,a-f],[r-f,a],[r-f,a],[0,a]].map(function(q){ return new THREE.Vector2(q[0],q[1]); }),n).rotateZ(-Math.PI/2); }\n  function akseldel(r,xa,xb,del){ var me=new THREE.Mesh(S6?drej6(r,xb-xa,72):new THREE.CylinderGeometry(r,r,xb-xa,36).rotateZ(Math.PI/2),AK);"),
+ ("var tap=new THREE.Mesh(new THREE.CylinderGeometry(Re,Re,bred,56).rotateZ(Math.PI/2),AK);", "var tap=new THREE.Mesh(S6?drej6(Re,bred,96):new THREE.CylinderGeometry(Re,Re,bred,56).rotateZ(Math.PI/2),AK);"),
+ ("    fast(add(komp,new THREE.LatheGeometry(hp,36)", "    if(!S6) fast(add(komp,new THREE.LatheGeometry(hp,36)"),
+ ("    var boss=add(komp,new THREE.LatheGeometry(bp,40).rotateZ(Math.PI/2),HV,'lejevaeg',V(lx,ay,0)); fast(boss);", "    if(!S6) fast(add(komp,new THREE.LatheGeometry(bp,40).rotateZ(Math.PI/2),HV,'lejevaeg',V(lx,ay,0)));"),
+ ("    [0,2*Math.PI/3,-2*Math.PI/3].forEach(function(ra){ var rib=", "    if(!S6) [0,2*Math.PI/3,-2*Math.PI/3].forEach(function(ra){ var rib="),
+]
 for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))
 RET += [('6CTEU ' + a.strip()[:46].replace('\r\n', ' '), a, ny) for a, ny in S6]
 
