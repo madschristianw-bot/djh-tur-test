@@ -143,6 +143,9 @@ def main():
     if gfx.exists() and k3.exists():
         (d3 / 'lib').mkdir(exist_ok=True)
         shutil.copy2(gfx, d3 / 'lib' / gfx.name)
+        import importlib.util
+        sp = importlib.util.spec_from_file_location('ret_model', HER / 'grafik' / 'ret_model.py'); rm = importlib.util.module_from_spec(sp); sp.loader.exec_module(rm)
+        rm.ret(k3)                                     # faglige rettelser inde i animationen
         t, m = k3.read_text(encoding='utf8'), '<script id="djh-skal-js">'
         if t.count(m) == 1 and gfx.name not in t:
             k3.write_text(t.replace(m, f'<script src="lib/{gfx.name}"></script>\n{m}'), encoding='utf8')

@@ -365,7 +365,7 @@ var DELE={
   oliepumpe:['Oliepumpe','Tandhjulspumpe for enden af excenterakslen (her på 6CTEU; Bitzers store huse har altid oliepumpe). Den suger olien gennem sien og trykker den ud i akslen. Oliedifferenstrykket måles med manometre på Schrader-ventilerne 11 (+) og 12 (−) og skal ligge mellem 1,4 og 3,5 bar; oliepumpens sugetryk mindst 0,4 bar (KB-130 §6.7). Er det for lavt: kontrollér overhedningen og kølemiddelfyldningen. Ved olieskift renses oliefilter og magnetpropper.'],
   skueglasolie:['Skueglas – oliestand (nr. 26)','Oliestanden skal ses fra bunden af skueglasset og op til højst midten (stregerne i modellen). Står den for lavt, er olien måske blevet i anlægget, fx i fordamperne, eller oliereturneringen virker ikke. Skummer olien, er den for kold. Kilde: KB-130 §6.7.1.'],
   magnet:['Permanente magneter (LSPM)','ECOLINE+-kompressorerne har en LSPM-motor (line start permanent magnet). Magneterne i rotoren sidder skiftevis N og S (4 poler), så rotoren efter starten kører i takt med drejefeltet (1500 omdr./min) uden slip og uden rotortab. Kortslutningsburet bruges kun til at starte. Bitzer kræver en hurtig overstrømsbeskyttelse, så magneterne ikke afmagnetiseres (KP-130-11).'],
-  crii:['CRII-kapacitetsregulator','Magnetspole med styrestempel på topstykket (Bitzer kalder systemet VARISTEP i brochuren og CRII i de tekniske dokumenter). Spolen uden strøm giver fuld last. Med strøm åbner CO₂-udgaven en intern bypass fra trykkammeret til sugekammeret, så banken pumper gassen rundt uden at komprimere den, og en kontraventil i ventilpladen holder gaskølerens tryk ude. (Til HFC lukker stemplet i stedet sugekanalen – «blocked suction».) IQ-modulet CM-RC-01 pulserer spolen, så kapaciteten kan reguleres næsten trinløst fra 100 % ned til ca. 10 % (KT-101, KP-130-11).'],
+  crii:['CRII-kapacitetsregulator','Magnetspole med styrestempel på topstykket (Bitzer kalder systemet VARISTEP i brochuren og CRII i de tekniske dokumenter). Spolen uden strøm giver fuld last. Med strøm åbner CO₂-udgaven en intern bypass fra trykkammeret til sugekammeret, så banken pumper gassen rundt uden at komprimere den, og en kontraventil i ventilpladen holder gaskølerens tryk ude. (Til HFC lukker stemplet i stedet sugekanalen – «blocked suction».) IQ-modulet CM-RC-01 pulserer spolen, så kapaciteten kan reguleres næsten trinløst fra 100 % ned til ca. 33 % på 6-cylindrede og ca. 10 % på 4-cylindrede kompressorer (KT-101, KT-230, KP-130-11).'],
   styrestempel:['CRII-styrestempel','Stempel i skillevæggen under magnetspolen. Ved fuld last dækker det bypassportene. Når spolen får strøm, løfter det sig, og portene mellem trykkammer og sugekammer åbnes – banken arbejder så i tomgang.'],
   kontraventil:['Kontraventil','Kontraventil i trykkammerets udløb (i ventilpladen ifølge Bitzer). Når banken er afkoblet, lukker den, så trykgassen fra de andre banker og gaskøleren ikke løber baglæns ind i det afkoblede topstykke.'],
   statorkerne:['Statorkerne','Statoren er bygget af tynde, isolerede jernplader (lameller) for at begrænse hvirvelstrømstab. I notgangene langs boringen ligger kobberviklingerne.'],
@@ -1281,7 +1281,7 @@ function opdPakke(dt){
   else if(pakke.fase==='vent_sug'){ if(P0.sA&&P0.s>0.3){ pakke.fase='sug'; pakkeStation(4); } }
   else if(pakke.fase==='sug'){
     var port=base.clone().addScaledVector(P0.u,g.vpl-0.002).addScaledVector(e2v,g.hulD*0.275).add(V(g.hulD*0.15,0,0)), cen=base.clone().addScaledVector(P0.u,(P0.top+g.vpl)/2);
-    var q=Math.max(0,Math.min(1,(0.72-P0.s)/0.72)), ee=1-Math.pow(1-q,2); pos.copy(pakke.sug[pakke.sug.length-1]).lerp(port,Math.min(1,q*4)).lerp(cen,ee);
+    var q=Math.max(0,Math.min(1,((komp.userData.vt?komp.userData.vt.s:0.72)-P0.s)/(komp.userData.vt?komp.userData.vt.s:0.72))), ee=1-Math.pow(1-q,2); pos.copy(pakke.sug[pakke.sug.length-1]).lerp(port,Math.min(1,q*4)).lerp(cen,ee);
     if(!P0.sA&&P0.op){ pakke.fase='komp'; pakkeStation(5); }
   }
   else if(pakke.fase==='komp'){
@@ -1984,9 +1984,9 @@ function animer(dt){
     p.ps.position.copy(pin); tmpU.copy(pist).sub(pin); p.ps.rotation.x=Math.atan2(tmpU.z,tmpU.y);
     /* takt: s = 0 i nederste og 1 i øverste dødpunkt */
     var s=(d-(g.lr-g.rc))/(2*g.rc), op=p.dPrev===undefined?true:d>=p.dPrev; p.dPrev=d;
-    var k, takt, tAaben=false, sAaben=false;
-    if(op){ if(s<0.82){ k=Math.pow(s/0.82,2.2); takt='Kompression – begge ventiler lukket'; } else { k=1; tAaben=true; takt='Udstødning – trykventilen er åben'; } }
-    else  { if(s>0.72){ k=Math.pow((s-0.72)/0.28,2.2); takt='Tilbageekspansion – restgassen udvider sig'; } else { k=0; sAaben=true; takt='Sugning – sugeventilen er åben'; } }
+    var k, takt, tAaben=false, sAaben=false, vt=komp.userData.vt||(komp.userData.vt=(function(){ var U=komp.userData.T, r=TAETHED[U.fn].tryk/TAETHED[U.fn].sug, c=1.5/U.slag; return U.cyl===6?{t:1-((1+c)/r-c),s:1-c*(r-1),r:r,c:c}:{t:0.82,s:0.72}; })());   /* t: trykventilen åbner, s: sugeventilen åbner (andel af slaget) */
+    if(op){ if(s<vt.t){ k=vt.r?((1+vt.c)/(1-s+vt.c)-1)/(vt.r-1):Math.pow(s/0.82,2.2); takt='Kompression – begge ventiler lukket'; } else { k=1; tAaben=true; takt='Udstødning – trykventilen er åben'; } }
+    else  { if(s>vt.s){ k=vt.r?Math.max(0,(vt.r*vt.c/(vt.c+1-s)-1)/(vt.r-1)):Math.pow((s-0.72)/0.28,2.2); takt='Tilbageekspansion – restgassen udvider sig'; } else { k=0; sAaben=true; takt='Sugning – sugeventilen er åben'; } }
     var afkoblet=anim.bankAf&&anim.bankAf[p.bank];
     /* CO₂-CRII: bypassen er åben, så ventilerne arbejder, men cylindertrykket bliver ved sugetrykket – gassen pumpes rundt uden at blive komprimeret */
     if(afkoblet){ k=0; sAaben=!op&&s<0.97; tAaben=op&&s>0.03; takt='Afkoblet (CRII) – bypassen er åben: gassen skubbes ud og løber tilbage til sugesiden uden at blive komprimeret'; }
@@ -1996,8 +1996,8 @@ function animer(dt){
     p.d=d; p.k=k; p.sA=sAaben; p.tA=tAaben; p.top=top; p.s=s; p.op=op;
     /* kølemiddelmassen i cylinderen (1 = fyldt ved nederste dødpunkt, MRES = restgassen i det skadelige rum) */
     var MRES=0.1, mm;
-    if(op){ mm = s<0.82 ? 1 : 1-(1-MRES)*Math.min(1,(s-0.82)/0.18); }
-    else  { mm = s>0.72 ? MRES : MRES+(1-MRES)*(1-s/0.72); }
+    if(op){ mm = s<vt.t ? 1 : 1-(1-MRES)*Math.min(1,(s-vt.t)/(1-vt.t)); }
+    else  { mm = s>vt.s ? MRES : MRES+(1-MRES)*(1-s/vt.s); }
     if(afkoblet) mm=MRES+(1-MRES)*(1-s);   /* samme tæthed hele vejen: ingen kompression */
     p.m=mm;
     var maxGap=g.vpl-(g.lr-g.rc+g.krone), tae=mm*maxGap/h;              /* tæthed i forhold til fyldt cylinder ved sugetryk */
