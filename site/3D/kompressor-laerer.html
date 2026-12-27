@@ -86,7 +86,7 @@ html.indlejret header .tools button[id^="png"]{display:none !important}
 
 <div class="kort">
   <p><b>Til hvem:</b> Køletekniker- og kølemontørelever (grundforløb 2 til hovedforløb). <b>Tid:</b> 45–90 min. <b>Materiel:</b> én computer eller tablet pr. 1–2 elever. Intet skal installeres, og elevernes svar gemmes kun lokalt i browseren.</p>
-  <p>Modellen viser en Bitzer CO₂-kompressor fra DJH's Advansor-anlæg i 3D. Under <b>«Opgaver»</b> ligger Fejlfinding, Mål og beregn, Forudsig og Logbog. De andre emner (Se ind, Gassen, Olien, Motoren og Data) viser kompressoren og forklarer den. De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. Niveauet <b>Begynder</b> giver hints, færre svarmuligheder og viser tabellen. <b>Viderekommen</b> har flere forkerte svarmuligheder og ekstra regneopgaver.</p>
+  <p>Modellen viser en Bitzer CO₂-kompressor fra DJH's Advansor-anlæg i 3D. Under <b>«Opgaver»</b> ligger Fejlfinding, Mål og beregn, Forudsig og Logbog. De andre emner (Se ind, Gassen, Olien, Motoren og Data) viser kompressoren og forklarer den. De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver». Niveauet <b>Begynder</b> giver hints, færre svarmuligheder og viser tabellen. <b>Viderekommen</b> har flere forkerte svarmuligheder og ekstra regneopgaver.</p>
   <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>
   <a class="knap" href="kompressor-3d.html#laer=beregn&amp;start=1">Mål og beregn</a>
   <a class="knap" href="kompressor-3d.html#laer=fejl&amp;start=1">Fejlfinding (tilfældig fejl)</a>
@@ -120,7 +120,7 @@ html.indlejret header .tools button[id^="png"]{display:none !important}
   <tr><td><b>For høj overhedning</b> (for lidt kølemiddel)</td><td>Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm. På MT er det en varm sommerdag med ca. 100 bar(a) trykgas. Det tryk er normalt i varmt vejr og er ikke fejlen.</td><td>Kontrollér fyldning, AKV-filtre og sugeledningens isolering.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=hojoh">åbn</a></td></tr>
   <tr><td><b>For lidt olie</b></td><td>Tryk og temperaturer normale. Ingen olie i skueglasset, alarm for olieniveau, stop.</td><td>Find ud af, hvorfor olien ikke kommer retur (B-662, V-661, oliefilter). Ikke bare fylde på.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=olielav">åbn</a></td></tr>
   <tr><td><b>Kold olie ved start</b></td><td>Olien ca. 6 °C og skummer. IQ: ingen strøm målt til krumtaphusvarmeren under stilstand.</td><td>Kontrollér krumtaphusvarmeren, og vent med start, til olien er varm.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=kold">åbn</a></td></tr>
-  <tr><td><b>Utæt trykventil</b></td><td>Trykgas ca. 20 K for varm, ét topstykke langt varmere (IR), hvæsende lyd, lidt lavere strøm og lidt højere Pe.</td><td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=ventil">åbn</a></td></tr>
+  <tr><td><b>Utæt trykventil</b></td><td>Trykgas ca. 20 K for varm, ét topstykke langt varmere (IR), hvæsende lyd, lidt lavere strøm og lidt højere Pe.</td><td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=ventil">åbn</a></td></tr>
   <tr><td><b>CRII afkobler ved fuld last</b></td><td>IQ: styresignal 100 %, men CRII 1 aktiv. Topstykke 1 lunkent, lavere strøm, spolen er varm.</td><td>Kontrollér styresignalet til IQ-modulet og CRII-spolen.</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr>
 </table></div>
 <p><b>Point:</b> diagnose 50 + handling 30 + begrundelse op til 20 (rigtige målinger afkrydset, minus 4 pr. irrelevant måling, der er afkrydset). Minus 2 pr. måling ud over seks og minus 5 for hint. Forkerte svarmuligheder på viderekommen: «Viklingsfejl i motoren» og «For højt højtryk». Forkerte handlinger: «Fyld olie på med det samme», «Hæv højtrykket», «Skift kompressoren».</p>
@@ -146,6 +146,20 @@ html.indlejret header .tools button[id^="png"]{display:none !important}
   <li>(Kun 6CTEU) CRII: stemplerne kører, men gassen løber tilbage til sugesiden uden at blive komprimeret.</li>
   <li>Excenterne vender 180°, så cylindrene ikke komprimerer samtidig. Det giver roligere gang.</li>
 </ol>
+
+<h2>Skift af ventilpladen – trin for trin</h2>
+<p>På 6CTEU-50LK viser modellen hele arbejdet i 12 trin: kølemidlet pumpes ned til receiveren, strømmen låses, trykket tages af, topstykket og pladen løftes af, og det hele samles, spændes og prøves igen. Eleven kommer dertil fra facit på «Utæt trykventil» eller fra «Opgaver» → «Skift ventilplade».</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=1">Åbn skift af ventilpladen</a>
+  <a class="knap lys" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=6">Trin 6: den knækkede ventil</a>
+  <a class="knap lys" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=10">Trin 10: spænd over kryds</a>
+</div>
+<ul>
+  <li><b>Moment for M10-skruerne i topstykket:</b> 70 Nm fra serienummer 1602514314 og 80 Nm for lavere numre. Først halvt moment på alle 16, så fuldt. Lad eleverne finde serienummeret på det rigtige typeskilt.</li>
+  <li><b>Spørg eleverne:</b> Hvorfor skal kølemidlet ned i receiveren først? Hvorfor spænder man over kryds? Hvorfor må kompressoren ikke få strøm, mens der er vakuum? Hvorfor er arbejdet ikke færdigt, før årsagen er fundet?</li>
+  <li><b>Kilder:</b> BITZER Service Guide §6.5, KT-101-3 §7.2, KW-234-2, AW-100-7 og KB-130-9. Brug altid den nyeste udgave ved rigtigt arbejde.</li>
+</ul>
+<p class="skoen">Skruernes nummerorden er et eksempel, for Bitzer skriver kun «over kryds». Skruernes længder og pladsen til de to gashuller i pladen er skønnet.</p>
 
 <h2>Gode spørgsmål til samtalen</h2>
 <ul>

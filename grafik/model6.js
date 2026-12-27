@@ -69,7 +69,7 @@ function sekskant6(r,h){ var a=new THREE.CylinderGeometry(r,r,h*0.8,6).toNonInde
 function skrue6(par,p,n,r,h,del,inbus){ var q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),n), g=new THREE.Group(); g.position.copy(p); g.quaternion.copy(q); par.add(g);
   (inbus?[new THREE.CylinderGeometry(r,r,h,24).translate(0,h/2,0)]:[new THREE.CylinderGeometry(r,r,h*0.8,6).translate(0,h*0.4,0),new THREE.CylinderGeometry(r*0.82,r,h*0.2,6).translate(0,h*0.9,0),new THREE.CylinderGeometry(Math.min(0.0104,r*1.05),Math.min(0.0104,r*1.05),0.0012,24).translate(0,0.0004,0)]).forEach(function(k){ add(g,k,M.staalK,del); });
   if(inbus) add(g,new THREE.CylinderGeometry(r*0.55,r*0.55,0.0006,6).translate(0,h+0.0001,0),M.sort6||(M.sort6=mat('#14181b',{r:.7,klip:1})),del); return g; }
-function hovedbolte6(hg,p,a,ry,crii){ var g=new THREE.Group(); g.position.copy(p); g.rotation.set(a,ry,0); hg.add(g);
+function hovedbolte6(hg,p,a,ry,crii){ var g=new THREE.Group(); g.userData.bolte6=1; g.position.copy(p); g.rotation.set(a,ry,0); hg.add(g);
   BOLT6.forEach(function(q){ if(crii&&q[1]>0.02&&Math.abs(q[0])<0.03) return; skrue6(g,V(q[0],0.0595-(q[2]?0.010:0),q[1]),V(0,1,0),0.0100,0.0064,'topstykke'); }); }
 /* søjler i kamrene om de to midterste skruer */
 function soejler6(top,crii){ var L=[]; [[0.023,'#c9ced2'],[-0.015,'#c0392b']].slice(crii?1:0).forEach(function(q){ var s=add(top,new THREE.CylinderGeometry(0.0085,0.0085,0.034,20),indMat6(q[1]),'topstykke',V(0,-0.013,q[0])); fast(s); L.push(s); }); return L; }

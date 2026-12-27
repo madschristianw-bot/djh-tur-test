@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -298,9 +298,17 @@ S6 += [
  ("s==='lavoh'?0.3:0), pc=PTRYK[fn][1];", "s==='lavoh'?0.3:hojSag(s)?-1.6:0), pc=hojSag(s)?HOJP[1]:PTRYK[fn][1];"),
  ("f:'Varm sugegas køler motoren dårligere, og komprimeringen starter fra en højere temperatur. Trykgassen bliver varmere – IQ-modulet advarer ved 140 °C og stopper ved 150 °C.'});", "f:'Varm sugegas køler motoren dårligere, og komprimeringen starter fra en højere temperatur. Trykgassen bliver varmere – IQ-modulet advarer ved 140 °C og stopper ved 150 °C.'+(fn==='MT'?' Ved 80,5 bar(a) stiger den fra ca. 100 til ca. 127 °C. På en varm sommerdag med 100 bar(a) når den op omkring 150 °C.':'')});"),
  ("if(spiller&&!koelStop){ trykT+=", "if(koelStop&&spiller) koelStop=false;   /* startet igen: trykgassen bliver varm forfra */\n  if(spiller&&!koelStop){ trykT+="),
+  # skift af ventilpladen (skift6.js). Pladen og den nederste pakning får de to huller, hvor sugegassen går op og trykgassen ned: samme sted som gassens veje og trykkanalen (pladsen er skønnet)
+ ("    boltHuller(vps);", "    boltHuller(vps); function gennem6(sh){ if(S6){ sh.holes.push(cirk(-0.0705*fl,-0.0330,0.0065)); sh.holes.push(cirk(0.0690*fl,0.0325,0.0070)); } } gennem6(vps);"),
+ ("pu.holes.push(cirk(lx,0,hulD/2+0.0015)); });", "pu.holes.push(cirk(lx,0,hulD/2+0.0015)); }); gennem6(pu);"),
+ ("ga6Byg();", "ga6Byg(); sk6Byg();"),
+ ("ga6Frame(dt);", "ga6Frame(dt); sk6Frame(dt);"),
+ ("  fbBoks($('lFeedback'),lE);", "  if(laer.sag==='ventil'&&sk6.klar){ var sb=document.createElement('button'); sb.type='button'; sb.id='lSkift'; sb.textContent='Se, hvordan ventilpladen skiftes'; sb.onclick=function(){ sk6Fra(0); }; sf.appendChild(sb); }\n  fbBoks($('lFeedback'),lE);"),
+ ("  if(q.cyl==='1') visVentilplade();", "  if(q.cyl==='1') visVentilplade();\n  if(q.skift) sk6Link(+q.skift);"),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
  ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
  ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
+ ("termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();", "termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut(); sk6Slut();"),
  ("  if(sag==='lavoh'){", "  if(sag==='lavoh'&&ko6.g){ koelFejl='lav'; ko6Vis(); return 'De hvide prikker er væskedråber, der følger med sugegassen ind gennem motoren. De koger og køler motoren ned, så der dannes rim.'; }\n  if(sag==='lavoh'){"),
  ("var CRII={'6CTEU-50LK':{banker:[0,2],min:33}};", "var CRII={'6CTEU-50LK':{banker:[0,1],min:33}};"),
  ("if(S6){ soejler6(top); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry); }", "var c6=S6&&CRII[typeNavn]&&CRII[typeNavn].banker.indexOf(bi)>=0; if(S6){ hovedBund6(top,c6); var c6S=soejler6(top,c6); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry,c6); }"),
@@ -335,11 +343,28 @@ LAERER = [
  ("Trykgassen er ca. 2,2 gange tættere end sugegassen (MT: ca. 60 → 130 kg/m³).", "Trykgassen er ca. 2,4 gange tættere end sugegassen (MT: ca. 60 → 142 kg/m³)."),
  ("Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm.", "Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm. På MT er det en varm sommerdag med ca. 100 bar(a) trykgas. Det tryk er normalt i varmt vejr og er ikke fejlen."),
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
+ ("De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave.", "De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver»."),
+ ("<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td>", "<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td>"),
+ ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Skift af ventilpladen – trin for trin</h2>
+<p>På 6CTEU-50LK viser modellen hele arbejdet i 12 trin: kølemidlet pumpes ned til receiveren, strømmen låses, trykket tages af, topstykket og pladen løftes af, og det hele samles, spændes og prøves igen. Eleven kommer dertil fra facit på «Utæt trykventil» eller fra «Opgaver» → «Skift ventilplade».</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=1">Åbn skift af ventilpladen</a>
+  <a class="knap lys" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=6">Trin 6: den knækkede ventil</a>
+  <a class="knap lys" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=10">Trin 10: spænd over kryds</a>
+</div>
+<ul>
+  <li><b>Moment for M10-skruerne i topstykket:</b> 70 Nm fra serienummer 1602514314 og 80 Nm for lavere numre. Først halvt moment på alle 16, så fuldt. Lad eleverne finde serienummeret på det rigtige typeskilt.</li>
+  <li><b>Spørg eleverne:</b> Hvorfor skal kølemidlet ned i receiveren først? Hvorfor spænder man over kryds? Hvorfor må kompressoren ikke få strøm, mens der er vakuum? Hvorfor er arbejdet ikke færdigt, før årsagen er fundet?</li>
+  <li><b>Kilder:</b> BITZER Service Guide §6.5, KT-101-3 §7.2, KW-234-2, AW-100-7 og KB-130-9. Brug altid den nyeste udgave ved rigtigt arbejde.</li>
+</ul>
+<p class="skoen">Skruernes nummerorden er et eksempel, for Bitzer skriver kun «over kryds». Skruernes længder og pladsen til de to gashuller i pladen er skønnet.</p>
+
+<h2>Gode spørgsmål til samtalen</h2>"""),
 ]
 def ret_laerer(fil):
     t = pathlib.Path(fil).read_bytes(); n = 0
     for a, ny in LAERER:
-        a, ny = a.encode('utf8'), ny.encode('utf8')
+        a, ny = a.encode('utf8'), ny.encode('utf8').replace(b'\n', b'\r\n')      # filen har CRLF
         if ny in t: continue
         if t.count(a) != 1: print('  OBS: lærervejledningen blev ikke rettet:', a.decode()[:50]); continue
         t = t.replace(a, ny); n += 1
