@@ -34,7 +34,7 @@ var EMNER={
  ind:{navn:'Se ind',sp:'Hvordan ser den ud indeni?',kort:'Træk i «Snit» for at skære huset væk. Tryk på en del på modellen for at få den forklaret.'},
  gas:{navn:'Gassen',sp:'Hvad sker der med gassen?',kort:'Gassen suges ind ved lavt tryk, presses sammen af stemplerne og sendes ud ved højt tryk.'},
  crii:{navn:'Kapacitet',sp:'Hvordan skruer den ned?',kort:function(){ return seks()?'Når der er brug for mindre køling, kan en eller to af de tre cylinderbanker kobles fra, mens motoren kører videre.':''; }},
- olie:{navn:'Olien',sp:'Hvordan bliver den smurt?',kort:function(){ return seks()?'Pumpen for enden af akslen suger olie op fra bunden og trykker den ud til lejerne.':'En skive på akslen slynger olien op, så den når ud til lejerne.'; }},
+ olie:{navn:'Olien',sp:'Hvordan bliver den smurt?',kort:function(){ return seks()?'Pumpen for enden af akslen suger olie op fra bunden og trykker den ud til lejerne. Tryk på et trin for at se det tæt på.':'En skive på akslen slynger olien op, så den når ud til lejerne.'; }},
  koel:{navn:'Køling',sp:'Hvordan bliver motoren kølet?',kort:'Den kolde sugegas løber gennem motoren, før den når cylindrene. Det er gassen, der køler motoren.'},
  motor:{navn:'Elmotor',sp:'Hvad driver den?',kort:'Elmotoren sidder inde i kompressoren på samme aksel som stemplerne. Drejefeltet trækker rotoren med rundt.'},
  klem:{navn:'Klemkasse',sp:'Hvordan er den koblet?',kort:'Motoren er koblet i stjerne ved 400 V. Åbn klemkassen, og find lasken, der samler de tre viklinger.'},
@@ -69,6 +69,7 @@ bar.appendChild($('play')); bar.appendChild(skyder('snit','Snit')); bar.appendCh
 function del1(p,fejl){ var rk=p.querySelector('.rk'), g=el('div','rk efejl'); g.appendChild(el('span','efl','Prøv en fejl:')); fejl.forEach(function(id){ g.appendChild($(id)); }); rk.parentNode.insertBefore(g,rk.nextSibling); }
 omdoeb('olieFejlBtn','For lidt olie'); omdoeb('olieKoldBtn','Kold olie ved start'); omdoeb('olieFyldBtn','Normal drift'); del1($('oliePanel'),['olieFejlBtn','olieKoldBtn','olieFyldBtn']);
 omdoeb('koelLavBtn','For lav overhedning'); omdoeb('koelHojBtn','For høj overhedning'); omdoeb('koelNormBtn','Normal drift'); del1($('koelPanel'),['koelLavBtn','koelHojBtn','koelNormBtn']);
+if($('olieVej')) $('oliePanel').insertBefore($('olieVej'),$('oliePanel').querySelector('.efejl'));   /* oliens vej kommer før fejlene */
 (function(){ var p=$('oliePanel'), k=p.querySelector(':scope > p.kilde'); p.appendChild(fold('Krav og eftersyn',[$('olieData')])); p.appendChild(k);
   p=$('koelPanel'); p.appendChild(fold('Kilder',[p.querySelector(':scope > p.kilde')]));
   p=$('motorPanel'); p.appendChild(fold('Data om motoren',[$('motorData'),$('motorTekst')]));
@@ -127,7 +128,7 @@ function ryd(){ if(iOpgave()) return; if(fejlTrykket.olie) $('olieFyldBtn').clic
   if(+$('kap').value<100&&!$('criiFindes').hidden) skyd('kap',100); }
 /* modellen stiller sig selv, så den viser emnet */
 var VIS={ind:function(){ $('nulstil').click(); skyd('snit',50); },gas:function(){ if(seks()) D.grafik.stempler(false); else { $('nulstil').click(); skyd('snit',50); } saetPaa('gasBtn',true); },
-  crii:function(){ if(!$('criiFindes').hidden) $('criiBtn').click(); else $('nulstil').click(); },olie:function(){ $('olieBtn').click(); D.ctl.target.y+=0.06; D.cam.position.y+=0.06; D.ctl.update(); },koel:function(){ saetPaa('koelBtn',true); },
+  crii:function(){ if(!$('criiFindes').hidden) $('criiBtn').click(); else $('nulstil').click(); },olie:function(){ $('olieBtn').click(); if(!seks()){ D.ctl.target.y+=0.06; D.cam.position.y+=0.06; D.ctl.update(); } },koel:function(){ saetPaa('koelBtn',true); },
   motor:function(){ $('motorBtn').click(); },klem:function(){ $('nulstil').click(); saetPaa('klemBtn',true); },laer:function(){ $('nulstil').click(); },data:function(){ $('nulstil').click(); saetPaa('maalBtn',true); if(window.__menneske) window.__menneske.visible=false; }};   /* målestokken er for stor til dette billede */
 function stil(k){ if(!k||iOpgave()||laast(k)) return; VIS[k](); tilpas(); }
 function naarKlar(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }      /* efter et typeskift skal den nye model være tegnet først */
@@ -153,6 +154,7 @@ GRUPPER.forEach(function(g){ var b=knap('',ikon(g[0])+'<span>'+g[1]+'</span>',fu
 /* «Nulstil» trykket af et menneske rydder det hele: visninger, fejl og kamera */
 $('nulstil').addEventListener('click',function(e){ if(!e.isTrusted) return; ryd(); kort.hidden=true; tilpas(); });
 $('stempelBtn').addEventListener('click',tilpas);
+if($('olieVej')){ $('olieVej').addEventListener('click',function(e){ if(e.target.closest('button')) tilpas(); }); $('pumpeBtn').addEventListener('click',tilpas); $('olieBtn').addEventListener('click',function(e){ if(e.isTrusted&&seks()) tilpas(); }); }
 $('pakkeBtn').addEventListener('click',function(){ if(!$('pakkeBox').hidden) requestAnimationFrame(function(){ $('pakkeBox').scrollIntoView({block:'nearest'}); }); });
 document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; if(!kort.hidden) kort.hidden=true; else if(nu!==null) vis(null); });
 

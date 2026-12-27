@@ -193,12 +193,9 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
     if(lak0&&/^(topstykke|motorhus|pumpedaeksel)$/.test(del)&&g.type==='CylinderGeometry'&&p.radialSegments<=24&&p.radiusTop<0.0105&&aegte(o).color&&aegte(o).color.getHexString()==='a9b3bb') return bytMat(o,lak0);
     /* trykgasfølerens kabel skæres af snittet, så det ikke hænger hen over billedet */
     if(del==='trykgasfoeler'&&snit&&!(o.material.clippingPlanes||[]).length){ saet(o.material,'clippingPlanes',[snit]); saet(o.material,'side',THREE.DoubleSide); o.material.needsUpdate=true; }
-    /* oliens sugerør og si lå halvt inde i forvæggen: 14 mm ind i sumpen */
-    if(del==='oliesi') return saet(o.position,'x',o.position.x+0.014);
-    if(del==='oliekanal'&&g.type==='TubeGeometry'&&p.path.points&&p.path.points.length===4&&!o.userData.bank){ var q4=p.path.points.map(function(v,i){ return i<2?new THREE.Vector3(v.x+0.014,v.y,v.z):v.clone(); }); return skiftGeo(o,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q4),p.tubularSegments,p.radius,p.radialSegments,false)); }
     if(del==='cylinder'&&o.material.transparent) foring=o.material;
     /* magneterne ligger på langs af rotorens omkreds (N og S skiftevis udad) og går ikke længere ind i akslen; placeringen er skønnet */
-    if(del==='magnet') return saet(o.rotation,'x',o.rotation.x-Math.PI/2);
+    if(del==='magnet'&&!o.userData.snit6) return saet(o.rotation,'x',o.rotation.x-Math.PI/2);
     /* kontravægtene skal vende modsat krumtappenes vippemoment: 180° ved krumtapenden og 0° ved motorenden */
     if(del==='balancevaegt') return saet(o.rotation,'x',(o.position.x<ud.motor.mx?Math.PI:0)-Math.PI*0.1);
     if((g.userData.stoebt||(g.type==='ExtrudeGeometry'&&p.options&&p.options.bevelEnabled))&&aegte(o).isMeshStandardMaterial) bloed(g);

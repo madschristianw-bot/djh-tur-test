@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = (pathlib.Path(__file__).parent / 'model6.js').read_text('utf8').rstrip('\n') + '\n'
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -145,7 +145,7 @@ S6 = [
  ("    e2.set(0,-Math.sin(p.a),Math.cos(p.a));", "    e2.set(0,-Math.sin(p.a),Math.cos(p.a)).multiplyScalar(p.fl);"),
  ("var k=d.L/0.653, xoff=(bi-(nb-1)/2)*0.02,", "var k=d.L/0.653, xoff=nb>2?XO6[bi]:(bi-(nb-1)/2)*0.02,"),
  ("new THREE.Vector3(d.x0+0.33*d.Lc,d.ay-0.55*d.Rk+ly,d.Rk*0.93);", "new THREE.Vector3(d.x0+SG.x*d.Lc,d.ay-SG.y*d.Rk+ly,d.Rk*(SG.z+0.005));"),
- ("  oliepumpe:['Oliepumpe',", "  olievagt16:['Olieovervågning (nr. 16)','Sort føler med kabel i «TOP»-lommen på pumpedækslet. Den ses på 360-billederne af den 6-cylindrede MT-kompressor. BITZER viser to muligheder i tilslutning 16: optisk olievagt OLC-K1 eller differenstrykvagten Delta-PII. Hvilken af dem der sidder på anlægget, kan ikke aflæses på billederne.'],\n  loefteoeje:['Løfteøje','Øjebolten, som kompressoren løftes i. Den sidder mellem det øverste topstykke og klemkassen (KP-130-11).'],\n  oliepumpe:['Oliepumpe',"),
+ ("  oliepumpe:['Oliepumpe',", "  olievagt16:['Differenstrykvagt til olien (nr. 16)','Vagten er skruet ind i dækslet ved oliepumpen og måler forskellen på trykket før og efter pumpen. Er forskellen for lille, får lejerne for lidt olie, og kompressormodulet stopper kompressoren. Den ses på 360-billederne som en sort føler med kabel i «TOP»-lommen. Typen er vurderet: BITZER monterer vagten DP som standard på 6CTEU med modulet CM-RC-01 (AT-170-6). Kanalen op til vagten er skønnet.'],\n  loefteoeje:['Løfteøje','Øjebolten, som kompressoren løftes i. Den sidder mellem det øverste topstykke og klemkassen (KP-130-11).'],\n  oliepumpe:['Oliepumpe',"),
  ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
 ]
 S6 += [
@@ -166,7 +166,7 @@ S6 += [
  ("  kabel:['Forsyningskabel',", "  pe:['Jordklemme (PE)','Den gul/grønne beskyttelsesleder er skruet fast med kabelsko på sin egen klemme. Den forbinder kompressorhuset med jord, så en isolationsfejl får beskyttelsen til at koble ud.'],\n  kabelindgang:['Kabelindgang','Kraftkablet går ind gennem en stor forskruning i en metalplade i kassens korte ende. De huller, der ikke bruges, er lukket med blindpropper, så kassen forbliver tæt. Antal og placering er skønnet efter et foto af en anden BITZER-klemkasse.'],\n  kabel:['Forsyningskabel',"),
  ("V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)", "S6?V(0.092,ay+0.040,0.156):V(xm+Lm*0.3,ay+Rk*0.2,Rk*1.04),S6?V(0.104,ay+0.112,0.160):V(xm+Lm*0.36,ay+Rk*0.75,Rk*0.86)"),
  ("cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); ctl.update(); } };", "cam.position.set(d.xm+d.Lm*0.55+0.25,d.H+0.45+ly,0.42); if(komp.userData.T.cyl===6){ ctl.target.set(0.119,d.H-0.02+ly,-0.015); cam.position.set(0.30,d.H+0.50+ly,0.36); } ctl.update(); } };"),
- ("  /* rødt kabel fra krumtaphusvarmeren", "  if(S6){ ind6(spr.klem,[-0.0625,0.0300],ay,'x'); ind6(spr.klem,[-0.1106,0.0300],ay,'x'); }   /* olieføler og trykgasføler går ind i pumpeenden */\n  /* rødt kabel fra krumtaphusvarmeren"),
+ ("  /* rødt kabel fra krumtaphusvarmeren", "  if(S6){ ind6(spr.klem,[-0.0625,0.0300],ay,'x'); ind6(spr.klem,[-0.1106,0.0300],ay,'x'); ind6(spr.klem,[-0.0625,0.0569],ay,'x'); ind6(spr.klem,[0.0515,0.0569],ay,'x'); }   /* olieføler, trykgasføler og de to CRII-spoler går ind i pumpeenden */\n  /* rødt kabel fra krumtaphusvarmeren"),
  # klemkassen som én høj kasse (KP-130-11 side 14) og serviceventil 11/12 i flugt med studsen
  ("  function kabelInd(xi){ ", "  var ind6nr=0; function kabelInd(xi){ if(S6) return ind6(spr.klem,[[0.0754,0.0431],[0.1033,0.0431],[0.0893,0.0632]][ind6nr++],ay,'z');\n    "),
  (",kabelInd(0.36)]);", "].concat(kabelInd(0.36)));"),
@@ -225,6 +225,48 @@ S6 += [
  ("  if(anim.rotor) anim.rotor.rotation.x=theta;", "  if(anim.rotor){ anim.rotor.rotation.x=theta; var ru=anim.rotor.userData;\n    if(ru.slor){ var skr=spiller?dt*(+document.getElementById('fart').value/100):0; ru.skr=spiller?(ru.skr||0)*0.9+skr*0.1:0;   /* omgange pr. billede */\n      var bS=ru.skr*28>(ru.bS?0.36:0.42), bF=ru.skr*10>(ru.bF?0.36:0.42);\n      if(bS!==!!ru.bS){ ru.bS=bS; ru.slor.visible=bS; ru.stave.forEach(function(o){ o.visible=!bS; }); }\n      if(bF!==!!ru.bF){ ru.bF=bF; ru.finner.forEach(function(o){ o.visible=!bF; }); } } }"),
  ("Ved olieskift renses oliefilter og magnetpropper.'],", "Ved olieskift renses oliefilter og magnetpropper. Ifølge BITZER kan både kompressor og oliepumpe køre begge veje rundt; den retning, modellen viser, er derfor kun et valg.'],"),
  ("(se «Sugegaskøling af motoren»)", "(se emnet om køling)"),
+]
+# oliesystemet: pumpen sidder på akslen, sien og kanalerne hænger sammen, og oliens vej kan ses (olie6.js)
+S6 += [
+ ("akseldel(rP,x0+0.001,xE0); hul(x0+bl*0.5,rP,rP+0.0002);", "if(S6){ akseldel(0.0060,x0+0.0030,x0+0.0286); komp.userData.aks6={rP:rP,rJ:rJ,xf:x0+0.0510,xm1:lxL-0.006,xm2:lxL+0.008}; } akseldel(rP,x0+(S6?0.0286:0.001),xE0); hul(S6?x0+0.0510:x0+bl*0.5,rP,rP+0.0002);"),
+ ("var bp2=[[rI2,0],[rI2+0.002,0],[rI2+0.002,bl],[rI2,bl],[rI2,0]]", "var b0=S6?0.0276:0, bp2=[[rI2,b0],[rI2+0.002,b0],[rI2+0.002,bl],[rI2,bl],[rI2,b0]]"),
+ ("var si=pumpe&&new THREE.Mesh(", "var si=pumpe&&T.cyl!==6&&new THREE.Mesh("),
+ ("var roerC=pumpe? new THREE.CatmullRomCurve3(", "var roerC=T.cyl===6? sugevej6(x0,ay) : pumpe? new THREE.CatmullRomCurve3("),
+ ("new THREE.TubeGeometry(roerC,32,pumpe?0.005:0.0035,10,false)", "new THREE.TubeGeometry(roerC,pumpe?60:32,pumpe?0.0044:0.0035,10,false)"),
+ ("xEnd=cxs[cxs.length-1];", "xEnd=T.cyl===6?komp.userData.aks6.xm2+0.0021:cxs[cxs.length-1];"),
+ ("new THREE.CylinderGeometry(0.0034,0.0034,xEnd-x0+0.01,10,1,true)", "new THREE.CylinderGeometry(0.0034,0.0034,xEnd-x0+(pumpe?-0.0035:0.01),10,1,true)"),
+ ("aks.position.set((x0+xEnd)/2-0.005,0,0);", "aks.position.set((x0+xEnd)/2+(pumpe?0.00175:-0.005),0,0);"),
+ ("""  if(pumpe){\r
+    var ph=new THREE.Mesh(new THREE.CylinderGeometry(0.034,0.034,0.03,24).rotateZ(Math.PI/2),mat('#2f6f61',{klip:1})); ph.position.set(x0+0.0135,ay,0); ph.userData.del='oliepumpe'; g.add(ph); parts.push(ph);\r
+    [[0.012,0],[-0.012,0]].forEach(function(o,i){ var th=new THREE.Mesh(new THREE.CylinderGeometry(0.011,0.011,0.012,10).rotateZ(Math.PI/2),mat('#c9a43a',{m:.7,r:.3,klip:1}));\r
+      th.position.set(x0+0.0135,ay+o[0],o[1]); th.userData.del='oliepumpe'; g.add(th); parts.push(th); tandhjul.push({m:th,s:i?-1:1}); });\r
+  }""", "  if(pumpe) pumpe6(g,x0,ay,tandhjul,boreM,krumG);"),
+ # olieovervågningen efter BITZERs AT-170-6: 6CTEU med CM-RC-01 har differenstrykvagten DP som standard, de 4-cylindrede transkritiske har optisk føler (OLC-D1-K)
+ ("'16':['Olieovervågning','Her sidder den opto-elektroniske olieovervågning OLC-K1 eller differenstrykspressostaten Delta-PII. Stopper kompressoren ved for lidt olie.']", "'16':['Olieovervågning','På kompressorer med oliepumpe (6CTEU) sidder her en differenstrykvagt, som måler trykket før og efter pumpen. På dem uden pumpe ser en optisk føler, om der er olie nok. Begge kan stoppe kompressoren.']"),
+ ("BITZERs egen mulighed: ':'')+'tilslutning 16: optoelektronisk OLC-K1 eller differenstrykvagt Delta-PII'", "Differenstrykvagten DP i tilslutning 16 måler oliepumpens tryk (standard med modulet CM-RC-01, AT-170-6)':'tilslutning 16: optisk olievagt af typen OLC')"),
+ ("Den suger olien gennem sien og trykker den ud i akslen.", "Den suger olien gennem sien og trykker den ud i akslen. Akslen trækker det ene tandhjul, og det trækker det andet med rundt. En overtryksventil begrænser trykket (ikke vist). Tandhjulenes form og kanalernes forløb er skønnet."),
+ # CRII: 6CTEU har dem på den ene sidebanke og på den midterste (KT-101-3 fig. 15 og 360-billederne); topstykkerne ligger i crii6.js
+ ("6-cyl: bank 0 og 2 har CRII-topstykker", "6-cyl: bank 0 (siden modsat skueglasset) og bank 1 (midten) har CRII-topstykker (KT-101-3, fig. 15)"),
+ ("var top=add(hg,S6?hoved6():rboks", "var top=add(hg,S6?hovedSyn6().g:rboks"),
+ ("top.rotation.set(a,ry,0); fast(top);", "top.rotation.set(a,ry,0); if(S6) stencil(top,hoved6(),'+'); else fast(top);"),
+ ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
+ ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg();"),
+ ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame();\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
+ ("document.getElementById('feltBtn').onclick=function(){ ", "document.getElementById('feltBtn').onclick=function(){ if(!drejefelt&&!ms6.paa&&ms6Vis()) return; "),
+ ("document.getElementById('motorBtn').onclick=function(){", "document.getElementById('motorBtn').onclick=function(){ if(ms6Vis()) return;"),
+ ("var CRII={'6CTEU-50LK':{banker:[0,2],min:33}};", "var CRII={'6CTEU-50LK':{banker:[0,1],min:33}};"),
+ ("if(S6){ soejler6(top); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry); }", "var c6=S6&&CRII[typeNavn]&&CRII[typeNavn].banker.indexOf(bi)>=0; if(S6){ hovedBund6(top,c6); var c6S=soejler6(top,c6); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry,c6); }"),
+ ("    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'", "    if(!c6) hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'"),
+ ("if(cr && cr.banker.indexOf(bi)>=0){", "if(c6){ anim.crii=anim.crii||{}; crii6(bi,top,cr,c6S); }\n    else if(cr && cr.banker.indexOf(bi)>=0){"),
+ ("c.spm.emissiveIntensity=a?0.95:0;", "if(c.pt) return; c.spm.emissiveIntensity=a?0.95:0;"),
+ ("  if(st){ function tilst(d){", "  opdCrii6(dt);\n  if(st){ function tilst(d){"),
+ ("document.getElementById('criiBtn').onclick=function(){", "document.getElementById('criiBtn').onclick=function(){ if(cr6Vis(typeof laer!=='undefined'&&laer.mode==='fejl'?1:2)) return;"),
+ ("styrestempel:['CRII-styrestempel','Stempel i skillevæggen under magnetspolen. Ved fuld last dækker det bypassportene. Når spolen får strøm, løfter det sig, og portene mellem trykkammer og sugekammer åbnes – banken arbejder så i tomgang.'],", "styrestempel:['CRII-styrestempel','Stemplet sidder under magnetspolen og hviler på et hult sæde. Ved fuld last holder det lukket. Når spolen får strøm, løfter det sig, og gassen løber fra trykkammeret ned gennem sædet til sugekammeret. Så arbejder banken i tomgang (KT-101-3). Målene er skønnet.'],"),
+ ("O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; });", "O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; }); opdPumpe6(dt,flow,ff); ol6Frame();"),
+ ("x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0};", "x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0}; ol6Byg(x0,ay); cr6Byg();"),
+ ("vis=visGas&&!pakke.aktiv, O=olie;", "vis=(visGas||ol6.paa)&&!pakke.aktiv, O=olie;"),
+ ("R.render(S,cam); placerLabels(labels);", "R.render(S,cam); placerLabels(labels); if(ol6.lbl.length) placerLabels(ol6.lbl); cr6Maerk();"),
+ ("document.getElementById('olieBtn').onclick=function(){", "document.getElementById('olieBtn').onclick=function(){ if(ol6Vis(0)) return;"),
 ]
 for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))
 RET += [('6CTEU ' + a.strip()[:46].replace('\r\n', ' '), a, ny) for a, ny in S6]
