@@ -1,0 +1,140 @@
+/* ── Øvelse: pump-down før indgreb på E-111 ──
+   Eleven vælger selv, hvilke ventiler der skal lukkes på rørdiagrammet. Hører til skiftet af ventilpladen i 3D/kompressor-3d.html (#type=6CTEU-50LK&skift=1).
+   Rækkefølgen er Advansors egen: «Pump-Down to Receiver – for Standstill Purposes», CO₂ Booster-manualen §2.D.I–II (Hillphoenix 2020), og skifteventilen på sikkerhedsventilerne fra Booster Startup Guide.
+   Afgang: V-633. Hedgas til MT-suget: V-631x. Når kompressorerne er stoppet: bypass V-625A, tilgang V-638, olietankens udluftning V-664/B og skifteventilen V-626A.
+   V-625B (IT-suget), V-638E (ejektoren) og V-818 (hedgasafrimning) er læst ud af rørdiagrammet: de går også til receiveren. Tryk og væskestand i øvelsen er eksempler.
+   Bruger rørdiagrammets egne navne: D, svg, el, VB, setVB, fitAll, beskriv, compOf, TYPE, PLANT */
+(function(){
+"use strict";
+if(typeof svg==='undefined'||new URLSearchParams(location.search).get('plan')==='1') return;
+/* [id, skal lukkes, hvad der sker, mærkets plads i px fra ventilen] */
+var DELE=[
+ {navn:'Luk for kølemidlet ud af receiveren', zoom:null, antal:2,
+  tekst:'<p>E-111 har en knækket ventil og er stoppet. De andre kompressorer kører og kan pumpe ned.</p><p>Receiveren må ikke sende mere kølemiddel ud, og der må ikke løbe hedgas over på sugesiden.</p>',
+  v:[['V-633',1,'Nu løber der ikke mere væske ud til fordamperne.',[-48,0]],['V-631x',1,'Nu kan der ikke løbe hedgas fra tryksiden over på MT-sugesiden.',[-50,0]],
+   ['V-638',0,'Så kan kølemidlet ikke komme ind i receiveren, og højtrykket stiger. Den lukkes først, når kompressorerne er stoppet.',[46,-14]],
+   ['V-625A',0,'Vent med den. Gassen i receiveren skal kunne komme væk, så længe kompressorerne pumper.',[-50,0]],
+   ['V-654',0,'Så kan MT-kompressorerne ikke suge kølemidlet ud af MT-fordamperne.',[48,0]],['V-645',0,'Så kan LT-kompressorerne ikke suge kølemidlet ud af LT-fordamperne.',[48,0]],
+   ['V-615A',0,'Den skal være låst åben under drift. Ellers er gaskøleren afskåret fra sikkerhedsventilerne.',[0,28]]],
+  hint:{'V-633':'Følg røret fra bunden af receiveren.','V-631x':'Følg det tynde røde rør ned fra trykmanifolden ved MT-kompressorerne. Hvor ender det?'},
+  godt:'Rigtigt. Nu kommer der ikke mere kølemiddel ud, men kompressorerne kan stadig suge.'},
+ {navn:'Pump ned', zoom:null},
+ {navn:'Spær receiveren af', zoom:[840,590,600,520], antal:8,
+  tekst:'<p>Kompressorerne er stoppet, og strømmen er slået fra. Luk nu alle de andre veje ind og ud af receiveren.</p><p>Skift også over til den sikkerhedsventil, der åbner ved det højeste tryk.</p>',
+  v:[['V-625A',1,'Gassen kan ikke løbe gennem bypasset til MT-sugesiden.',[-6,28]],['V-625B',1,'Gassen kan ikke løbe til IT-kompressorerne.',[-4,-28]],['V-638',1,'Der er lukket for det, der kommer fra højtryksventilen.',[26,-28]],
+   ['V-638E',1,'Der er lukket for det, der kommer fra ejektoren.',[-44,20]],['V-664',1,'Olietanken er lukket af fra receiveren. Under drift skal den være låst åben.',[-36,-30]],['V-664B',1,'Olietanken er lukket af fra receiveren. Under drift skal den være låst åben.',[40,-30]],
+   ['V-818',1,'Der er lukket for det, der kommer retur fra hedgasafrimningen.',[0,28]],['V-626A',1,'Nu er det V-628 (80 bar), der beskytter receiveren. Kontrollér på mærkepladen, at receiveren er godkendt til det.',[-54,8]],
+   ['V-623',0,'Lad den stå åben. Den går til manometrene, så du kan holde øje med trykket i receiveren.',[-46,2]],['V-620D',0,'Den sidder på ejektorens drivgas og går ikke direkte til receiveren. V-638E er nok.',[10,28]]],
+  hint:{'V-625A':'Hvor går gassen hen gennem bypassventilen V-630?','V-625B':'IT-kompressorerne suger gas fra receiveren.','V-638':'Hvad sidder der mellem højtryksventilen V-622 og receiveren?','V-638E':'Ejektoren sender også kølemiddel til receiveren.','V-664':'Følg de to tynde grønne rør op til olietanken B-662.','V-664B':'Følg de to tynde grønne rør op til olietanken B-662.','V-818':'Hvor kommer røret ved V-818 fra?','V-626A':'Se på sikkerhedsventilerne V-627 og V-628 over receiveren.'},
+  godt:'Rigtigt. Receiveren er spærret af, og kølemidlet ligger sikkert i den.'},
+ {navn:'Spær E-111 af', zoom:[-70,165,700,300], antal:3,
+  tekst:'<p>Nu gælder det selve kompressoren. Luk de ventiler, der skiller E-111 fra resten af anlægget.</p>',
+  v:[['E-111 SL',1,'Der er lukket på sugesiden.',[-20,30]],['E-111 DL',1,'Der er lukket på tryksiden.',[-44,-4]],['V-114',1,'Der er lukket for olien til E-111.',[-30,28]],
+   ['V-111',0,'Den sidder på selve kompressoren. Olien til E-111 lukkes med ventilen på olierøret.',[38,-16]],['E-121 SL',0,'Den hører til nabokompressoren E-121.',[30,30]],['V-124',0,'Den lukker for olien til E-121.',[14,-30]]],
+  hint:{'E-111 SL':'Hvor kommer sugegassen ind i E-111?','E-111 DL':'Hvor går trykgassen ud af E-111?','V-114':'Der er også tryk i olierøret. Find ventilerne ved MT på oliemanifolden.'},
+  godt:'Rigtigt. E-111 er skilt fra anlægget. Nu kan resten af trykket tages af kompressoren.'}];
+var SP={sp:'Hvornår er du færdig med at pumpe ned?', svar:[
+ ['Når sugetrykket er 0 bar(g)',0,'Nej. Under 5,2 bar(a) bliver CO₂-væske til tøris. Stop i god tid før.'],
+ ['Når kompressorerne selv stopper, og sugetrykket bliver lavt',1,'Ja. Stiger trykket meget igen, er der stadig væske i fordamperne. Så lader du dem pumpe en gang til.'],
+ ['Når receiveren er fyldt helt op',0,'Nej. Væsken udvider sig, når den bliver varm, så der skal være plads. Den må højst stå ved det øverste skueglas.']]};
+/* rørenes veje, fulgt på tegningen */
+var VEJ={mt:[[1564,1354],[579,1354],[579,777.5],[62,777.5],[62,346.5],[187,346.5],[187,322]], lt:[[1564,1613.5],[993,1613.5],[993,1544.5],[1533.5,1544.5],[1533.5,1118.5],[1486,1118.5],[1486,1162.5],[942.5,1162.5],[942.5,1613.5],[112.5,1613.5],[112.5,1501.5],[189,1501.5],[189,1480]],
+ lt2:[[174,1355],[555.5,1355],[555.5,1241],[539,1241],[539,1202],[556,1202],[554.5,777.5]], hp:[[171,202.5],[946,202.5],[946,153],[1016,153],[1016,122.5],[1129,122.5],[1129,335],[1594.5,335],[1594.5,282.5],[1728.5,282.5],[1728.5,335],[1797,335],[1797,905],[1399,905],[1399,598.5],[830,598.5],[830,656.5],[1383,656.5],[1383,905],[1112,905]],
+ it:[[973,893],[973,676.5],[851.5,676.5],[851.5,640],[830,628],[807,617],[807,345.5],[897,345.5],[897,322]], vaeske:[[1125,1054],[1125,1118.5],[1486,1119.5],[1497,1163],[1798,1163],[1798,1613],[1742,1613]], vaeske2:[[1798,1354],[1742,1354]]};
+var EKSTRA={'E-111 SL':[97,331],'E-111 DL':[97,234],'E-121 SL':[186,331]};
+var NAVN={'E-111 SL':'Sugeventil på E-111','E-111 DL':'Trykventil på E-111','E-121 SL':'Sugeventil på E-121','V-631x':'Hedgas til MT-sugesiden','V-633':'Væske ud af receiveren','V-638':'Efter højtryksventilen','V-638E':'Efter ejektoren','V-625A':'Gas til bypasset','V-625B':'Gas til IT-kompressorerne',
+ 'V-654':'MT-sugeledningen','V-645':'LT-sugeledningen','V-615A':'Højtryk til gaskøleren','V-664':'Olietank til receiver','V-664B':'Olietank til receiver','V-818':'Retur fra hedgasafrimning','V-626A':'Skifteventil: 60 eller 80 bar','V-623':'Til manometrene','V-620D':'Drivgas til ejektoren','V-114':'Olie til E-111','V-124':'Olie til E-121','V-111':'Ventil på E-111'};
+var pd={paa:false,del:0,lukket:{},gal:{},klar:false,forsoeg:0,fejl:0,mangel:0,hjaelp:0,T:0,koerer:false,svaret:false,vist:false}, gFl, gM, gR, pan, grid, wrapEl=document.getElementById('pidwrap'), ro=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+function $p(i){ return document.getElementById(i); }
+function sted(id){ if(EKSTRA[id]) return EKSTRA[id]; var c=D.comps.filter(function(q){ return q.id===id; })[0]; return [c.x,c.y]; }
+function h(t,a,tx){ var e=document.createElement(t), k; for(k in a||{}) if(k==='class') e.className=a[k]; else e.setAttribute(k,a[k]); if(tx!==undefined) e.innerHTML=tx; return e; }
+
+var st=h('style'); st.textContent=
+'.pdgrid{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:14px;align-items:stretch} .pdpanel{border:1px solid var(--rule);border-radius:3px;padding:14px 16px;font-size:15px;line-height:1.5;height:var(--pdh,78vh);overflow:auto;box-sizing:border-box;position:relative} .pdgrid #pid{height:calc(var(--pdh,78vh) - 2px)} .pdpanel h3:focus{outline:none} .pdpanel h3{margin:0 36px 6px 0;font-size:19px;line-height:1.3} .pdpanel p{margin:0 0 10px} .pdpanel .del{margin:0 36px 2px 0;font-size:13.5px;font-weight:600;color:var(--teal)}'+
+'.pdpanel button{appearance:none;font:inherit;cursor:pointer;min-height:40px;border:1px solid #8B9AA8;border-radius:6px;background:#fff;color:var(--ink);padding:6px 14px} .pdpanel button:hover{border-color:var(--ink)} .pdpanel button:focus-visible{outline:2px solid var(--teal);outline-offset:2px} .pdpanel button.frem{background:var(--teal);border-color:var(--teal);color:#fff;font-weight:600} .pdpanel button.frem:hover{background:#1b4e80} .pdpanel .pdluk{position:absolute;right:6px;top:6px;border:0;font-size:24px;line-height:1;min-height:40px;width:40px;padding:0}'+
+'.pdliste{list-style:none;margin:0 0 12px;padding:0;border-top:1px solid var(--rule)} .pdliste li{border-bottom:1px solid var(--rule)} .pdpanel .pdliste button{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;width:100%;border:0;border-radius:0;text-align:left;padding:7px 4px;min-height:44px} .pdliste button:hover{background:var(--shade)} .pdliste b{font-variant-numeric:tabular-nums} .pdliste span{font-size:14px;line-height:1.3} .pdliste i{font-style:normal;font-size:13px;font-weight:600;border:1px solid #8B9AA8;border-radius:99px;padding:2px 10px;min-width:44px;text-align:center} .pdliste button[aria-pressed=true] i{background:#14202B;border-color:#14202B;color:#fff} .pdliste button.gal i{background:#B8341F!important;border-color:#B8341F!important} .pdliste button.ok i{background:#1E7145;border-color:#1E7145;color:#fff} .pdliste button:disabled{cursor:default;color:inherit;background:none}'+
+'.pdknap{display:flex;gap:8px;flex-wrap:wrap;margin:0;padding:8px 0;position:sticky;bottom:-14px;background:#fff} .pdsvar{margin:0 0 12px;padding:9px 12px;border-left:4px solid #E58A00;background:#FFF6E5;border-radius:0 6px 6px 0} .pdsvar.ok{border-color:#1E7145;background:#EAF6EF} .pdsvar{scroll-margin:8px 0 72px} .pdsvar p{margin:0 0 6px} .pdsvar p:last-child{margin:0} .pdsvar:empty{display:none}'+
+'.pdtal{margin:0 0 12px} .pdtal div{display:flex;justify-content:space-between;gap:8px;border-bottom:1px solid var(--rule);padding:6px 0;font-size:14px} .pdtal b{font-variant-numeric:tabular-nums;white-space:nowrap} .pdvalg{display:grid;gap:8px;margin:0 0 12px} .pdvalg button{text-align:left} .pdvalg button.nej{border-color:#B8341F;color:#B8341F} .pdvalg button.ja{background:#1E7145;border-color:#1E7145;color:#fff}'+
+'.pdlab{border-top:1px solid var(--rule);padding-top:10px;margin:0 0 12px} .pdlab input{width:100%;accent-color:var(--teal);min-height:32px} .pdpanel ol.pdhusk{margin:0 0 12px;padding-left:22px} .pdpanel ol.pdhusk li{margin:0 0 6px} .pdpanel details{border-top:1px solid var(--rule);padding:8px 0} .pdpanel summary{cursor:pointer;font-weight:600;color:var(--teal);min-height:28px} .pdpanel details p{margin:8px 0 0;font-size:14px} .pdpanel a.open{border-radius:6px;padding:9px 14px;background:var(--teal);border-color:var(--teal)}'+
+'#pid .pdflow{fill:none;stroke:#fff;stroke-dasharray:5 11;animation:pdflow .9s linear infinite;pointer-events:none} @keyframes pdflow{to{stroke-dashoffset:-16}} @media (prefers-reduced-motion:reduce){#pid .pdflow{animation:none}} #pid .pdm{cursor:pointer} #pid.pdon .pdm text{font-family:Inter,"Segoe UI",system-ui,sans-serif}'+
+'@media (max-width:900px){ .pdgrid{grid-template-columns:minmax(0,1fr)} .pdgrid .pidwrap{order:-1} .pdgrid #pid{height:46vh} .pdpanel{height:auto;overflow:visible} } @media (max-width:560px){ .pdpanel{padding:12px} }';
+document.head.appendChild(st);
+var ctrl=document.querySelector('.ctrl'), gr=h('div',{class:'grp'}), start=h('button',{class:'btn',id:'pdStart',type:'button'},'Øvelse: pump-down'); gr.appendChild(start); ctrl.appendChild(gr); start.onclick=function(){ if(pd.paa) stop(); else begynd(); };
+
+/* mærkerne har samme størrelse på skærmen, uanset hvor meget der er zoomet */
+function skala(){ var r=svg.getBoundingClientRect(); return Math.max(VB.w/Math.max(1,r.width),VB.h/Math.max(1,r.height)); }
+function skaler(){ if(!pd.paa) return; var s=skala(); [].forEach.call(gM.children,function(g){ var p=g.__p; g.setAttribute('transform','translate('+p[0]+' '+p[1]+') scale('+s+')'); }); }
+var setVB0=window.setVB; window.setVB=function(){ setVB0(); skaler(); };
+/* topbjælken står fast på brede skærme: øvelsen får resten af højden */
+function plads(){ var hd=document.querySelector('header'), s=hd&&/sticky|fixed/.test(getComputedStyle(hd).position)?hd.offsetHeight:0; grid.style.scrollMarginTop=wrapEl.style.scrollMarginTop=(s+10)+'px'; grid.style.setProperty('--pdh',Math.max(420,window.innerHeight-s-24)+'px'); }
+window.addEventListener('resize',function(){ if(pd.paa){ plads(); if(pd.del<4) zoom(); else fitAll(); } });
+function zoom(){ var z=DELE[pd.del].zoom; if(!z){ fitAll(); return; } VB.x=z[0]; VB.y=z[1]; VB.w=z[2]; VB.h=z[3]; window.setVB(); }
+
+function maerker(){ gM.textContent=''; if(pd.del===1) return; (DELE[pd.del].v||[]).forEach(function(v){ var id=v[0], p=sted(id), o=v[3], g=el('g',{class:'pdm'},gM), til=pd.lukket[id], ok=pd.klar&&v[1], gal=!!pd.gal[id], tegn=ok?'✓':gal?'✕':'', tx=id==='V-626A'?id+(til?' · 80':' · 60'):id, w=tx.length*7.3+(tegn?28:16), f=ok?'#1E7145':gal?'#B8341F':til?'#14202B':'#fff', s=til?'#fff':'#14202B';
+    g.__p=p; g.__v=id; el('rect',{x:o[0]-w/2-4,y:o[1]-16,width:w+8,height:32,fill:'transparent'},g); el('circle',{r:13,fill:'transparent'},g); el('circle',{r:10,fill:'none',stroke:'#fff','stroke-width':5},g); el('circle',{r:10,fill:til?f:'none','fill-opacity':0.25,stroke:til?f:'#215E99','stroke-width':2.4},g); var L=Math.hypot(o[0],o[1]); if(L>12) el('line',{x1:o[0]/L*10,y1:o[1]/L*10,x2:o[0],y2:o[1],stroke:til?f:'#215E99','stroke-width':2},g);
+    el('rect',{x:o[0]-w/2,y:o[1]-11,width:w,height:22,rx:11,fill:f,stroke:til?f:'#215E99','stroke-width':1.6},g); el('text',{x:o[0]-(tegn?6:0),y:o[1]+4.4,'text-anchor':'middle','font-size':12.5,'font-weight':700,fill:s},g,tx); if(tegn) el('text',{x:o[0]+w/2-12,y:o[1]+4.6,'text-anchor':'middle','font-size':13,'font-weight':700,fill:s},g,tegn); });
+  skaler(); }
+/* strømmen i rørene følger ventilerne og kompressorerne */
+function flow(){ gFl.textContent=''; var koer=pd.del===0||pd.del===1&&pd.T<1, tom=pd.del>1?1:pd.del===1?pd.T:0, L=pd.lukket; function linje(n,vis,w){ var d='M'+VEJ[n].map(function(p){ return p.join(' '); }).join('L'); if(vis) el('path',{d:d,class:'pdflow','stroke-width':w||2.2},gFl); return d; }
+  function bleg(n){ el('path',{d:'M'+VEJ[n].map(function(p){ return p.join(' '); }).join('L'),fill:'none',stroke:'#fff','stroke-width':4.5,'stroke-opacity':0.62*tom,'pointer-events':'none'},gFl); }
+  if(tom>0) ['mt','lt','lt2','vaeske','vaeske2'].forEach(bleg); linje('vaeske',koer&&!L['V-633']); linje('vaeske2',koer&&!L['V-633']); linje('mt',koer&&!L['V-654']); linje('lt',koer&&!L['V-645']); linje('lt2',koer&&!L['V-645']); linje('hp',koer&&!L['V-638']); linje('it',koer);
+  gR.textContent=''; var c=D.comps.filter(function(q){ return q.id==='B-612A'; })[0], n=stand(), hh=c.h*n/100; el('path',{d:'M'+(c.x-50)+' '+(c.y+c.h/2-50)+'v'+(-(hh-50))+'h100v'+(hh-50)+'a50 50 0 0 1 -100 0Z',fill:'#1F5FA8','fill-opacity':0.28,'pointer-events':'none'},gR); el('text',{x:c.x,y:c.y+c.h/2-28,'text-anchor':'middle','font-size':11,'font-weight':700,fill:'#14202B','pointer-events':'none'},gR,'Væske '+Math.round(n)+' %'); }
+function stand(){ return pd.del===0?45:pd.del===1?45+31*glid(pd.T):76; }
+function glid(t){ return t<=0?0:t>=1?1:1-Math.pow(1-t,1.7); }
+function tal(){ var t=glid(pd.T), e=pd.T>0.82?Math.sin((pd.T-0.82)/0.18*Math.PI)*1.6:0; return {mt:26.5-9.5*t+e,lt:12-4*t+e*0.5,rec:42,n:stand()}; }
+function komma(x,d){ return x.toFixed(d).replace('.',','); }
+
+/* ── panelet ── */
+function vis(){ var d=DELE[pd.del], t=''; if(pd.del>=0&&d.v) t='<ul class="pdliste">'+d.v.map(function(v){ var l=!!pd.lukket[v[0]], s=v[0]==='V-626A'?(l?'80 bar':'60 bar'):l?'Lukket':'Åben'; return '<li><button type="button" data-v="'+v[0]+'" aria-pressed="'+l+'" class="'+(pd.klar&&v[1]?'ok':'')+'"'+(pd.klar?' disabled':'')+'><b>'+v[0]+'</b><span>'+NAVN[v[0]]+'</span><i>'+s+'</i></button></li>'; }).join('')+'</ul>';
+  pan.innerHTML='<button type="button" class="pdluk" aria-label="Luk øvelsen">×</button><p class="del">Pump-down · del '+(pd.del+1)+' af 4</p><h3 id="pdT" tabindex="-1">'+d.navn+'</h3>'+(d.v?(pd.klar?'':d.tekst+'<p><b>Vælg '+d.antal+'</b> på diagrammet eller i listen.</p>'+t):pumpHtml())+'<div class="pdsvar" id="pdSvar" aria-live="polite"></div>'+(d.v?'<div class="pdknap"><button type="button" class="frem" id="pdTjek">Tjek</button><button type="button" id="pdVis" hidden>Vis svaret</button></div>':'');
+  pan.querySelector('.pdluk').onclick=stop; [].forEach.call(pan.querySelectorAll('[data-v]'),function(b){ b.onclick=function(){ skift(b.dataset.v); }; }); if(d.v){ $p('pdTjek').onclick=pd.klar?naeste:tjek; $p('pdVis').onclick=visSvar; if(pd.klar) klarNu(); else $p('pdVis').hidden=pd.forsoeg<2; } else pumpKnapper(); }
+function skift(id){ if(pd.klar||pd.del===1) return; pd.lukket[id]=!pd.lukket[id]; delete pd.gal[id]; var b=[].filter.call(pan.querySelectorAll('[data-v]'),function(q){ return q.dataset.v===id; })[0], l=pd.lukket[id]; b.setAttribute('aria-pressed',String(l)); b.classList.remove('gal'); b.lastChild.textContent=id==='V-626A'?(l?'80 bar':'60 bar'):l?'Lukket':'Åben'; svar('',false); maerker(); flow(); }
+/* på brede skærme ruller kun panelet, aldrig siden */
+function frem(e){ if(window.innerWidth<=900){ e.scrollIntoView({block:'nearest'}); return; } var a=e.getBoundingClientRect(), b=pan.getBoundingClientRect(); if(a.bottom+72>b.bottom) pan.scrollTop+=Math.min(a.bottom+72-b.bottom,Math.max(0,a.top-b.top-10)); else if(a.top<b.top+10) pan.scrollTop-=b.top+10-a.top; }
+function svar(t,ok){ var s=$p('pdSvar'); s.className='pdsvar'+(ok?' ok':''); s.innerHTML=t; }
+function tjek(){ var d=DELE[pd.del], gal=d.v.filter(function(v){ return !v[1]&&pd.lukket[v[0]]; }), mgl=d.v.filter(function(v){ return v[1]&&!pd.lukket[v[0]]; }), t='';
+  pd.gal={}; if(!gal.length&&!mgl.length){ pd.klar=true; vis(); maerker(); top(); $p('pdTjek').focus({preventScroll:true}); return; }
+  pd.forsoeg++; pd.fejl+=gal.length; if(mgl.length) pd.mangel++; gal.forEach(function(v){ pd.gal[v[0]]=true; t+='<p><b>'+v[0]+':</b> '+v[2]+'</p>'; }); if(gal.length) t+='<p>Åbn '+(gal.length>1?'dem':'den')+' igen.</p>';
+  if(mgl.length){ t+='<p><b>Du mangler '+mgl.length+(mgl.length>1?' ventiler':' ventil')+'.</b> '+d.hint[mgl[0][0]]+'</p>'; } svar(t,false); [].forEach.call(pan.querySelectorAll('[data-v]'),function(b){ b.classList.toggle('gal',!!pd.gal[b.dataset.v]); }); maerker(); $p('pdVis').hidden=pd.forsoeg<2; frem($p('pdSvar')); }
+function visSvar(){ DELE[pd.del].v.forEach(function(v){ pd.lukket[v[0]]=!!v[1]; }); pd.vist=true; pd.gal={}; pd.hjaelp++; pd.klar=true; vis(); maerker(); flow(); top(); $p('pdTjek').focus({preventScroll:true}); }
+function top(){ pan.scrollTop=0; if(window.innerWidth<=900) wrapEl.scrollIntoView({block:'start'}); }
+function klarNu(){ var d=DELE[pd.del]; svar('<p><b>'+(pd.vist?'Her er svaret.':d.godt.split('. ')[0]+'.')+'</b> '+d.godt.split('. ').slice(1).join('. ')+'</p>'+d.v.filter(function(v){ return v[1]; }).map(function(v){ return '<p><b>'+v[0]+':</b> '+v[2]+'</p>'; }).join(''),true);
+  $p('pdTjek').textContent=pd.del===3?'Afslut øvelsen':'Næste ›'; if(pd.del===2) lab(); }
+function naeste(){ if(pd.del===3){ slut(); return; } pd.del++; pd.klar=false; pd.vist=false; pd.forsoeg=0; if(pd.del===1){ pd.T=0; pd.svaret=false; } vis(); maerker(); flow(); zoom(); $p('pdT').focus({preventScroll:true}); pan.scrollTop=0; if(pan.getBoundingClientRect().top<0||window.innerWidth<=900) (window.innerWidth<=900?wrapEl:grid).scrollIntoView({block:'start'}); }
+
+/* ── del 2: kompressorerne pumper ── */
+function pumpHtml(){ return '<p>De andre kompressorer suger kølemidlet ud af fordamperne og sender det til receiveren. Lad fordampernes ventiler stå åbne, så væskeledningen også bliver tømt.</p><div class="pdtal"><div>MT-sugetryk <b id="pdMt"></b></div><div>LT-sugetryk <b id="pdLt"></b></div><div>Receivertryk <b id="pdRec"></b></div><div>Væske i receiveren <b id="pdN"></b></div></div><div class="pdknap"><button type="button" class="frem" id="pdKoer">Start pump-down</button></div>'+
+  '<p id="pdPas"><b>Hold øje med væskestanden.</b> Stiger den over det øverste skueglas, skal du med det samme lukke V-625A, V-638 og V-638E og stoppe kompressorerne.</p><div id="pdSp" hidden><p><b>'+SP.sp+'</b></p><div class="pdvalg">'+SP.svar.map(function(s,i){ return '<button type="button" data-s="'+i+'">'+s[0]+'</button>'; }).join('')+'</div></div>'; }
+function visTal(){ var t=tal(); if(!$p('pdMt')) return; $p('pdMt').textContent=komma(t.mt,1)+' bar(a)'; $p('pdLt').textContent=komma(t.lt,1)+' bar(a)'; $p('pdRec').textContent=komma(t.rec,0)+' bar(a)'; $p('pdN').textContent=Math.round(t.n)+' %'; }
+function pumpKnapper(){ visTal(); $p('pdKoer').onclick=function(){ if(pd.svaret){ naeste(); return; } if(pd.koerer) return; this.hidden=true; if(ro){ pd.T=1; flow(); visTal(); spoerg(); return; } pd.koerer=true; var t0=null, sidst=0; requestAnimationFrame(function f(t){ if(!pd.paa||pd.del!==1){ pd.koerer=false; return; } if(t0===null) t0=t; pd.T=Math.min(1,(t-t0)/9000); visTal(); if(t-sidst>180||pd.T===1){ sidst=t; opdater(); } if(pd.T<1) requestAnimationFrame(f); else { pd.koerer=false; flow(); spoerg(); } }); };
+  [].forEach.call(pan.querySelectorAll('[data-s]'),function(b){ b.onclick=function(){ var s=SP.svar[+b.dataset.s]; b.className=s[1]?'ja':'nej'; svar('<p>'+s[2]+'</p>',!!s[1]); if(s[1]){ pd.svaret=true; [].forEach.call(pan.querySelectorAll('[data-s]'),function(q){ q.disabled=true; }); var k=$p('pdKoer'); k.hidden=false; k.textContent='Næste ›'; pan.appendChild(k.parentNode); k.focus({preventScroll:true}); frem($p('pdSvar')); frem(k); } else { pd.fejl++; b.disabled=true; } }; }); }
+function opdater(){ var b=gFl.querySelectorAll('path:not(.pdflow)'); if(!b.length){ flow(); return; } [].forEach.call(b,function(p){ p.setAttribute('stroke-opacity',0.62*pd.T); }); var g=gFl; gFl=el('g',{}); flow(); gFl=g; }
+function spoerg(){ $p('pdPas').hidden=true; $p('pdSp').hidden=false; frem($p('pdSp')); }
+
+/* ── hvor varm må receiveren blive? Trykket er CO₂'s mætningstryk, så længe der er både væske og gas ── */
+function lab(){ var b=h('div',{class:'pdlab'},'<p><b>Hvor varm må receiveren blive?</b> Når den er spærret af, følger trykket temperaturen.</p><label for="pdTemp">Receiverens temperatur: <b id="pdTo"></b></label><input type="range" id="pdTemp" min="0" max="30" step="1" value="8"><p id="pdTr" aria-live="polite"></p>'); $p('pdSvar').after(b);
+  function op(){ var T=+$p('pdTemp').value, p=PLANT.psat(T); $p('pdTo').textContent=T+' °C'; $p('pdTr').innerHTML='<b>'+Math.round(p)+' bar(a)</b> i receiveren. '+(p-1>=60?'V-627 ville være åbnet ved 60 bar og have sendt CO₂ ud. V-628 holder tæt til 80 bar.':p-1>=50?'Det nærmer sig 60 bar, hvor V-627 åbner.':'Der er god afstand til sikkerhedsventilerne.')+' Hold receiveren kold, eller brug stilstandskølingen, hvis anlægget har en.'; } $p('pdTemp').oninput=op; op(); }
+
+function slut(){ pd.del=4; gM.textContent=''; pan.innerHTML='<button type="button" class="pdluk" aria-label="Luk øvelsen">×</button><p class="del">Pump-down · færdig</p><h3 id="pdT" tabindex="-1">Klar til indgrebet</h3><p>'+(pd.fejl?'Du valgte forkert '+pd.fejl+(pd.fejl>1?' gange':' gang')+' undervejs.':pd.mangel||pd.hjaelp?'Du valgte ingen forkerte ventiler, men du manglede nogle undervejs.':'Alt var rigtigt i første forsøg.')+' Her er rækkefølgen:</p>'+
+  '<ol class="pdhusk"><li>Luk <b>V-633</b> og <b>V-631x</b>.</li><li>Pump ned, til kompressorerne stopper. Slå strømmen fra, og lås den.</li><li>Luk <b>V-625A, V-625B, V-638, V-638E, V-818, V-664</b> og <b>V-664B</b>. Stil <b>V-626A</b> om til 80 bar.</li><li>Luk <b>SL</b> og <b>DL</b> på E-111 og <b>V-114</b>. Tag resten af trykket af kompressoren.</li></ol>'+
+  '<p><a class="open" href="../3D/kompressor-3d.html#type=6CTEU-50LK&amp;skift=2">Videre til ventilpladen ›</a></p>'+
+  '<details><summary>Når anlægget skal køre igen</summary><ol class="pdhusk" style="margin-top:8px"><li>Åbn E-111, når den er prøvet tæt, suget tom og fyldt med CO₂-gas.</li><li>Åbn <b>V-625A, V-625B, V-664</b> og <b>V-664B</b> langsomt. Lås V-664 og V-664B åbne igen.</li><li>Vent, til trykket i receiveren er et godt stykke under 60 bar. Stil så <b>V-626A</b> tilbage til 60 bar.</li><li>Åbn <b>V-638, V-638E</b> og <b>V-818</b>. Åbn til sidst <b>V-633</b> langsomt, og <b>V-631x</b>, hvis den var åben før.</li><li>Start kompressorerne. Hold øje med sugetryk, højtryk og væskestand hele tiden.</li></ol></details>'+
+  '<details><summary>Skal hele anlægget pumpes ned?</summary><p>Ikke altid. Skal kun E-111 åbnes, og lukker dens egne ventiler tæt, kan de andre kompressorer køre videre. Så er del 4 nok.</p></details>'+
+  '<details><summary>Kilder</summary><p>Rækkefølgen er fra Advansors manual til CO₂ Booster-anlæg, §2.D (Hillphoenix 2020), og skiftet af sikkerhedsventil er fra Booster Startup Guide. V-625B, V-638E og V-818 er læst ud af rørdiagrammet 2024-0256. Tryk og væskestand er eksempler.</p><p>Følg altid anlæggets egen vejledning, før du arbejder på et rigtigt anlæg.</p></details><div class="pdknap" style="margin-top:10px"><button type="button" id="pdIgen">Prøv igen</button></div>';
+  pan.querySelector('.pdluk').onclick=stop; $p('pdIgen').onclick=function(){ stop(); begynd(); }; fitAll(); $p('pdT').focus({preventScroll:true}); pan.scrollTop=0; }
+
+/* ── start og slut ── */
+function klik(e){ if(!pd.paa) return; e.stopPropagation(); if(window.drag&&window.drag.moved||pd.del===1||pd.del===4) return; var t=e.target, id=null; while(t&&t!==svg){ if(t.__v){ id=t.__v; break; } t=t.parentNode; }
+  /* ligger to ringe tæt, gælder den nærmeste */
+  var m0=svg.getScreenCTM(), nr=14; if(id&&m0&&e.target.nodeName==='circle') [].forEach.call(gM.children,function(g){ var x=Math.hypot(g.__p[0]*m0.a+m0.e-e.clientX,g.__p[1]*m0.d+m0.f-e.clientY); if(x<nr){ nr=x; id=g.__v; } });
+  if(id){ skift(id); return; }
+  var c=compOf(e.target); if(!c||pd.klar) return; var m=DELE[pd.del].v.filter(function(v){ return v[0]===c.id; })[0]; if(m){ skift(c.id); return; } svar('<p><b>'+c.id+'</b> skal du ikke bruge her. '+beskriv(c)+'</p>',false); }
+svg.addEventListener('click',klik,true);
+function begynd(){ pd.paa=true; pd.del=0; pd.lukket={}; pd.gal={}; pd.klar=false; pd.vist=false; pd.forsoeg=0; pd.fejl=0; pd.mangel=0; pd.hjaelp=0; pd.T=0; pd.svaret=false; if(typeof select==='function') select(null);
+  if(!grid){ grid=h('div',{class:'pdgrid'}); pan=h('div',{class:'pdpanel',id:'pdPanel',role:'region','aria-label':'Øvelse: pump-down'}); gFl=el('g',{'pointer-events':'none'},svg); gR=el('g',{'pointer-events':'none'},svg); gM=el('g',{id:'pdM','aria-hidden':'true'},svg); }
+  wrapEl.parentNode.insertBefore(grid,wrapEl); grid.appendChild(pan); grid.appendChild(wrapEl); plads(); gFl.style.display=gR.style.display=gM.style.display=''; svg.classList.add('pdon'); start.setAttribute('aria-pressed','true'); vis(); maerker(); flow(); zoom(); grid.scrollIntoView({block:'start'}); $p('pdT').focus({preventScroll:true}); }
+function stop(){ if(!pd.paa) return; pd.paa=false; grid.parentNode.insertBefore(wrapEl,grid); grid.remove(); wrapEl.style.scrollMarginTop=''; gFl.style.display=gR.style.display=gM.style.display='none'; svg.classList.remove('pdon'); start.setAttribute('aria-pressed','false'); fitAll(); start.focus({preventScroll:true}); }
+document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&pd.paa&&grid.contains(document.activeElement)) stop(); });
+if(/(?:^|[#&])pumpdown\b/.test(location.hash)||new URLSearchParams(location.search).get('pumpdown')) begynd();
+window.DJHPD={pd:pd,DELE:DELE,sted:sted};
+})();
