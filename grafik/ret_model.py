@@ -281,6 +281,23 @@ S6 += [
  ("var T=komp.userData.T, pr=PTRYK[T.fn], f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve", "var T=komp.userData.T, pr=drPr(T.fn), f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve"),
  ("var NC=44, NI=8, NO=10, nP", "var NC=komp.userData.T.cyl===6?60:44, NI=8, NO=10, nP"),   # plads til tættere sugegas
  ("var n=Math.round(cylGas.NC*p.m), S=cylGas;", "var n=Math.round(44*p.m*DR.ro), S=cylGas;"),
+ # fejlen «For høj overhedning» på MT: 30 K giver kun ca. 130 °C ved 80,5 bar(a). Den når 150 °C på en varm dag: 24,9/100 bar(a), 30 K → BITZER Software 155,1 °C (6CTEU-50LK) og 153,8 °C (4CTEU-30LK)
+ ("/* trykgastemperatur ved fejl: MT (trykforhold ca. 3) når stopgrænsen 150 °C ved høj overhedning.", "/* trykgastemperatur ved fejl: MT når stopgrænsen 150 °C ved 30 K overhedning på en varm dag: 24,9/100 bar(a) giver 155 °C (BITZER Software v7.2.1.6)."),
+ ("function hojMaal(){ return koel.fn==='MT'?156:", "function hojMaal(){ return koel.fn==='MT'?155:"),
+ ("function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */", "function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */\nvar HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */\nfunction hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj')); }\nfunction koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }"),
+ ("var oh=koelOH(), tSL=koel.t0+oh,", "var oh=koelOH(), varm=hojSag(), tSL=koelT0()+oh,"),
+ ("<span>advarsel 140 · stop 150 °C</span></div>';", "<span>advarsel 140 · stop 150 °C</span></div>'+(varm?'<div class=\"mr lille\"><span>varm sommerdag</span><span>sugegas 24,9 · trykgas 100 bar(a)</span></div>':'');"),
+ ("Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur. Find årsagen:", "Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur.'+(varm?' Det er også en varm dag, så gassen skal presses helt op til 100 bar(a). Med normal overhedning kan kompressoren godt klare det tryk (ca. 127 °C).':'')+' Find årsagen:"),
+ ("så den køler motoren dårligere, og trykgastemperaturen stiger. Bitzers", "så den køler motoren dårligere, og trykgastemperaturen stiger.'+(varm?' Her er det også en varm sommerdag, hvor trykgassen er på 100 bar(a). Med begge dele når den over 150 °C. Ved 80,5 bar(a) ville den kun blive ca. 130 °C (Bitzers software).':'')+' Bitzers"),
+ ("«Høj trykgastemperatur på '+anlaegsNr()+'.» Kølerummene er lidt for varme.'; },", "«Høj trykgastemperatur på '+anlaegsNr()+'.» '+(fnNu()==='MT'?'Det er en varm sommerdag, og kølerummene':'Kølerummene')+' er lidt for varme.'; },"),
+ ("' – helt op mod 150 °C, hvor IQ-modulet stopper kompressoren (advarsel ved 140 °C)'", "': over 150 °C, hvor IQ-modulet stopper kompressoren (advarsel ved 140 °C). Det er en varm sommerdag, så trykgassens tryk er ca. 100 bar(a). Det er normalt i varmt vejr og er ikke fejlen, for med 10 K overhedning ville trykgassen kun være ca. 127 °C'"),
+ ("pc=PTRYK[fn][1], te=tsatFraP(pe), oh=koelOH(),", "pc=hojSag(s)?HOJP[1]:PTRYK[fn][1], te=tsatFraP(pe), oh=koelOH(),"),
+ ("s==='hojoh'?0.9:s==='ventil'", "s==='hojoh'?(hojSag(s)?1.23:0.9):s==='ventil'"),   # Bitzer: 85,7 A og 50,3 A
+ ("case 'pc': return {t:dk(pc-1,1)+' bar(g)'};", "case 'pc': return {t:dk(pc-1,1)+' bar(g)'+(hojSag(s)?' (normalt på en varm sommerdag)':'')};"),
+ ("s==='lavoh'?0.3:0), te=tsatFraP(pe), ss=te+koelOH(),", "s==='lavoh'?0.3:hojSag(s)?-1.6:0), te=tsatFraP(pe), ss=te+koelOH(),"),
+ ("s==='lavoh'?0.3:0), pc=PTRYK[fn][1];", "s==='lavoh'?0.3:hojSag(s)?-1.6:0), pc=hojSag(s)?HOJP[1]:PTRYK[fn][1];"),
+ ("f:'Varm sugegas køler motoren dårligere, og komprimeringen starter fra en højere temperatur. Trykgassen bliver varmere – IQ-modulet advarer ved 140 °C og stopper ved 150 °C.'});", "f:'Varm sugegas køler motoren dårligere, og komprimeringen starter fra en højere temperatur. Trykgassen bliver varmere – IQ-modulet advarer ved 140 °C og stopper ved 150 °C.'+(fn==='MT'?' Ved 80,5 bar(a) stiger den fra ca. 100 til ca. 127 °C. På en varm sommerdag med 100 bar(a) når den op omkring 150 °C.':'')});"),
+ ("if(spiller&&!koelStop){ trykT+=", "if(koelStop&&spiller) koelStop=false;   /* startet igen: trykgassen bliver varm forfra */\n  if(spiller&&!koelStop){ trykT+="),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
  ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
  ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
@@ -316,6 +333,7 @@ def ret(fil):
 LAERER = [
  ("Panelet <b>«Lær med kompressoren»</b> øverst til højre har fem faner: Udforsk, Fejlfinding, Mål og beregn, Forudsig og Logbog.", "Under <b>«Opgaver»</b> ligger Fejlfinding, Mål og beregn, Forudsig og Logbog. De andre emner (Se ind, Gassen, Olien, Motoren og Data) viser kompressoren og forklarer den. De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave."),
  ("Trykgassen er ca. 2,2 gange tættere end sugegassen (MT: ca. 60 → 130 kg/m³).", "Trykgassen er ca. 2,4 gange tættere end sugegassen (MT: ca. 60 → 142 kg/m³)."),
+ ("Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm.", "Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm. På MT er det en varm sommerdag med ca. 100 bar(a) trykgas. Det tryk er normalt i varmt vejr og er ikke fejlen."),
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
 ]
 def ret_laerer(fil):

@@ -1205,13 +1205,13 @@ function ko6Byg(){ ko6.lbl.forEach(function(l){ l.el.remove(); }); ko6.lbl=[]; i
 var KOF=[[-10,'#1E63FF'],[0,'#2F8CFF'],[5,'#A48FD0'],[10,'#F59A45'],[20,'#F0702E'],[32,'#E0402A']].map(function(q){ return [q[0],new THREE.Color(q[1])]; }), koC=new THREE.Color();
 function koFarve(t,c){ for(var i=1;i<KOF.length-1&&t>KOF[i][0];i++); var a=KOF[i-1], b=KOF[i]; return c.copy(a[1]).lerp(b[1],Math.max(0,Math.min(1,(t-a[0])/(b[0]-a[0])))); }
 function ko6Frame(dt){ if(!ko6.paa) return; if(gas) gas.pts.visible=false; ko6.pt.visible=visGas; ko6.dr.visible=visGas&&koelFejl==='lav'; var D=ko6.dr.geometry.attributes.position; host.classList.toggle('smal',host.clientWidth<560); host.classList.toggle('lavt',host.clientHeight<520);
-  var A=ko6.pt.geometry.attributes.position, C=ko6.pt.geometry.attributes.color, t0=koel.t0+koelOH(), dT=koelFejl==='lav'?6:10, ff=spiller?1:0, tid=performance.now()/1000, x0=ko6.x[0], x1=ko6.x[1];
+  var A=ko6.pt.geometry.attributes.position, C=ko6.pt.geometry.attributes.color, t0=koelT0()+koelOH(), dT=koelFejl==='lav'?6:10, ff=spiller?1:0, tid=performance.now()/1000, x0=ko6.x[0], x1=ko6.x[1];
   ko6.q.forEach(function(q,i){ var v=ko6.v[q.v], b=v[0]; q.t=(q.t+dt*ff*0.115*q.f/b.L)%1; var k=q.t*160, j=Math.min(159,Math.floor(k)), p=b.p[j], r=b.p[j+1], f=k-j, x=p.x+(r.x-p.x)*f, y=p.y+(r.y-p.y)*f, z=p.z+(r.z-p.z)*f, inde=Math.max(0,Math.min(1,(0.318-x)/0.02)), kan=x<x0-0.034&&x>x1+0.030, w=v[2]?(kan?0.0008:0.007):(kan?0.0042:0.013), n;
     var d=q.a*w*inde+(1-inde)*q.a*0.006; if(v[2]&&kan){ var fi=q.b*q.b*2.3, R=0.0668; n=Math.sin(fi)*R; y+=KOD[1]*b.s*(Math.cos(fi)-1)*R; z+=KOD[2]*b.s*(Math.cos(fi)-1)*R; } else n=-q.b*(kan?0.010:0.030)*inde;
     if(!inde) n=(q.b-.5)*0.010; y+=KOD[1]*d*b.s+KON[1]*n+Math.sin(tid*5+q.ph)*0.0008; z+=KOD[2]*d*b.s+KON[2]*n; A.setXYZ(i,x,y,z);
     var g=Math.max(0,Math.min(1,(x0-x)/(x0-x1))), c=koFarve(t0+dT*g,koC); if(koelFejl==='lav'&&i%3===0){ if(g<0.55+q.b*0.6){ D.setXYZ(i/3,x,y,z); A.setXYZ(i,0,-50,0); } else D.setXYZ(i/3,0,-50,0); } C.setXYZ(i,c.r,c.g,c.b); });
   A.needsUpdate=C.needsUpdate=D.needsUpdate=true; ko6.pil.forEach(function(e){ e.material.opacity=ff?.95:.4; }); ko6Tekst(t0,dT); }
-function ko6Tekst(t0,dT){ function g(v){ v=Math.round(v); return (v>0?'+':v<0?'−':'')+Math.abs(v)+'\u00a0°C'; } var a=g(t0), b=g(t0+dT), t=koelStop?'<b>Stoppet: trykgassen er 150 °C</b><span>Den varme sugegas kunne ikke køle motoren nok.</span>':koelFejl==='hoj'?'<b>Gassen er varm allerede ved indgangen: '+a+'</b><span>Den køler motoren dårligere, og trykgassen bliver varmere.</span>':koelFejl==='lav'?'<b>Hvide prikker er væskedråber</b><span>De koger i motoren og gør motorenden så kold, at der kommer rim udenpå.</span>':'<b>Gassen bliver varmet op i motoren: '+a+'\u00a0→\u00a0'+b+'</b><span>Blå er kold, og orange er varmere. Temperaturerne er eksempler.</span>';
+function ko6Tekst(t0,dT){ function g(v){ v=Math.round(v); return (v>0?'+':v<0?'−':'')+Math.abs(v)+'\u00a0°C'; } var a=g(t0), b=g(t0+dT), t=koelStop?'<b>Stoppet: trykgassen er 150 °C</b><span>Varm sugegas og højt tryk på en varm dag blev for meget.</span>':koelFejl==='hoj'?'<b>Gassen er varm allerede ved indgangen: '+a+'</b><span>Den køler motoren dårligere. Det er også en varm dag med 100 bar(a) trykgas, så trykgassen bliver meget varm.</span>':koelFejl==='lav'?'<b>Hvide prikker er væskedråber</b><span>De koger i motoren og gør motorenden så kold, at der kommer rim udenpå.</span>':'<b>Gassen bliver varmet op i motoren: '+a+'\u00a0→\u00a0'+b+'</b><span>Blå er kold, og orange er varmere. Temperaturerne er eksempler.</span>';
   if(t===ko6.tekst) return; ko6.tekst=t; ko6.boks.innerHTML=t; ko6.boks.classList.toggle('fra',!!koelFejl); ko6.lbl[0].el.lastChild.textContent=(koelFejl==='hoj'?'Varm gas ind: ':'Kold gas ind: ')+a; ko6.lbl[4].el.lastChild.textContent='Videre til cylindrene: '+b; document.getElementById('koelVej').hidden=!!koelFejl; }
 function ko6Knap(){ koelVis=ko6.paa; var b=document.getElementById('koelBtn'); b.setAttribute('aria-pressed',String(koelVis)); b.textContent=koelVis?'Skjul sugegaskølingen':'Vis sugegaskølingen'; visKoel(); }
 function ko6Slut(){ if(!ko6.paa) return; ko6.paa=false; host.classList.remove('nrvis'); vis6(ko6.vaek); ko6.vaek=null; ko6.g.visible=false; ko6.lbl.forEach(function(l){ l.el.hidden=true; }); ko6.boks.hidden=true; ko6.tekst=''; if(gas) gas.pts.visible=visGas; if(fokusBank===null&&!ko6.selv) saetSnit(); ko6Knap(); }
@@ -2144,12 +2144,15 @@ function bygKoel(T,f){
   koel={lbl:lbl,mSL:mSL,mMot:mMot,mKr:mKr,mDL:mDL,rimM:rimM,fn:T.fn,t0:T0[T.fn],tdl:TDL[T.fn]};
   trykT=koel.tdl; koelStop=false; visKoel();
 }
-/* trykgastemperatur ved fejl: MT (trykforhold ca. 3) når stopgrænsen 150 °C ved høj overhedning. IT og LT (trykforhold ca. 2) bliver varmere, men når den ikke (skønnet) */
-function hojMaal(){ return koel.fn==='MT'?156:koel.tdl+(koel.fn==='IT'?35:30); }
+/* trykgastemperatur ved fejl: MT når stopgrænsen 150 °C ved 30 K overhedning på en varm dag: 24,9/100 bar(a) giver 155 °C (BITZER Software v7.2.1.6). IT og LT (trykforhold ca. 2) bliver varmere, men når den ikke (skønnet) */
+function hojMaal(){ return koel.fn==='MT'?155:koel.tdl+(koel.fn==='IT'?35:30); }
 function lavMaal(){ return Math.max(koel.fn==='MT'?50:Math.min(50,koel.tdl-10),koel.tdl-35); }
 function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */
+var HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */
+function hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj')); }
+function koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }
 function visKoel(){
-  if(!koel) return; var oh=koelOH(), tSL=koel.t0+oh, dMot=koelFejl==='lav'?6:10, tMot=tSL+dMot;
+  if(!koel) return; var oh=koelOH(), varm=hojSag(), tSL=koelT0()+oh, dMot=koelFejl==='lav'?6:10, tMot=tSL+dMot;
   function f(v){ return (v>0?'+':'')+Math.round(v)+' °C'; }
   koel.mSL.el.innerHTML='SL: '+f(tSL)+' <small>('+oh+' K overhedning)</small>';
   koel.mMot.el.innerHTML='Efter motoren: '+f(tMot);
@@ -2159,16 +2162,17 @@ function visKoel(){
   var el=document.getElementById('koelMaal');
   el.innerHTML='<div class="mr"><span>Trykgastemperatur</span><b style="color:'+(trykT>=140?'#C0392B':'inherit')+'">'+Math.round(trykT)+' °C</b></div>'+
     '<div class="bar"><i style="width:'+Math.min(100,trykT/160*100)+'%;background:'+(trykT>=140?'#C0392B':trykT>=120?'#E58A00':'#2E8B57')+'"></i></div>'+
-    '<div class="mr lille"><span>min. 50 °C i drift</span><span>advarsel 140 · stop 150 °C</span></div>';
+    '<div class="mr lille"><span>min. 50 °C i drift</span><span>advarsel 140 · stop 150 °C</span></div>'+(varm?'<div class="mr lille"><span>varm sommerdag</span><span>sugegas 24,9 · trykgas 100 bar(a)</span></div>':'');
   var tx=document.getElementById('koelTekst'), n=koel.fn==='LT'?'LT-fordamperne':(koel.fn==='IT'?'flashgassen fra receiveren':'MT-fordamperne');
-  if(koelStop) tx.innerHTML='<b style="color:#C0392B">Kompressoren er stoppet på for høj trykgastemperatur (150 °C).</b> Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur. Find årsagen: for høj overhedning fra '+n+', fx en fejlindstillet eller underforsynet ekspansionsventil eller for lidt kølemiddel. Tryk «Normal» for at nulstille.';
-  else if(koelFejl==='hoj') tx.innerHTML='<b>For høj overhedning ('+oh+' K):</b> Sugegassen er allerede varm, når den når motoren, så den køler motoren dårligere, og trykgastemperaturen stiger. Bitzers anvendelsesgrænser gælder ved 10 K overhedning. Over 10 K bliver grænserne mindre, og der kan kræves indsprøjtning i sugeledningen og en trykgastemperaturføler (KP-130). Hold øje med trykgastemperaturen: advarsel ved 140 °C, stop ved 150 °C.';
+  if(koelStop) tx.innerHTML='<b style="color:#C0392B">Kompressoren er stoppet på for høj trykgastemperatur (150 °C).</b> Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur.'+(varm?' Det er også en varm dag, så gassen skal presses helt op til 100 bar(a). Med normal overhedning kan kompressoren godt klare det tryk (ca. 127 °C).':'')+' Find årsagen: for høj overhedning fra '+n+', fx en fejlindstillet eller underforsynet ekspansionsventil eller for lidt kølemiddel. Tryk «Normal» for at nulstille.';
+  else if(koelFejl==='hoj') tx.innerHTML='<b>For høj overhedning ('+oh+' K):</b> Sugegassen er allerede varm, når den når motoren, så den køler motoren dårligere, og trykgastemperaturen stiger.'+(varm?' Her er det også en varm sommerdag, hvor trykgassen er på 100 bar(a). Med begge dele når den over 150 °C. Ved 80,5 bar(a) ville den kun blive ca. 130 °C (Bitzers software).':'')+' Bitzers anvendelsesgrænser gælder ved 10 K overhedning. Over 10 K bliver grænserne mindre, og der kan kræves indsprøjtning i sugeledningen og en trykgastemperaturføler (KP-130). Hold øje med trykgastemperaturen: advarsel ved 140 °C, stop ved 150 °C.';
   else if(koelFejl==='lav') tx.innerHTML='<b>For lav overhedning ('+oh+' K):</b> Sugegassen indeholder væskedråber (de lyse partikler). Motoren og motorenden bliver så kolde, at der dannes rim på motorsiden og evt. på klemkassen (KB-130 §5.7.2). CO₂ opløses mere i olien, så smøringen bliver dårligere, og trykgastemperaturen falder. Den skal være mindst 20 K over kondenserings-/gaskølertemperaturen (KB-130 §4.4.5) og i drift mindst 50 °C. I parallelle kompressorer bør overhedningen ikke være under 10 K.';
   else tx.innerHTML='<b>Sådan køles motoren:</b> Motoren sidder inde i kølekredsen (semihermetisk). Sugegassen fra '+n+' kommer ind ved SL i motorenden, fordeler sig rundt om hele motoren: den strømmer hen over viklingshovederne i begge ender, gennem luftspalten mellem rotor og stator og i kanalerne langs statorens yderside, hele vejen rundt. Undervejs optager den motorens varmetab. Først derefter går gassen gennem krumtaphuset og op i topstykkernes sugekammer. Sugegassen bliver derfor nogle grader varmere på vej gennem motoren. Bitzers data gælder ved 10 K overhedning ved SL.';
 }
 function opdKoel(dt){
   if(!koel) return;
   var maal=koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);
+  if(koelStop&&spiller) koelStop=false;   /* startet igen: trykgassen bliver varm forfra */
   if(spiller&&!koelStop){ trykT+=(maal-trykT)*Math.min(1,dt*(koelFejl==='hoj'?0.12:0.6)); }
   else if(!spiller){ trykT+=(Math.max(30,koel.tdl-50)-trykT)*Math.min(1,dt*0.05); }
   if(koelFejl==='hoj'&&trykT>=150&&!koelStop){ koelStop=true; spiller=false; var pb=document.getElementById('play'); pb.textContent='Afspil'; pb.setAttribute('aria-pressed','false'); }
@@ -3033,11 +3037,11 @@ var SAGER={
     hint:'Mål sugetrykket og temperaturen på sugeledningen ved SL. Regn overhedningen ud: Ss − te.',
     forklar:'Sugetrykket er normalt, men sugeledningen er næsten lige så kold som fordampningstemperaturen: overhedningen er kun ca. 2 K. Der følger væskedråber med sugegassen. Det ses som rim på motorenden og SL-ventilen, og trykgastemperaturen falder. Væske i kompressoren fortynder olien og kan give væskeslag på ventilerne. Årsagen findes ude ved fordamperne (AKV/S2-føler, overhedningsindstilling) eller i ULS-modulet – ikke i kompressoren.'},
   hojoh:{titel:'For høj overhedning – for lidt kølemiddel til fordamperne',
-    opkald:function(){ return 'Alarm fra styringen: «Høj trykgastemperatur på '+anlaegsNr()+'.» Kølerummene er lidt for varme.'; },
+    opkald:function(){ return 'Alarm fra styringen: «Høj trykgastemperatur på '+anlaegsNr()+'.» '+(fnNu()==='MT'?'Det er en varm sommerdag, og kølerummene':'Kølerummene')+' er lidt for varme.'; },
     saet:function(){ koelFejl='hoj'; if(koel) trykT=koel.tdl+(hojMaal()-koel.tdl)*0.45; },
     noegle:['ss','sd'], handling:'h_fyldning',
     hint:'Se på trykgastemperaturen og på, hvor varm sugegassen er ved SL.',
-    forklar:function(){ return 'Sugegassen kommer varm ind (ca. 30 K overhedning). Den køler motoren dårligt, og trykgassen bliver varmere end normalt'+(fnNu()==='MT'?' – helt op mod 150 °C, hvor IQ-modulet stopper kompressoren (advarsel ved 140 °C)':' (på denne kompressor med lavt trykforhold når den ikke stopgrænsen på 150 °C, men den er tydeligt over det normale)')+'. Sugetrykket er lidt lavere end normalt. Typiske årsager: for lidt kølemiddel, tilstoppede AKV-filtre eller dårligt isoleret sugeledning.'; }},
+    forklar:function(){ return 'Sugegassen kommer varm ind (ca. 30 K overhedning). Den køler motoren dårligt, og trykgassen bliver varmere end normalt'+(fnNu()==='MT'?': over 150 °C, hvor IQ-modulet stopper kompressoren (advarsel ved 140 °C). Det er en varm sommerdag, så trykgassens tryk er ca. 100 bar(a). Det er normalt i varmt vejr og er ikke fejlen, for med 10 K overhedning ville trykgassen kun være ca. 127 °C':' (på denne kompressor med lavt trykforhold når den ikke stopgrænsen på 150 °C, men den er tydeligt over det normale)')+'. Sugetrykket er lidt lavere end normalt. Typiske årsager: for lidt kølemiddel, tilstoppede AKV-filtre eller dårligt isoleret sugeledning.'; }},
   olielav:{titel:'For lidt olie i kompressoren',
     opkald:function(){ return 'Alarm fra IQ-modulet på '+anlaegsNr()+': «Olieniveau.» Kompressoren har stoppet et par gange i nat.'; },
     saet:function(){ olieFejl=true; olieAlarm=0; olieNiveau=0.42; saetOlieNiveau(); },
@@ -3075,12 +3079,12 @@ var VAERKTOJ=[
   ['skue','Se i skueglasset (olie)'],['olieT','Oliens temperatur under skueglasset'],['strom','Tangamperemeter på forsyningen'],['ir','Varmekamera (IR)'],
   ['lyt','Lyt og se på kompressoren 🔊'],['iq','IQ-modulet (BEST-appen)']];
 function aflaes(v){
-  var fn=fnNu(), s=laer.sag, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:0), pc=PTRYK[fn][1], te=tsatFraP(pe), oh=koelOH(),
+  var fn=fnNu(), s=laer.sag, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:0), pc=hojSag(s)?HOJP[1]:PTRYK[fn][1], te=tsatFraP(pe), oh=koelOH(),
       sd=trykT+(s==='ventil'?22:0), imax=(ELDATA[typeNavn]||[40,200])[0], bankAf=s==='crii'&&harCRII();
-  var I=imax*0.7*(s==='lavoh'?1.03:s==='hojoh'?0.9:s==='ventil'?0.88:bankAf?0.72:1);
+  var I=imax*0.7*(s==='lavoh'?1.03:s==='hojoh'?(hojSag(s)?1.23:0.9):s==='ventil'?0.88:bankAf?0.72:1);
   switch(v){
     case 'pe': return {t:dk(pe-1,1)+' bar(g)', n:'manometeret viser overtryk; '+dk(pe,1)+' bar(a)'};
-    case 'pc': return {t:dk(pc-1,1)+' bar(g)'};
+    case 'pc': return {t:dk(pc-1,1)+' bar(g)'+(hojSag(s)?' (normalt på en varm sommerdag)':'')};
     case 'ss': return {t:fortegn(te+oh,1)+' °C'};
     case 'sd': return {t:fortegn(sd,0)+' °C'+(sd>=140?' (advarsel over 140 °C)':'')};
     case 'skue': return {t:(olie&&(olie.yb+olie.h0*olieNiveau-(olie.sgY-0.013))/0.026<0.08)?'ingen olie at se – under bunden af skueglasset':(olieSkum>0.15||olieKold?'olien skummer kraftigt':'olien står i nederste halvdel – normalt')};
@@ -3247,7 +3251,7 @@ function forudsigKort(){
     f:'Den samme masse kølemiddel, der suges ind, presses ud – men i et mindre rumfang. Her er sugegassen ca. '+td.sug+' kg/m³ og trykgassen ca. '+td.tryk+' kg/m³: '+dk(forh,1)+' gange tættere. Se, hvordan molekylerne pakkes tættere i trykkammeret.'});
   k.push({q:'Overhedningen ved SL stiger fra 10 til 30 K. Hvad sker der med trykgastemperaturen?',o:['Den falder','Den er uændret','Den stiger – kompressoren kan stoppe ved 150 °C'],r:2,
     vis:function(){ laerNormal(); if(!koelVis) $('koelBtn').click(); saetKoelFejl('hoj'); },
-    f:'Varm sugegas køler motoren dårligere, og komprimeringen starter fra en højere temperatur. Trykgassen bliver varmere – IQ-modulet advarer ved 140 °C og stopper ved 150 °C.'});
+    f:'Varm sugegas køler motoren dårligere, og komprimeringen starter fra en højere temperatur. Trykgassen bliver varmere – IQ-modulet advarer ved 140 °C og stopper ved 150 °C.'+(fn==='MT'?' Ved 80,5 bar(a) stiger den fra ca. 100 til ca. 127 °C. På en varm sommerdag med 100 bar(a) når den op omkring 150 °C.':'')});
   k.push({q:'Overhedningen falder til ca. 2 K. Hvad ser du på motorenden?',o:['Den bliver varmere','Den bliver kold, og der kommer rim','Ingen forskel'],r:1,
     vis:function(){ laerNormal(); if(!koelVis) $('koelBtn').click(); saetKoelFejl('lav'); },
     f:'Med næsten ingen overhedning følger væskedråber med sugegassen. De koger i motoren, som bliver kold, og der dannes rim på motorenden og SL. Væske kan fortynde olien og give væskeslag.'});
@@ -3356,7 +3360,7 @@ function termoMat(){ return new THREE.ShaderMaterial({uniforms:{tA:{value:20},tB
   vertexShader:TERMO_VS,fragmentShader:TERMO_FS,clipping:true,clippingPlanes:[clip],side:THREE.DoubleSide}); }
 /* temperaturerne lige nu (samme beregning som fejlfindingens aflæsninger) */
 function termoTal(){
-  var fn=fnNu(), s=laer.mode==='fejl'?laer.sag:null, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:0), te=tsatFraP(pe), ss=te+koelOH(),
+  var fn=fnNu(), s=laer.mode==='fejl'?laer.sag:null, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:hojSag(s)?-1.6:0), te=tsatFraP(pe), ss=te+koelOH(),
       sd=trykT+(s==='ventil'?22:0), bankAf=harCRII()&&(s==='crii'||(s===null&&kapacitet<100)), nb=komp.userData.dim.banker.length, bank=[];
   for(var b=0;b<nb;b++){ var tb=sd-18; if(s==='ventil'&&b===0) tb+=28; if(bankAf&&b===0) tb=te+32; bank.push(tb); }
   var mid=bank.reduce(function(a,x){ return a+x; },0)/nb;
@@ -3533,7 +3537,7 @@ function manoByg(){
   g.traverse(function(o){ if(o.isMesh){ o.castShadow=true; if(!o.userData.del) o.userData.del='manometersaet'; } });
   S.add(g); mano.g=g; tegnSkive(mano.lav,0); tegnSkive(mano.hoej,0); }
 function manoTryk(){
-  var fn=fnNu(), s=laer.mode==='fejl'?laer.sag:null, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:0), pc=PTRYK[fn][1];
+  var fn=fnNu(), s=laer.mode==='fejl'?laer.sag:null, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:hojSag(s)?-1.6:0), pc=hojSag(s)?HOJP[1]:PTRYK[fn][1];
   return {pe:pe-1,pc:pc-1}; }
 function manoSlange(navn,farve,fra,port){
   var pw=new THREE.Vector3(); port.o.getWorldPosition(pw); var dir=port.dir.clone().transformDirection(port.o.parent.matrixWorld).normalize(), fw=new THREE.Vector3(); fra.getWorldPosition(fw);
