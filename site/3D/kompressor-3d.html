@@ -1249,9 +1249,11 @@ function ga6Fejl(ty){ [[1,'sv','Sugeventil'],[3,'tv','Trykventil']].forEach(func
 function ga6Hul(dt){ var ty=PV.fejl, h=komp.userData.geo.hulD, p=ga6.p, N=26, i; if(!ga6.hul||ga6.hul.parent!==komp){ if(ty!=='tv'&&ty!=='sv') return; var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(N*3),3)); ga6.hul=new THREE.Points(g,new THREE.PointsMaterial({size:0.0062,map:gasSprite,transparent:true,depthWrite:false,toneMapped:false})); ga6.hul.frustumCulled=false; ga6.hul.renderOrder=7; ga6.hul.userData.t=0; komp.add(ga6.hul); }
   var tv=ty==='tv', H=ga6.hul, gap=komp.userData.geo.vpl-p.top, ned=-Math.min(0.016,Math.max(0.0008,gap-0.003)), paa=visGas&&(tv?p.k<0.97&&!p.tA:ty==='sv'&&p.k>0.04&&!p.sA); H.visible=paa; if(!paa) return; if(spiller||PV.tr>0) H.userData.t+=dt*0.75;
   var W=tv?[[-0.30*h,0.024],[-0.21*h,0.013],[-0.19*h,0.005],[-0.18*h,-0.001],[-0.08*h,ned]]:[[0.10*h,ned],[0.27*h,Math.max(ned,-0.004)],[0.307*h,0.002],[0.307*h,0.010],[0.36*h,0.026]], A=H.geometry.attributes.position; H.material.color.set(FN[komp.userData.T.fn].sug).lerp(new THREE.Color(FN[komp.userData.T.fn].tryk),tv?1:p.k);
-  for(i=0;i<N;i++){ var x=((H.userData.t+i/N)%1)*4, j=Math.min(3,Math.floor(x)), f=x-j, sp=(j===0?1-f:j===3?f:0)*0.006, q=ga6P(W[j][0]+(W[j+1][0]-W[j][0])*f+Math.sin(i*7.1)*(sp+0.0006),W[j][1]+(W[j+1][1]-W[j][1])*f+Math.cos(i*4.3)*sp*0.6,0.0015); A.setXYZ(i,q.x,q.y,q.z); } A.needsUpdate=true; }
+  for(i=0;i<N;i++){ var x=((H.userData.t+i/N)%1)*4, j=Math.min(3,Math.floor(x)), f=x-j, sp=(j===0?1-f:j===3?f:0)*0.006, hy=W[j][1]+(W[j+1][1]-W[j][1])*f+Math.cos(i*4.3)*sp*0.6, q=ga6P(W[j][0]+(W[j+1][0]-W[j][0])*f+Math.sin(i*7.1)*(sp+0.0006),hy,0.0015); A.setXYZ(i,q.x,hy<0.0032-gap?-50:hy<0.003&&gap<0.0065?-50:q.y,q.z);   /* en kugle, der ikke er plads til over stemplet, tegnes ikke */ } A.needsUpdate=true; }
 /* gassen foran snittet skjules (i opdGas), ellers ser den ud til at løbe gennem metallet */
 function ga6For(p){ return ga6.paa&&clip.normal.x*p.x+clip.normal.z*p.z+clip.constant<0; }
+/* gas i cylinderen, der ligger foran snittet og ud for ventilpladen (eller i spalten, når stemplet er i top), ville ligge oven på metallet */
+function ga6Over(v,o,p,gap){ return ga6For(v)&&(gap<0.005||(v.x-o.x)*p.u.x+(v.y-o.y)*p.u.y+(v.z-o.z)*p.u.z>p.top+gap-0.0025); }
 function ga6Fart(paa){ var f=document.getElementById('fart'); if(paa){ ga6.fart=f.value; f.value=GAFART; } else { if(ga6.fart!=null&&+f.value===GAFART) f.value=ga6.fart; ga6.fart=null; } }
 function ga6Frame(dt){ if(!ga6.paa) return; var nu=pvFejlNu(theta+ga6.p.fase-ga6.p.a), f=anim.bankAf&&anim.bankAf[ga6.p.bank]?4:nu?nu.fa:ga6.p.sA?0:ga6.p.tA?2:ga6.p.op?1:3; pvFrame(dt,f); host.classList.toggle('smal',host.clientWidth<560); host.classList.toggle('lavt',host.clientHeight<520); var p=ga6.p, g=komp.userData.geo; ga6.lbl[2].o2.position.y=g.ay+p.top-0.010; ga6Aaben(dt); ga6Hul(dt);
   if(f===ga6.fase) return; ga6.fase=f; var q=GATAKT[f], li=document.getElementById('gasVej').children; var ft=f<4&&PVF[PV.fejl]&&PVF[PV.fejl].b; ga6.boks.innerHTML='<b>'+q[0]+'</b><span>'+(ft?ft[f]:q[1])+'</span>'; ga6.boks.classList.toggle('fra',f===4||!!ft);
@@ -2670,12 +2672,12 @@ function opdCylGas(dt,cS,cT){
         if(S.age[gi]<0.45){ var tt=S.age[gi]/0.45, ee=1-Math.pow(1-tt,3); S.age[gi]+=dt;
           var pin2=V(p.cx,g.ay,0).addScaledVector(p.u,g.vpl+0.004).addScaledVector(e1,(Math.cos(ph)<0?-1:1)*g.hulD*0.15).addScaledVector(e2,g.hulD*0.275);
           var maal3=vC.clone(); vC.copy(pin2).lerp(maal3,ee); }
-        S.pos[o]=vC.x; S.pos[o+1]=vC.y; S.pos[o+2]=vC.z; saet(vC.x,vC.y,vC.z,tmpC);
+        S.pos[o]=vC.x; S.pos[o+1]=vC.y; S.pos[o+2]=vC.z; saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,tmpC);
       } else if(S.vis[gi]){
         if(!S.lv[gi]){ S.lv[gi]=1; S.age[gi]=0; }
         if(S.age[gi]<0.35){ var t4=S.age[gi]/0.35; S.age[gi]+=dt;
           var ut=V(p.cx,g.ay,0).addScaledVector(p.u,g.vpl+0.012).addScaledVector(e1,(Math.round(Math.cos(ph)*1.4))*g.hulD*0.35).addScaledVector(e2,-g.hulD*0.2);
-          vC.set(S.pos[o],S.pos[o+1],S.pos[o+2]).lerp(ut,t4); saet(vC.x,vC.y,vC.z,cT); }
+          vC.set(S.pos[o],S.pos[o+1],S.pos[o+2]).lerp(ut,t4); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,cT); }
         else { S.vis[gi]=0; S.lv[gi]=0; skjul(); }
       } else skjul();
     }

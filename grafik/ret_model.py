@@ -271,6 +271,9 @@ S6 += [
  # en utæt ventil i cylinderen i snittet: tryk, ventiler og masse hentes fra den beregnede fejlkurve
  ("    if(afkoblet){ k=0; sAaben=!op&&s<0.97;", "    var fe=!afkoblet&&ga6.paa&&i===ga6.i?pvFejlNu(theta+p.fase-p.a):null; if(fe){ k=fe.k; sAaben=fe.a===1; tAaben=fe.a===2; takt=fe.t; }\n    if(afkoblet){ k=0; sAaben=!op&&s<0.97;"),
  ("    p.m=mm;", "    if(fe) mm=fe.m; p.m=mm;"),
+ # gassen i cylinderen tegnes ikke oven på ventilpladens metal i cylindersnittet
+ ("S.pos[o+2]=vC.z; saet(vC.x,vC.y,vC.z,tmpC);", "S.pos[o+2]=vC.z; saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,tmpC);"),
+ (".lerp(ut,t4); saet(vC.x,vC.y,vC.z,cT); }", ".lerp(ut,t4); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,cT); }"),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
  ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
  ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
