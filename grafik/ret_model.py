@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -260,6 +260,14 @@ S6 += [
  # stjernediagrammet: L2 går til V og L3 til W (som i teksten og klemkassen); teksterne står fri af stregerne
  ('<text x="128" y="104" class="lille">stjernepunkt</text>', '<text x="129" y="90" class="lille">stjernepunkt</text>'),
  ('<text x="180" y="122" class="lille">V–Y</text><text x="20" y="122" class="lille">W–Z</text>', '<text x="180" y="122" class="lille">W–Z</text><text x="58" y="104" class="lille">V–Y</text>'),
+ # op/ned følger krumtappens vinkel, ikke forskellen siden sidste billede: før sprang en cylinder fra sugning til kompression, når man trykkede Pause
+ ("op=p.dPrev===undefined?true:d>=p.dPrev; p.dPrev=d;", "op=Math.sin(theta+p.fase-p.a)<0;"),
+ ("  opdCylGas(spiller?dt:0, cS, cT);", "  opdCylGas(spiller||PV.tr>0?dt:0, cS, cT);"),
+ # trykket i cylinderen følger p·v^n med n af modellens egne tryk og tætheder (passer med CO2-data inden for 0,1 bar; før op til 2 bar for højt undervejs)
+ ("r:r,c:c}:{t:0.82", "r:r,c:c,P:PTRYK[U.fn][1]/PTRYK[U.fn][0],n:Math.log(PTRYK[U.fn][1]/PTRYK[U.fn][0])/Math.log(r)}:{t:0.82"),
+ ("k=vt.r?((1+vt.c)/(1-s+vt.c)-1)/(vt.r-1):", "k=vt.r?pvK(vt,s,true):"),
+ ("k=vt.r?Math.max(0,(vt.r*vt.c/(vt.c+1-s)-1)/(vt.r-1)):", "k=vt.r?pvK(vt,s,false):"),
+ ("a[i*3]=tmp.x; a[i*3+1]=tmp.y; a[i*3+2]=tmp.z; var cc=tryk?", "a[i*3]=tmp.x; a[i*3+1]=ga6For(tmp)?-50:tmp.y; a[i*3+2]=tmp.z; var cc=tryk?"),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
  ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
  ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
