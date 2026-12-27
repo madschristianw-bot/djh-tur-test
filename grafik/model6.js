@@ -49,6 +49,13 @@ function opad6(s,y0,y1,b){ var g=new THREE.ExtrudeGeometry(s,{depth:y1-y0-(b||0)
 function klods6(s,y0,y1,b){ var g=opad6(s,y0,y1,b), p=g.attributes.position; for(var i=0;i<p.count;i++) if(p.getY(i)<y0) p.setY(i,y0); g.computeVertexNormals(); return g; }
 function hoved6(){ return gods6('hoved').alle; }   /* origo 38,4 mm over ventilpladens underside; oversiden 59,5 mm */
 function blok6(h){ return saml6([klods6(omr6(0.001),-h/2,h/2,0.0025)]); }
+/* det, man ser af blokken: over- og underside har hul til de to boringer (snittet bruger den lukkede form ovenfor) */
+function blok6vis(h,dx,r){ var g=blok6(h), P=g.attributes.position.array, N=g.attributes.normal.array, U=g.attributes.uv.array, p=[], n=[], u=[];
+  for(var i=0;i<P.length;i+=9){ var y=P[i+1]; if(Math.abs(Math.abs(y)-h/2)<1e-6&&Math.abs(P[i+4]-y)<1e-6&&Math.abs(P[i+7]-y)<1e-6) continue; for(var k=0;k<9;k++){ p.push(P[i+k]); n.push(N[i+k]); if(k<6) u.push(U[i/3*2+k]); } }
+  var v=new THREE.BufferGeometry(); v.setAttribute('position',new THREE.Float32BufferAttribute(p,3)); v.setAttribute('normal',new THREE.Float32BufferAttribute(n,3)); v.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));
+  function flade(ud,op){ var s=omr6(ud); [-1,1].forEach(function(q){ var c=new THREE.Path(); c.absarc(q*dx/2,0,r,0,Math.PI*2,true); s.holes.push(c); }); var f=new THREE.ShapeGeometry(s,24).toNonIndexed(), a=f.attributes.position, m=f.attributes.normal; f.rotateX(-Math.PI/2); f.translate(0,op?h/2:-h/2,0);
+    if(!op) for(var j=0;j<a.count;j++){ m.setXYZ(j,0,-1,0); if(j%3===1){ var x=a.getX(j), z=a.getZ(j); a.setXYZ(j,a.getX(j+1),a.getY(j),a.getZ(j+1)); a.setXYZ(j+1,x,a.getY(j),z); } } return f; }
+  return saml6([v,flade(-0.0015,1),flade(0.001,0)]); }
 function sekskant6(r,h){ var a=new THREE.CylinderGeometry(r,r,h*0.8,6).toNonIndexed(), b=new THREE.CylinderGeometry(r*0.82,r,h*0.2,6).toNonIndexed(), c=new THREE.CylinderGeometry(r*1.04,r*1.04,0.0012,24).toNonIndexed(); a.translate(0,h*0.4,0); b.translate(0,h*0.9,0); c.translate(0,0.0003,0); return [a,b,c]; }
 /* skrue på en flade: p = punkt på fladen, n = retning ud, r = omskreven radius, h = hovedets højde, inbus = cylinderhoved med unbrako */
 function skrue6(par,p,n,r,h,del,inbus){ var q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),n), g=new THREE.Group(); g.position.copy(p); g.quaternion.copy(q); par.add(g);

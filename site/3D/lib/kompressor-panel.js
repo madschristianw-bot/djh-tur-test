@@ -126,7 +126,7 @@ function ryd(){ if(iOpgave()) return; if(fejlTrykket.olie) $('olieFyldBtn').clic
   ['pakkeBtn','termoBtn','manoBtn','rontBtn','koelBtn','feltBtn','klemBtn','navnBtn','maalBtn','tilslBtn'].forEach(function(id){ saetPaa(id,false); });
   if(+$('kap').value<100&&!$('criiFindes').hidden) skyd('kap',100); }
 /* modellen stiller sig selv, så den viser emnet */
-var VIS={ind:function(){ $('nulstil').click(); skyd('snit',50); },gas:function(){ if(seks()) $('stempelBtn').click(); else { $('nulstil').click(); skyd('snit',50); } saetPaa('gasBtn',true); },
+var VIS={ind:function(){ $('nulstil').click(); skyd('snit',50); },gas:function(){ if(seks()) D.grafik.stempler(false); else { $('nulstil').click(); skyd('snit',50); } saetPaa('gasBtn',true); },
   crii:function(){ if(!$('criiFindes').hidden) $('criiBtn').click(); else $('nulstil').click(); },olie:function(){ $('olieBtn').click(); D.ctl.target.y+=0.06; D.cam.position.y+=0.06; D.ctl.update(); },koel:function(){ saetPaa('koelBtn',true); },
   motor:function(){ $('motorBtn').click(); },klem:function(){ $('nulstil').click(); saetPaa('klemBtn',true); },laer:function(){ $('nulstil').click(); },data:function(){ $('nulstil').click(); saetPaa('maalBtn',true); if(window.__menneske) window.__menneske.visible=false; }};   /* målestokken er for stor til dette billede */
 function stil(k){ if(!k||iOpgave()||laast(k)) return; VIS[k](); tilpas(); }
@@ -152,6 +152,7 @@ function opgaveTegn(){ udf.hidden=!iOpgave()&&L.laer.mode!=='log'; igang.hidden=
 GRUPPER.forEach(function(g){ var b=knap('',ikon(g[0])+'<span>'+g[1]+'</span>',function(){ if(nu&&gruppeAf(nu)===g) vis(null); else vis(g[2].indexOf(sidst)>=0?sidst:g[2][0]); }); b.dataset.g=g[0]; nav.appendChild(b); });
 /* «Nulstil» trykket af et menneske rydder det hele: visninger, fejl og kamera */
 $('nulstil').addEventListener('click',function(e){ if(!e.isTrusted) return; ryd(); kort.hidden=true; tilpas(); });
+$('stempelBtn').addEventListener('click',tilpas);
 $('pakkeBtn').addEventListener('click',function(){ if(!$('pakkeBox').hidden) requestAnimationFrame(function(){ $('pakkeBox').scrollIntoView({block:'nearest'}); }); });
 document.addEventListener('keydown',function(e){ if(e.key!=='Escape') return; if(!kort.hidden) kort.hidden=true; else if(nu!==null) vis(null); });
 

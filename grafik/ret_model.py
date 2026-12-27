@@ -192,6 +192,8 @@ S6 += [
  ("  hu=stencil(me,me.geometry,'h5');", "  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); return; }\n  hu=stencil(me,me.geometry,'h5');"),
 ]
 S6 += [
+ # cylinderblokkens overside lå som et låg over boringerne (set, når topstykke og ventilplade er løftet)
+ ("blk.userData.bank=bi;", "blk.userData.bank=bi; if(S6) blk.geometry=blok6vis(blkH,dx,hulD/2+0.0012);"),
  # indmaden som støbt net: de gamle klodser udelades på den 6-cylindrede
  ("var hv=new THREE.Mesh(hg2,", "if(S6) return; var hv=new THREE.Mesh(hg2,"),
  ("  function lavStempel(){\r\n", "  function net6(g,navn,m,d){ var me=new THREE.Mesh(gods6(navn).alle,m); me.userData.del=d; g.add(me); stencil(me,me.geometry,'h4').forEach(function(o){ o.renderOrder=1.92; }); return me; }\n  function lavStempel(){\n"),

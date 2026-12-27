@@ -185,6 +185,7 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
   K.traverse(function(o){ if(!o.isMesh) return; var g=o.geometry, p=g.parameters||{}, del=o.userData.del;
     if(o.material.colorWrite===false) return;                    /* stencil-kopier følger deres del */
     if(g.type==='ExtrudeGeometry'&&del==='plejlstang') return skiftFast(o,p.shapes.holes.length?former.ramme:former.krop);
+    if(del==='pakning'&&o.material.isMeshStandardMaterial) saet(o.material,'side',THREE.DoubleSide);      /* overskåret pakning: en mørk streg i stedet for en åben sprække */
     /* kravens huller i blokken faldt sammen med boringens væg og gav hvide streger: 1 mm større */
     if(g.type==='ExtrudeGeometry'&&del==='cylinderblok'&&o.userData.indv&&p.shapes&&p.shapes.holes&&p.shapes.holes.length){ var f=new THREE.Shape(p.shapes.getPoints()); p.shapes.holes.forEach(function(q){ var m=new THREE.Box2().setFromPoints(q.getPoints()).getCenter(new THREE.Vector2()), n=new THREE.Path(); n.absarc(m.x,m.y,G.hulD/2+0.0022,0,Math.PI*2,true); f.holes.push(n); });
       return skiftGeo(o,new THREE.ExtrudeGeometry(f,{depth:p.options.depth,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2)); }
@@ -216,8 +217,8 @@ var kugle=(function(){ var N=128,c=document.createElement('canvas'); c.width=c.h
     d.data[k]=d.data[k+1]=d.data[k+2]=Math.min(255,185*f); d.data[k+3]=Math.max(0,Math.min(255,(1-Math.sqrt(r2))*N*0.43*255+128)); }
   x.putImageData(d,0,0); return new THREE.CanvasTexture(c); })();
 /* gas, hvis kanal eller topstykke er skåret væk, skal ikke svæve i luften: skjules mere end 8 mm foran snittet */
-var gasPlan=new THREE.Plane(new THREE.Vector3(0,0,-1),9);
-function gasPynt(){ nuKomp.traverse(function(o){ if(o.isPoints&&o.material.isPointsMaterial&&o.material.map!==kugle){ saet(o.material,'map',kugle); saet(o.material,'alphaToCoverage',GL2); saet(o.material,'toneMapped',false); saet(o.material,'clippingPlanes',[gasPlan]); saet(o.material,'size',o.material.size*1.12); o.material.needsUpdate=true; } }); }
+var gasPlan=new THREE.Plane(new THREE.Vector3(0,0,-1),9), gasLoft=new THREE.Plane(new THREE.Vector3(0,-1,0),9);   /* gasLoft: når topstykket er løftet, vises gas kun op til ventilpladens overside */
+function gasPynt(){ nuKomp.traverse(function(o){ if(o.isPoints&&o.material.isPointsMaterial&&o.material.map!==kugle){ saet(o.material,'map',kugle); saet(o.material,'alphaToCoverage',GL2); saet(o.material,'toneMapped',false); saet(o.material,'clippingPlanes',[gasPlan,gasLoft]); saet(o.material,'size',o.material.size*1.12); o.material.needsUpdate=true; } }); }
 
 /* ───────── 4) kontaktskygger ─────────
    Billedet tegnes til en buffer med dybde og stencil (snittets teknik er uændret). Ud fra dybden regnes, hvor lyset har svært
@@ -282,16 +283,28 @@ function taend(){ aktiv=true; if(!env) env=studie(); saet(S,'environment',env);
 function sluk(doed){ aktiv=false; R.shadowMap.autoUpdate=true; if(prFoer){ R.setPixelRatio(prFoer); prFoer=0; } if(!doed){ var rx=trykket('rontBtn'); stencilDele.forEach(function(m){ m.visible=!rx; }); } stencilDele=[]; geometriTilbage(doed); oliesnit=null; if(foring){ foring.visible=true; foring=null; } tilbageMat(); for(var i=gemt.length-1;i>=0;i--){ var g=gemt[i]; g[0][g[1]]=g[2]; if(g[0].isMaterial) g[0].needsUpdate=true; } gemt=[]; skyggekort(2048,1.1); }
 var knap=document.createElement('button'); knap.type='button'; knap.id='grafikBtn'; knap.title='Skift mellem den nye og den oprindelige grafik (kun 6CTEU-50LK)';
 /* genvej: snittet lige gennem den lodrette cylinderbank, hvor stempler, bolte og plejlstænger ses skåret op */
-var stBtn=document.createElement('button'); stBtn.type='button'; stBtn.id='stempelBtn'; stBtn.textContent='Se stemplerne'; stBtn.title='Snit gennem den lodrette cylinderbank';
-stBtn.onclick=function(){ var n=document.getElementById('nulstil'), s=document.getElementById('snit'); if(trykket('rontBtn')) document.getElementById('rontBtn').click(); if(trykket('termoBtn')) document.getElementById('termoBtn').click(); n.click(); s.value=96; s.dispatchEvent(new Event('input'));
-  var d=nuKomp.userData.dim, y=nuKomp.position.y+d.ay+d.Rk*0.55, x=(d.cxs[0]+d.cxs[1])/2; D.ctl.target.set(x,y,0); cam.position.set(x+0.10,y+0.10,0.62); D.ctl.update(); };
+var stBtn=document.createElement('button'); stBtn.type='button'; stBtn.id='stempelBtn'; stBtn.textContent='Se stemplerne'; stBtn.title='Topstykket løftes, og snittet går gennem ventilpladens porte: du ser stempler, ventilplade og ventiler';
+/* Snittet ligger 11 mm foran akslen – midt gennem trykportene i den lodrette bank (snit 88). Længere inde skæres hele tryksiden af ventilpladen væk.
+   aaben: topstykket er løftet, så ventilpladen ses fra oven. Ellers er det samlet (emnet Gassen, hvor gassen skal kunne følges gennem trykkammeret) */
+function stempler(aaben){ var n=document.getElementById('nulstil'), s=document.getElementById('snit'); if(trykket('rontBtn')) document.getElementById('rontBtn').click(); if(trykket('termoBtn')) document.getElementById('termoBtn').click(); n.click(); s.value=88; s.dispatchEvent(new Event('input'));
+  var d=nuKomp.userData.dim, y=nuKomp.position.y+d.ay, x=(d.cxs[0]+d.cxs[1])/2, h=nuKomp.userData.spr.hoveder[1];
+  if(aaben){ h.g.position.copy(h.u).multiplyScalar(0.075); if(!aktiv&&D.gas()) D.gas().pts.visible=false; }      /* «Nulstil» og «Skil delene ad» sætter det på plads igen */
+  y+=aaben?0.156:0.115; D.ctl.target.set(x,y,0); if(aaben) cam.position.set(x+0.035,y+0.100,0.250); else cam.position.set(x+0.05,y+0.045,0.40); D.ctl.update(); }
+function erLoeftet(){ return +document.getElementById('spr').value===0&&nuKomp.userData.spr.hoveder[1].g.position.y>0.02; }
+/* trykkanalens øverste stykke går op i topstykket: når det er løftet, vises kanalen kun under ventilpladen */
+var kanalKort=false;
+function kortKanal(ja){ if(ja===kanalKort) return; kanalKort=ja; var ud=nuKomp.userData, b=(ud.broData||[]).filter(function(q){ return q.bi===1; })[0]; if(!b) return; var i=0;
+  if(ja){ var c=new THREE.CatmullRomCurve3(b.pts,false,'centripetal'), p=new THREE.Vector3(); while(i<b.seg&&c.getPointAt(i/b.seg,p).y>ud.geo.ay+ud.geo.vpl-0.002) i++; }
+  b.mesh.geometry.setDrawRange(i*14*6,Infinity); }
+stBtn.onclick=function(){ stempler(true); };
+['rontBtn','termoBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click',function(){ if(nuKomp&&nuKomp.userData.T.cyl===6&&erLoeftet()) nuKomp.userData.spr.hoveder[1].g.position.set(0,0,0); }); });      /* røntgen og varmekamera viser maskinen samlet */
 function visKnap(){ stBtn.hidden=!nuKomp||nuKomp.userData.T.cyl!==6; knap.hidden=!nuKomp||nuKomp.userData.T.cyl!==6; knap.textContent=oensket?'Ny grafik':'Oprindelig grafik'; knap.setAttribute('aria-pressed',String(oensket)); }
 knap.onclick=function(){ oensket=!oensket; visKnap(); };
 (function(){ var n=document.getElementById('nulstil'); if(n&&n.parentNode) { n.parentNode.insertBefore(stBtn,n); n.parentNode.insertBefore(knap,n); } })();
 
 var tael=0, tSidst=0, tSum=0, tN=0, thF=null, fejl=false;
 function ramme(){ var k=D.komp(), er=!!k&&!!k.userData.T&&k.userData.T.cyl===6, termo=trykket('termoBtn');
-  if(k!==nuKomp){ if(aktiv) sluk(true); nuKomp=k; visKnap(); }
+  if(k!==nuKomp){ if(aktiv) sluk(true); nuKomp=k; kanalKort=false; visKnap(); }
   /* skift kun uden for varmekamera, som selv bytter materialer og gulv */
   if(!termo){ if(er&&oensket&&!aktiv) taend(); else if(aktiv&&(!er||!oensket)) sluk(); }
   if(!aktiv) return false;
@@ -299,6 +312,7 @@ function ramme(){ var k=D.komp(), er=!!k&&!!k.userData.T&&k.userData.T.cyl===6, 
   var skaaret=D.snitLaag.visible; for(var i=0;i<stencilDele.length;i++) stencilDele[i].visible=skaaret;
   var vis=!termo&&!trykket('rontBtn'); ekstra.forEach(function(m){ m.visible=vis; }); if(vis&&oliesnit) oliesnit();
   if(snit){ gasPlan.normal.copy(snit.normal); gasPlan.constant=snit.constant+0.008; }
+  var loeftet=erLoeftet(); gasLoft.constant=loeftet?k.position.y+k.userData.geo.ay+k.userData.geo.vpl+0.008:9; kortKanal(loeftet);
   if(foring) foring.visible=!(snit.constant<4&&snit.normal.z<-0.999);   /* de gennemsigtige foringer ligner spøgelsesskiver, når de er skåret over */
   var th=D.theta(); if(thF!==null) tid.value+=Math.max(-0.5,Math.min(0.5,th-thF))*0.35; thF=th; skyggeStyring(th);
   /* langsom maskine (under ca. 30 billeder i sekundet): 1) opløsning 1,5  2) kontaktskygger fra  3) opløsning 1,25 */
@@ -307,5 +321,5 @@ function ramme(){ var k=D.komp(), er=!!k&&!!k.userData.T&&k.userData.T.cyl===6, 
   return GL2&&!fejl&&!termo&&nedskaler<2; }
 R.render=function(sc,c){ if(sc!==S||c!==cam||ude) return tegn.call(R,sc,c);
   ude=true; try{ if(ramme()){ try{ if(!P) P=lavPost(); medPost(); }catch(e){ fejl=true; R.setRenderTarget(null); console.warn('Kontaktskygger slået fra:',e); tegn.call(R,S,cam); } } else tegn.call(R,S,cam); } finally{ ude=false; } };
-D.grafik={status:function(){ return {aktiv:aktiv,post:!!P&&!fejl&&nedskaler<2,nedskaler:nedskaler,materialer:behandlet.length}; }};
+D.grafik={stempler:stempler,status:function(){ return {aktiv:aktiv,post:!!P&&!fejl&&nedskaler<2,nedskaler:nedskaler,materialer:behandlet.length}; }};
 })();
