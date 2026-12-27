@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -250,11 +250,20 @@ S6 += [
  ("var top=add(hg,S6?hoved6():rboks", "var top=add(hg,S6?hovedSyn6().g:rboks"),
  ("top.rotation.set(a,ry,0); fast(top);", "top.rotation.set(a,ry,0); if(S6) stencil(top,hoved6(),'+'); else fast(top);"),
  ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
- ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg();"),
- ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame();\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
+ ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg(); ko6Byg(); ga6Byg();"),
+ ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame(); ko6Frame(dt); ga6Frame(dt);\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
  ("document.getElementById('feltBtn').onclick=function(){ ", "document.getElementById('feltBtn').onclick=function(){ if(!drejefelt&&!ms6.paa&&ms6Vis()) return; "),
  ("document.getElementById('motorBtn').onclick=function(){", "document.getElementById('motorBtn').onclick=function(){ if(ms6Vis()) return;"),
  ("V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)])); farve.push(0);", "V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)].slice(0,S6&&CRII[typeNavn].banker.indexOf(bi)>=0?-1:99).concat(S6&&CRII[typeNavn].banker.indexOf(bi)>=0?[V(cx+0.036,d.ay,0).addScaledVector(u,g.vpl+0.019).add(hs),V(cx-0.040,d.ay,0).addScaledVector(u,g.vpl+0.0135).add(hs)]:[]))); farve.push(0);"),   # under CRII-ventilen, ikke igennem den
+ ("if(i===0) visMaaler(mm,k);", "if(i===(ga6.paa?ga6.i:0)) visMaaler(mm,k);"),
+ ("if(i===0){ var tk=document.getElementById('takt'); if(tk && tk.textContent!==takt) tk.textContent='Cylinder 1: '+takt; }", "if(i===(ga6.paa?ga6.i:0)){ var tk=document.getElementById('takt'), tt=(ga6.paa?'Cylinderen i snittet: ':'Cylinder 1: ')+takt; if(tk && tk.textContent!==tt) tk.textContent=tt; }"),
+ # stjernediagrammet: L2 går til V og L3 til W (som i teksten og klemkassen); teksterne står fri af stregerne
+ ('<text x="128" y="104" class="lille">stjernepunkt</text>', '<text x="129" y="90" class="lille">stjernepunkt</text>'),
+ ('<text x="180" y="122" class="lille">V–Y</text><text x="20" y="122" class="lille">W–Z</text>', '<text x="180" y="122" class="lille">W–Z</text><text x="58" y="104" class="lille">V–Y</text>'),
+ ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
+ ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
+ ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
+ ("  if(sag==='lavoh'){", "  if(sag==='lavoh'&&ko6.g){ koelFejl='lav'; ko6Vis(); return 'De hvide prikker er væskedråber, der følger med sugegassen ind gennem motoren. De koger og køler motoren ned, så der dannes rim.'; }\n  if(sag==='lavoh'){"),
  ("var CRII={'6CTEU-50LK':{banker:[0,2],min:33}};", "var CRII={'6CTEU-50LK':{banker:[0,1],min:33}};"),
  ("if(S6){ soejler6(top); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry); }", "var c6=S6&&CRII[typeNavn]&&CRII[typeNavn].banker.indexOf(bi)>=0; if(S6){ hovedBund6(top,c6); var c6S=soejler6(top,c6); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry,c6); }"),
  ("    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'", "    if(!c6) hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'"),

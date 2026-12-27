@@ -62,8 +62,8 @@ bar.appendChild($('play')); bar.appendChild(skyder('snit','Snit')); bar.appendCh
   e.appendChild(gruppe('Se på en anden måde',[$('stempelBtn'),$('rontBtn')]));
   e.appendChild(gruppe('Skriv på modellen',[$('navnBtn'),$('maalBtn'),$('tilslBtn')]));
   e.appendChild(gruppe('Teknikerens værktøj',[$('termoBtn'),$('manoBtn'),$('lydBtn')])); })();
-(function(){ var e=boks.gas; e.appendChild(gruppe('',[$('pakkeBtn'),$('folgBtn'),$('gasBtn')])); e.appendChild($('pakkeBox'));
-  var b=el('div','eboks ctrl'); b.appendChild($('takt')); b.appendChild($('maaler')); e.appendChild(b); e.appendChild($('gasForkl')); e.appendChild(skyder('fart','Hastighed'));
+(function(){ var e=boks.gas; e.appendChild(gruppe('',[$('ventilBtn'),$('pakkeBtn'),$('folgBtn'),$('gasBtn')].filter(Boolean))); e.appendChild($('pakkeBox'));
+  var b=el('div','eboks ctrl'); b.appendChild($('takt')); b.appendChild($('maaler')); e.appendChild(b); if($('gasVej')) e.appendChild($('gasVej')); e.appendChild($('gasForkl')); e.appendChild(skyder('fart','Hastighed'));
   e.appendChild(fold('Hvorfor fylder trykgassen mindre?',[$('taethed')])); })();
 /* de store paneler flyttes hele, så opgavernes «skjul svaret» stadig virker. Knapperne deles i «vis» og «prøv en fejl», lange tekster foldes */
 function del1(p,fejl){ var rk=p.querySelector('.rk'), g=el('div','rk efejl'); g.appendChild(el('span','efl','Prøv en fejl:')); fejl.forEach(function(id){ g.appendChild($(id)); }); rk.parentNode.insertBefore(g,rk.nextSibling); }
@@ -127,7 +127,7 @@ function ryd(){ if(iOpgave()) return; if(fejlTrykket.olie) $('olieFyldBtn').clic
   ['pakkeBtn','termoBtn','manoBtn','rontBtn','koelBtn','feltBtn','klemBtn','navnBtn','maalBtn','tilslBtn'].forEach(function(id){ saetPaa(id,false); });
   if(+$('kap').value<100&&!$('criiFindes').hidden) skyd('kap',100); }
 /* modellen stiller sig selv, så den viser emnet */
-var VIS={ind:function(){ $('nulstil').click(); skyd('snit',50); },gas:function(){ if(seks()) D.grafik.stempler(false); else { $('nulstil').click(); skyd('snit',50); } saetPaa('gasBtn',true); },
+var VIS={ind:function(){ $('nulstil').click(); skyd('snit',50); },gas:function(){ if(seks()&&$('ventilBtn')) $('ventilBtn').click(); else if(seks()) D.grafik.stempler(false); else { $('nulstil').click(); skyd('snit',50); } saetPaa('gasBtn',true); },
   crii:function(){ if(!$('criiFindes').hidden) $('criiBtn').click(); else $('nulstil').click(); },olie:function(){ $('olieBtn').click(); if(!seks()){ D.ctl.target.y+=0.06; D.cam.position.y+=0.06; D.ctl.update(); } },koel:function(){ saetPaa('koelBtn',true); },
   motor:function(){ $('motorBtn').click(); },klem:function(){ $('nulstil').click(); saetPaa('klemBtn',true); },laer:function(){ $('nulstil').click(); },data:function(){ $('nulstil').click(); saetPaa('maalBtn',true); if(window.__menneske) window.__menneske.visible=false; }};   /* målestokken er for stor til dette billede */
 function stil(k){ if(!k||iOpgave()||laast(k)) return; VIS[k](); tilpas(); }

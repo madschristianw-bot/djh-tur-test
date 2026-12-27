@@ -78,7 +78,7 @@ function cr6Byg(){ cr6Knap(0); if(cr6.boks) cr6.boks.remove(); cr6.boks=null; cr
       var e=document.createElement('div'); e.className='lbl ol6 cr6'; e.innerHTML='<u></u><i>'+(i+1)+'</i><span>'+CRDELE[i][0]+'</span>'; e.hidden=true; host.appendChild(e); cr6.lbl.push({el:e,o:o,o2:o2,nr:c.nr}); }); });
   var e=document.createElement('div'); e.className='cr6til'; e.hidden=true; e.setAttribute('role','status'); host.appendChild(e); cr6.boks=e; }
 /* mærkerne står uden for topstykket med en streg ind til delen */
-function cr6Maerk(){ if(cr6.paa) maerk6(cr6.lbl); if(ms6.paa) maerk6(ms6.lbl); }
+function cr6Maerk(){ if(cr6.paa) maerk6(cr6.lbl); if(ms6.paa) maerk6(ms6.lbl); if(ko6.paa) maerk6(ko6.lbl); if(ga6.paa) maerk6(ga6.lbl); }
 function maerk6(liste){ placerLabels(liste); var r=cv.getBoundingClientRect(), a=new THREE.Vector3(), b=new THREE.Vector3(); liste.forEach(function(l){ if(l.el.hidden) return; l.o.getWorldPosition(a).project(cam); l.o2.getWorldPosition(b).project(cam);
     var dx=(b.x-a.x)/2*r.width, dy=(a.y-b.y)/2*r.height, s=l.el.firstChild.style; l.el.classList.toggle('vend',dx>0); s.width=Math.hypot(dx,dy)+'px'; s.transform='rotate('+Math.atan2(dy,dx)+'rad)'; }); }
 function cr6Tekst(){ if(!cr6.paa) return; host.classList.toggle('smal',host.clientWidth<560); host.classList.toggle('lavt',host.clientHeight<520); var b=Object.keys(anim.crii).filter(function(k){ return anim.crii[k].nr===cr6.nr; })[0], a=!!anim.bankAf[b], t=(a?'<b>Strøm på spolen: banken er koblet fra</b><span>Stemplet er løftet, og gassen løber tilbage til sugesiden.</span>':'<b>Ingen strøm på spolen: banken leverer</b><span>Stemplet lukker, så gassen presses ud i anlægget.</span>');
