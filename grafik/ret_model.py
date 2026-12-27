@@ -268,6 +268,9 @@ S6 += [
  ("k=vt.r?((1+vt.c)/(1-s+vt.c)-1)/(vt.r-1):", "k=vt.r?pvK(vt,s,true):"),
  ("k=vt.r?Math.max(0,(vt.r*vt.c/(vt.c+1-s)-1)/(vt.r-1)):", "k=vt.r?pvK(vt,s,false):"),
  ("a[i*3]=tmp.x; a[i*3+1]=tmp.y; a[i*3+2]=tmp.z; var cc=tryk?", "a[i*3]=tmp.x; a[i*3+1]=ga6For(tmp)?-50:tmp.y; a[i*3+2]=tmp.z; var cc=tryk?"),
+ # en utæt ventil i cylinderen i snittet: tryk, ventiler og masse hentes fra den beregnede fejlkurve
+ ("    if(afkoblet){ k=0; sAaben=!op&&s<0.97;", "    var fe=!afkoblet&&ga6.paa&&i===ga6.i?pvFejlNu(theta+p.fase-p.a):null; if(fe){ k=fe.k; sAaben=fe.a===1; tAaben=fe.a===2; takt=fe.t; }\n    if(afkoblet){ k=0; sAaben=!op&&s<0.97;"),
+ ("    p.m=mm;", "    if(fe) mm=fe.m; p.m=mm;"),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
  ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
  ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
