@@ -85,11 +85,11 @@ function cr6Tekst(){ if(!cr6.paa) return; host.classList.toggle('smal',host.clie
   if(t!==cr6.sidst){ cr6.sidst=t; cr6.boks.innerHTML=t; cr6.boks.classList.toggle('fra',a); } }
 function cr6Soejle(v){ Object.keys(anim.crii||{}).forEach(function(b){ (anim.crii[b].soejle||[]).forEach(function(s){ s.visible=v; }); }); }
 function cr6Knap(nr){ [['criiBtn',2],['crii1Btn',1]].forEach(function(q){ var k=document.getElementById(q[0]); if(k) k.setAttribute('aria-pressed',String(nr===q[1])); }); }
-function cr6Slut(){ if(!cr6.paa) return; cr6Knap(0); cr6.paa=false; cr6Soejle(true); cr6.lbl.forEach(function(l){ l.el.hidden=true; }); cr6.boks.hidden=true; cr6.sidst=''; if(fokusBank===null&&!cr6.selv) saetSnit(); }
+function cr6Slut(){ if(!cr6.paa) return; host.classList.remove('nrvis'); cr6Knap(0); cr6.paa=false; cr6Soejle(true); cr6.lbl.forEach(function(l){ l.el.hidden=true; }); cr6.boks.hidden=true; cr6.sidst=''; if(fokusBank===null&&!cr6.selv) saetSnit(); }
 function cr6Vis(nr){ var b=anim.crii&&Object.keys(anim.crii).filter(function(k){ return anim.crii[k].nr===nr&&anim.crii[k].pt; })[0]; if(b===undefined) return false; b=+b;
   function tr(id){ var k=document.getElementById(id); return !!k&&k.getAttribute('aria-pressed')==='true'; }
   cr6.selv=true; ['rontBtn','termoBtn','koelBtn','klemBtn'].forEach(function(id){ if(tr(id)) document.getElementById(id).click(); }); document.getElementById('nulstil').click(); cr6.selv=false;
   var d=komp.userData.dim, xc=-0.159+XO6[b], a=[-60,0,60][b]*Math.PI/180, u=V(0,Math.cos(a),Math.sin(a)), t=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(FL6[b]), m=V(xc,d.ay+komp.position.y,0).addScaledVector(u,0.156+0.056).addScaledVector(t,0.020);
   clip.normal.set(1,0,0); clip.constant=-(xc-0.0003);
-  cr6.paa=true; cr6.nr=nr; cr6Soejle(false); cr6.lbl.forEach(function(l){ l.el.hidden=l.nr!==nr; }); cr6.boks.hidden=false; cr6.sidst=''; if(!visGas) document.getElementById('gasBtn').click();
+  host.classList.add('nrvis'); cr6.paa=true; cr6.nr=nr; cr6Soejle(false); cr6.lbl.forEach(function(l){ l.el.hidden=l.nr!==nr; }); cr6.boks.hidden=false; cr6.sidst=''; if(!visGas) document.getElementById('gasBtn').click();
   ctl.target.copy(m); var fh=Math.max(1,1.15*host.clientHeight/host.clientWidth); if(host.clientHeight<520){ fh*=1.12; m.y+=0.010; } if(nr===1) m.y+=0.012; cr6Knap(nr); cam.position.copy(m).add(V(-0.255*fh,0.030*fh,b===1?0.035*fh:0.020*fh)); ctl.update(); var k=document.getElementById('kap'); if(+k.value>=100){ k.value=55; kapacitet=55; } return true; }
