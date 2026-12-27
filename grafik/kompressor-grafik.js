@@ -297,7 +297,7 @@ function kortKanal(ja){ if(ja===kanalKort) return; kanalKort=ja; var ud=nuKomp.u
   if(ja){ var c=new THREE.CatmullRomCurve3(b.pts,false,'centripetal'), p=new THREE.Vector3(); while(i<b.seg&&c.getPointAt(i/b.seg,p).y>ud.geo.ay+ud.geo.vpl-0.002) i++; }
   b.mesh.geometry.setDrawRange(i*14*6,Infinity); }
 stBtn.onclick=function(){ stempler(true); };
-['rontBtn','termoBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click',function(){ if(nuKomp&&nuKomp.userData.T.cyl===6&&erLoeftet()) nuKomp.userData.spr.hoveder[1].g.position.set(0,0,0); }); });      /* røntgen og varmekamera viser maskinen samlet */
+['rontBtn','termoBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click',function(){ if(nuKomp&&nuKomp.userData.T.cyl===6&&erLoeftet()) document.getElementById('spr').dispatchEvent(new Event('input')); }); });      /* røntgen og varmekamera viser maskinen samlet */
 function visKnap(){ stBtn.hidden=!nuKomp||nuKomp.userData.T.cyl!==6; knap.hidden=!nuKomp||nuKomp.userData.T.cyl!==6; knap.textContent=oensket?'Ny grafik':'Oprindelig grafik'; knap.setAttribute('aria-pressed',String(oensket)); }
 knap.onclick=function(){ oensket=!oensket; visKnap(); };
 (function(){ var n=document.getElementById('nulstil'); if(n&&n.parentNode) { n.parentNode.insertBefore(stBtn,n); n.parentNode.insertBefore(knap,n); } })();
