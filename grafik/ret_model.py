@@ -222,6 +222,7 @@ S6 += [
  ("fin.rotation.x=fa; }", "fin.rotation.x=fa; if(S6) (rot.userData.finner=rot.userData.finner||[]).push(fin); }"),
  ("  if(anim.rotor) anim.rotor.rotation.x=theta;", "  if(anim.rotor){ anim.rotor.rotation.x=theta; var ru=anim.rotor.userData;\n    if(ru.slor){ var skr=spiller?dt*(+document.getElementById('fart').value/100):0; ru.skr=spiller?(ru.skr||0)*0.9+skr*0.1:0;   /* omgange pr. billede */\n      var bS=ru.skr*28>(ru.bS?0.36:0.42), bF=ru.skr*10>(ru.bF?0.36:0.42);\n      if(bS!==!!ru.bS){ ru.bS=bS; ru.slor.visible=bS; ru.stave.forEach(function(o){ o.visible=!bS; }); }\n      if(bF!==!!ru.bF){ ru.bF=bF; ru.finner.forEach(function(o){ o.visible=!bF; }); } } }"),
  ("Ved olieskift renses oliefilter og magnetpropper.'],", "Ved olieskift renses oliefilter og magnetpropper. Ifølge BITZER kan både kompressor og oliepumpe køre begge veje rundt; den retning, modellen viser, er derfor kun et valg.'],"),
+ ("(se «Sugegaskøling af motoren»)", "(se emnet om køling)"),
 ]
 for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))
 RET += [('6CTEU ' + a.strip()[:46].replace('\r\n', ' '), a, ny) for a, ny in S6]
@@ -234,6 +235,21 @@ def ret(fil):
         if b.count(a) != 1: print(f'  OBS: rettelsen «{navn}» blev ikke lavet (fandt {b.count(a)} steder i {pathlib.Path(fil).name})'); continue
         b = b.replace(a, ny); n += 1
     if n: pathlib.Path(fil).write_bytes(b)
+    return n
+
+# lærervejledningen beskriver det nye panel (grafik/kompressor-panel.js)
+LAERER = [
+ ("Panelet <b>«Lær med kompressoren»</b> øverst til højre har fem faner: Udforsk, Fejlfinding, Mål og beregn, Forudsig og Logbog.", "Under <b>«Opgaver»</b> ligger Fejlfinding, Mål og beregn, Forudsig og Logbog. De andre emner (Se ind, Gassen, Olien, Motoren og Data) viser kompressoren og forklarer den. De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave."),
+ ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
+]
+def ret_laerer(fil):
+    t = pathlib.Path(fil).read_bytes(); n = 0
+    for a, ny in LAERER:
+        a, ny = a.encode('utf8'), ny.encode('utf8')
+        if ny in t: continue
+        if t.count(a) != 1: print('  OBS: lærervejledningen blev ikke rettet:', a.decode()[:50]); continue
+        t = t.replace(a, ny); n += 1
+    if n: pathlib.Path(fil).write_bytes(t)
     return n
 
 if __name__ == '__main__': print(ret(sys.argv[1]), 'rettelser')

@@ -151,6 +151,12 @@ def main():
             k3.write_text(t.replace(m, f'<script src="lib/{gfx.name}"></script>\n{m}'), encoding='utf8')
         elif gfx.name not in t:
             print('  OBS: grafik-tillægget blev ikke sat ind (fandt ikke djh-skal-js i kompressor-3d.html)')
+        # kontrolpanelet (grafik/kompressor-panel.js) og de tilhørende ord i lærervejledningen
+        pnl, t = HER / 'grafik' / 'kompressor-panel.js', k3.read_text(encoding='utf8')
+        if pnl.exists():
+            shutil.copy2(pnl, d3 / 'lib' / pnl.name); g = f'<script src="lib/{gfx.name}"></script>'
+            if pnl.name not in t and t.count(g) == 1: k3.write_text(t.replace(g, g + f'\n<script src="lib/{pnl.name}"></script>'), encoding='utf8')
+            if (d3 / 'kompressor-laerer.html').exists(): rm.ret_laerer(d3 / 'kompressor-laerer.html')
     # ── spil/: prototypen «Maskinrummet» (3D, gå rundt) bruger det fælles three.js fra 3D/lib ──
     ds = SITE / 'spil'
     if ds.exists(): shutil.rmtree(ds)

@@ -2406,7 +2406,7 @@ function visMotor(){
   var rk=[['Motortype',lspm?'4-polet LSPM-motor (line-start permanentmagnet): kortslutningsbur til start + permanente magneter':'4-polet asynkronmotor (kortslutningsrotor)'],
           ['Kobling',lspm?'Y ved 400 V, direkte start – stjerne/trekant og part winding er ikke mulig (KT-102-1)':'Y ved 400 V (motorkode 40S)'],['Drejefelt','1500 omdr./min ved 50 Hz (4 poler)'],
           ['Rotor',lspm?'starter som asynkronmotor og trækkes i takt: 1500 omdr./min, intet slip':'ca. 1450 omdr./min (slip ca. 3 %) – det omdrejningstal, Bitzer opgiver slagvolumen ved'],
-          ['Maks. driftsstrøm',el[0]?String(el[0]).replace('.',',')+' A':'–'],['Startstrøm (låst rotor)',el[1]?String(el[1]).replace('.',',')+' A':'–'],['Køling','sugegaskølet: sugegassen strømmer gennem luftspalten og langs statoren, før den når cylindrene (se «Sugegaskøling af motoren»)']];
+          ['Maks. driftsstrøm',el[0]?String(el[0]).replace('.',',')+' A':'–'],['Startstrøm (låst rotor)',el[1]?String(el[1]).replace('.',',')+' A':'–'],['Køling','sugegaskølet: sugegassen strømmer gennem luftspalten og langs statoren, før den når cylindrene (se emnet om køling)']];
   document.getElementById('motorData').innerHTML=rk.map(function(r){ return '<dt>'+r[0]+'</dt><dd>'+r[1]+'</dd>'; }).join('');
   document.getElementById('motorTekst').innerHTML='Startstrømmen er ca. '+(el[0]?Math.round(el[1]/el[0]*10)/10:'4')+' gange driftsstrømmen. '+
     (lspm?'LSPM-motoren har højere virkningsgrad end en asynkronmotor, fordi magneterne giver rotorfeltet uden rotorstrøm. ':'')+'Strømme: BITZER '+T.dok+' ved 400 V.';
