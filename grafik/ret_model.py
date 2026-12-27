@@ -254,6 +254,7 @@ S6 += [
  ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame();\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
  ("document.getElementById('feltBtn').onclick=function(){ ", "document.getElementById('feltBtn').onclick=function(){ if(!drejefelt&&!ms6.paa&&ms6Vis()) return; "),
  ("document.getElementById('motorBtn').onclick=function(){", "document.getElementById('motorBtn').onclick=function(){ if(ms6Vis()) return;"),
+ ("V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)])); farve.push(0);", "V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)].slice(0,S6&&CRII[typeNavn].banker.indexOf(bi)>=0?-1:99).concat(S6&&CRII[typeNavn].banker.indexOf(bi)>=0?[V(cx+0.036,d.ay,0).addScaledVector(u,g.vpl+0.019).add(hs),V(cx-0.040,d.ay,0).addScaledVector(u,g.vpl+0.0135).add(hs)]:[]))); farve.push(0);"),   # under CRII-ventilen, ikke igennem den
  ("var CRII={'6CTEU-50LK':{banker:[0,2],min:33}};", "var CRII={'6CTEU-50LK':{banker:[0,1],min:33}};"),
  ("if(S6){ soejler6(top); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry); }", "var c6=S6&&CRII[typeNavn]&&CRII[typeNavn].banker.indexOf(bi)>=0; if(S6){ hovedBund6(top,c6); var c6S=soejler6(top,c6); hovedbolte6(hg,iBank(cxs[0]+dx/2+xoff,vpl),a,ry,c6); }"),
  ("    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'", "    if(!c6) hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'"),
