@@ -303,8 +303,8 @@ var TYPER={
   '4CSL-12K':{tag:'E-321 · E-331 · E-341',fn:'LT',cyl:4,V:22.32,bor:55,slag:27.0,ecc:58.3,kg:100,olie:2.0,SL:28,DL:22,L:497,B:312,H:373,fodL:293,fodB:198,dok:'KP-120-8'}};
 var PTRYK={MT:[26.5,80.5],IT:[42,80.5],LT:[12,26.5]};
 /* CO₂-tæthed (kg/m³) beregnet med CoolProp: sugegas ind i cylindrene (10 K overhedning ved SL + ca. 12 K fra motoren)
-   og trykgas ved afgangstrykket efter kompression med isentropisk virkningsgrad 0,7 */
-var TAETHED={MT:{sl:65,sug:60,tryk:130,tdl:119},IT:{sl:108,sug:97,tryk:151,tdl:91},LT:{sl:29,sug:27,tryk:47,tdl:57}};
+   og trykgas ved afgangstrykket. MT: trykgassen er 100 °C efter BITZER Software v7.2.1.6 ved 26,5/80,5 bar(a) og 10 K (6CTEU-50LK 100,2 °C, 4CTEU-30LK 99,0 °C). IT og LT: kompression med isentropisk virkningsgrad 0,7 */
+var TAETHED={MT:{sl:65,sug:60,tryk:142,tdl:100},IT:{sl:108,sug:97,tryk:151,tdl:91},LT:{sl:29,sug:27,tryk:47,tdl:57}};
 /* el-data ved 400 V Y fra BITZER KP-130-11 s. 12 / KP-120-8 s. 10: maks. driftsstrøm og startstrøm (låst rotor) */
 var ELDATA={'4CTEU-30LK':[58.2,222],'6CTEU-50LK':[99.5,329],'4MTEU-10LK':[20.8,81.0],'4CSL-12K':[26.7,105]};
 var drejefelt=false;
@@ -1236,7 +1236,7 @@ function ga6Byg(){ ga6.lbl.forEach(function(l){ l.el.remove(); }); ga6.lbl=[]; i
   var P=null, h=komp.userData.geo.hulD; anim.pistons.forEach(function(p,i){ if(p.bank===1&&(!P||p.cx>P.cx)){ P=p; ga6.i=i; } });
   /* pladens egne mål: trykport (0; −0,2·h), sugeport (0,15·h; 0,275·h). Midterbankens plade er vendt */
   var L=Math.hypot(0.15,0.475); ga6.d=V(0.15/L,0,-0.475/L); ga6.n=V(-0.475/L,0,-0.15/L); var f=ga6.n.z*(-0.2*h); ga6.c=V(P.cx+ga6.n.x*-f,0,ga6.n.z*-f); ga6.sT=-0.19*h; ga6.sS=0.307*h; ga6.p=P;
-  [[0.050,0.036,0.030,0.028],[0.046,-0.012,0.455*h,-0.0040],[-0.046,-0.036,-0.012,-0.020],[-0.046,-0.004,-0.36*h,0.0088],[-0.050,0.036,-0.026,0.028]].forEach(function(q,i){ ga6.lbl.push(maerke6(komp,i+1,GADELE[i][0],ga6P(q[0],q[1],0.002),ga6P(q[2],q[3],0.002))); }); ga6.boks=boks6(); ga6.klar=true; }
+  [[0.050,0.036,0.030,0.028],[0.046,-0.012,0.455*h,-0.0040],[-0.046,-0.036,-0.012,-0.020],[-0.046,-0.004,-0.36*h,0.0088],[-0.044,0.036,-0.026,0.028]].forEach(function(q,i){ ga6.lbl.push(maerke6(komp,i+1,GADELE[i][0],ga6P(q[0],q[1],0.002),ga6P(q[2],q[3],0.002))); }); ga6.boks=boks6(); ga6.klar=true; }
 /* ventiltungerne tegnes som skårne profiler i snitfladen, for modellens egne ses lige fra kanten. Tykkelsen er overdrevet, løftet er modellens */
 function ga6Lam(paa){ if(paa&&!ga6.lam){ ga6.lam=[['sv',-0.0011,0.0028],['tv',0.0093,0.0022]].map(function(q){ var o=ga6.p[q[0]], k=0.475/Math.hypot(0.15,0.475), g=new THREE.BufferGeometry(), N=16, ix=[], i, h=komp.userData.geo.hulD*0.49; for(i=0;i<N;i++) ix.push(2*i,2*i+1,2*i+2,2*i+1,2*i+3,2*i+2);
       g.setAttribute('position',new THREE.BufferAttribute(new Float32Array((N+1)*6),3)); g.setIndex(ix); var m=new THREE.Mesh(g,new THREE.MeshBasicMaterial({color:'#2C5F92',side:THREE.DoubleSide,toneMapped:false})); m.frustumCulled=false; m.userData.snit6=1; m.userData.del=q[0]==='sv'?'sugeventil':'trykventil'; komp.add(m);
@@ -1264,21 +1264,21 @@ function ga6Vis(){ if(!ga6.klar) return false; if(ga6.paa) ga6Slut(); ga6.selv=t
   ga6.vaek=skjul6(function(p){ return w-(n.x*p.x+n.z*p.z); }); host.classList.add('nrvis'); ga6.paa=true; ga6.fase=-1; ga6.lbl.forEach(function(l){ l.el.hidden=false; }); ga6.boks.hidden=false; document.getElementById('gasVej').hidden=false; ga6Fart(true); ga6Lam(true); theta=0.9-ga6.p.fase; if(cylGas&&cylGas.vis) cylGas.vis.fill(0);
   ctl.target.set(ga6.c.x,yc,ga6.c.z); cam.position.set(ga6.c.x-n.x*D,yc+0.035,ga6.c.z-n.z*D); ctl.update(); pvVis(); return true; }
 /* ── 6CTEU-50LK: tryk-volumen-kurven ved siden af cylindersnittet ──
-   Slagvolumenet følger af boring og slag. Tryk og tæthed er modellens (PTRYK, TAETHED). Vejen imellem følger p·vⁿ = konstant med n af endepunkterne (1,44):
-   det passer med CO₂-data inden for 0,1 bar. Det skadelige rum er skønnet, og tryktab i ventilerne er ikke med */
-var PV={x0:34,x1:248,y0:168,y1:30,vm:80,pm:88,el:null,fase:-1,tr:0,ude:null,flyt:0,fejl:'',kap:null,sat:0};
+   Slagvolumenet følger af boring og slag. Tryk og tæthed kommer fra skyderne (drift6.js). Vejen imellem følger p·vⁿ = konstant med n af endepunkterne (1,28 i normal drift):
+   det passer med CO₂-data inden for 0,7 bar. Det skadelige rum er skønnet, og tryktab i ventilerne er ikke med */
+var PV={x0:34,x1:248,y0:168,y1:30,vm:80,pm:112,el:null,fase:-1,tr:0,ude:null,flyt:0,fejl:'',kap:null,sat:0};
 function pvX(v){ return PV.x0+(PV.x1-PV.x0)*v/PV.vm; } function pvY(p){ return PV.y0-(PV.y0-PV.y1)*p/PV.pm; }
 function pvTal(x,n){ return x.toFixed(n).replace('.',','); }
 /* trykket i cylinderen som andel (0 = sugetryk, 1 = afgangstryk). s = 0 i nederste og 1 i øverste dødpunkt, op = stemplet går op */
 function pvK(vt,s,op){ return op?(s<vt.t?(Math.pow((1+vt.c)/(1-s+vt.c),vt.n)-1)/(vt.P-1):1):(s>vt.s?Math.max(0,(vt.P*Math.pow(vt.c/(vt.c+1-s),vt.n)-1)/(vt.P-1)):0); }
 function pvRum(s){ var T=komp.userData.T; return Math.PI/4*Math.pow(T.bor/10,2)*T.slag/10*(1-s+komp.userData.vt.c); }
 function pvByg(){ if(PV.el) return; var st=document.createElement('style'), e=PV.el=document.createElement('figure'), i, s=''; e.id='pv6'; e.className='pv6'; e.hidden=true;
-  st.textContent='.pv6{margin:0;box-sizing:border-box;background:#fff;color:#14202B;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.4}.pv6[hidden]{display:none}.pv6.ude{position:absolute;right:12px;top:12px;width:clamp(280px,24%,360px);box-shadow:0 2px 10px #0003}.pv6:not(.ude){margin:10px 0;border:1px solid #D5DDE4;max-width:420px}'+
+  st.textContent='.pv6{margin:0;box-sizing:border-box;background:#fff;color:#14202B;border-radius:8px;padding:10px 12px;font-size:13px;line-height:1.4}.pv6[hidden]{display:none}.pv6.ude{position:absolute;right:12px;top:12px;width:clamp(280px,24%,360px);box-shadow:0 2px 10px #0003}.pv6:not(.ude){margin:10px 0;border:1px solid #D5DDE4;max-width:420px}.pv6:not(.ude) svg{max-width:290px;margin:4px auto}'+
     '.pv6 .ph{font-weight:700}.pv6 .pa{display:flex;gap:14px;font-variant-numeric:tabular-nums}.pv6 .pa b{font-weight:600}.pv6 svg{display:block;width:100%;height:auto;margin:4px 0;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;border-radius:4px}.pv6 svg:active{cursor:grabbing}.pv6 svg:focus-visible{outline:2px solid #1F5FA8;outline-offset:2px}'+
     '.pv6 text{font:12px Inter,system-ui,sans-serif;fill:#4A5763;stroke:none}.pv6 .nt{fill:#14202B;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}.pv6 .nt.til{font-weight:700}.pv6 .gl{stroke:#D5DDE4;stroke-width:1}.pv6 .sg{fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;opacity:.45}.pv6 .sg.til{stroke-width:4;opacity:1}.pv6 .fl{fill:#1F5FA8;opacity:.09}.pv6 .kr{stroke:#8793A0;stroke-width:1}.pv6 .pt{stroke:#fff;stroke-width:2}.pv6.fra .sg{opacity:.18}.pv6.fra .sg.til{opacity:1}.pv6.fra .fl,.pv6.fra .ar{display:none}.pv6 p{margin:0;font-size:12.5px;color:#4A5763}.pv6 .no{fill:none;stroke:#5B6773;stroke-width:1.5;stroke-dasharray:6 4;display:none}.pv6.sm .no{display:inline}.pv6.sm .nt{display:none}.pv6.sm:not(.fra) .sg{opacity:1}.pv6.sm.fra .sg:not(.til){display:none}.pv6 .pl{display:none;gap:14px;font-size:12.5px;color:#4A5763}.pv6.sm .pl{display:flex}.pv6 .pl i{display:inline-block;width:18px;border-top:3px solid #A33A4C;vertical-align:middle;margin-right:6px}.pv6.fra .pl span+span i{border-color:#1F5FA8}.pv6 .pl span:first-child i{border-top:2px dashed #5B6773}.lbl.cr6.fejl6{background:#B3261E}';
   document.head.appendChild(st);
   for(i=0;i<=80;i+=20) s+='<text x="'+pvX(i)+'" y="183" text-anchor="middle">'+i+'</text>';
-  e.innerHTML='<div class="ph">Tryk og volumen i cylinderen</div><div class="pa"><b></b><b></b></div><div class="pl"><span><i></i>Normal</span><span><i></i><em style="font-style:normal"></em></span></div><svg viewBox="0 0 256 202" role="slider" tabindex="0" aria-label="Stemplets plads i kurven" aria-valuemin="0" aria-valuemax="360"><defs><linearGradient id="pvg" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset="0"/><stop offset="1"/></linearGradient></defs>'+
+  e.innerHTML='<div class="ph">Tryk og volumen i cylinderen</div><div class="pa"><b></b><b></b></div><div class="pl"><span><i></i><em style="font-style:normal"></em></span><span><i></i><em style="font-style:normal"></em></span></div><svg viewBox="0 0 256 202" role="slider" tabindex="0" aria-label="Stemplets plads i kurven" aria-valuemin="0" aria-valuemax="360"><defs><linearGradient id="pvg" gradientUnits="userSpaceOnUse" x1="0" x2="0"><stop offset="0"/><stop offset="1"/></linearGradient></defs>'+
     '<text x="2" y="13">Tryk, bar(a)</text><text x="141" y="199" text-anchor="middle">Volumen, cm³</text>'+s+'<g class="ak"></g><path class="fl"/><path class="no"/><line class="kr"/><line class="kr"/><path class="sg"/><path class="sg"/><path class="sg"/><path class="sg"/>'+
     '<text class="nt" text-anchor="middle">Sugning</text><text class="nt">Kompression</text><text class="nt" text-anchor="middle">Udstødning</text><text class="nt">Restgas</text><text class="nt ar" text-anchor="middle">Arbejde</text><circle class="pt" r="7"/></svg><p></p>';
   var v=PV.svg=e.querySelector('svg'), ned=false;
@@ -1289,24 +1289,31 @@ function pvByg(){ if(PV.el) return; var st=document.createElement('style'), e=PV
 /* flyt stemplet til en krumtapvinkel (0 = øverste dødpunkt). Kompressoren sættes på pause, så man selv kan føre det */
 function pvStil(f){ if(spiller) document.getElementById('play').click(); var d=f-PV.f; theta+=Math.atan2(Math.sin(d),Math.cos(d)); PV.f=f; PV.tr=0.6; PV.aria=true; }
 /* kurven regnes af de samme tal som trykmåleren */
-function pvKurve(){ var g=komp.userData.geo, vt=komp.userData.vt, pr=PTRYK[komp.userData.T.fn], f=FN[komp.userData.T.fn], seg=[[],[],[],[]], N=360, i, L=[]; PV.tab=[];
-  for(i=0;i<=N;i++){ var a=i/N*Math.PI*2, pu=g.rc*Math.cos(a), d=pu+Math.sqrt(g.lr*g.lr-(g.rc*g.rc-pu*pu)), s=(d-(g.lr-g.rc))/(2*g.rc), op=i>N/2, k=pvK(vt,s,op), fa=op?(s<vt.t?1:2):(s>vt.s?3:0), q={f:a,x:pvX(pvRum(s)),y:pvY(pr[0]+k*(pr[1]-pr[0])),fa:fa}; PV.tab.push(q); seg[fa].push(q); }
+function pvLinje(vt,pr){ var g=komp.userData.geo, seg=[[],[],[],[]], tab=[], N=360, i;
+  for(i=0;i<=N;i++){ var a=i/N*Math.PI*2, pu=g.rc*Math.cos(a), d=pu+Math.sqrt(g.lr*g.lr-(g.rc*g.rc-pu*pu)), s=(d-(g.lr-g.rc))/(2*g.rc), op=i>N/2, k=pvK(vt,s,op), fa=op?(s<vt.t?1:2):(s>vt.s?3:0), q={f:a,x:pvX(pvRum(s)),y:pvY(pr[0]+k*(pr[1]-pr[0])),fa:fa}; tab.push(q); seg[fa].push(q); }
   /* hjørnerne, hvor ventilerne åbner, lægges præcist ind, så linjerne mødes */
-  var A={x:pvX(pvRum(vt.s)),y:pvY(pr[0])}, B={x:pvX(pvRum(vt.t)),y:pvY(pr[1])}; seg[3].push(A); seg[0].unshift(A); seg[1].unshift(seg[0][seg[0].length-1]); seg[1].push(B); seg[2].unshift(B);
-  function sti(l){ return 'M'+l.map(function(q){ return q.x.toFixed(1)+' '+q.y.toFixed(1); }).join('L'); }
-  PV.svg.querySelector('.no').setAttribute('d',sti(seg[3].concat(seg[0],seg[1],seg[2]))+'Z');
-  if(PV.fejl==='tv'||PV.fejl==='sv'){ var ft=pvRegn(PV.fejl).tab, foer=null; seg=[[],[],[],[]]; PV.tab=ft.map(function(r){ var q={f:r.f,x:pvX(r.v),y:pvY(pr[0]+r.k*(pr[1]-pr[0])),fa:r.fa}; if(foer!==null&&foer!==q.fa) seg[foer].push(q); foer=q.fa; seg[q.fa].push(q); return q; }); } var P=PV.svg.querySelectorAll('.sg'); [0,1,2,3].forEach(function(j){ P[j].setAttribute('d',sti(seg[j])); P[j].setAttribute('stroke',j===0?f.sug:j===2?f.tryk:'url(#pvg)'); });
-  PV.svg.querySelector('.fl').setAttribute('d',sti(seg[3].concat(seg[0],seg[1],seg[2]))+'Z'); var G=PV.svg.querySelector('#pvg'), st=G.children; G.setAttribute('y1',pvY(pr[0])); G.setAttribute('y2',pvY(pr[1])); st[0].setAttribute('stop-color',f.sug); st[1].setAttribute('stop-color',f.tryk);
-  PV.svg.querySelector('.ak').innerHTML='<path class="gl" fill="none" d="M34 24V168H252"/>'+pr.map(function(p){ return '<line class="gl" x1="34" x2="252" y1="'+pvY(p)+'" y2="'+pvY(p)+'"/><text x="29" y="'+(pvY(p)+4)+'" text-anchor="end">'+pvTal(p,1)+'</text>'; }).join('')+'<text x="29" y="172" text-anchor="end">0</text>';
-  var y=pr.map(pvY), t=PV.svg.querySelectorAll('.nt'); [[154,y[0]+16],[165,pvY(62)],[(pvX(pvRum(1))+B.x)/2,y[1]-9],[60,pvY(58)],[122,pvY(40)]].forEach(function(q,j){ t[j].setAttribute('x',q[0].toFixed(1)); t[j].setAttribute('y',q[1].toFixed(1)); }); PV.fase=-1; }
+  var A={x:pvX(pvRum(vt.s)),y:pvY(pr[0])}, B={x:pvX(pvRum(vt.t)),y:pvY(pr[1])}; seg[3].push(A); seg[0].unshift(A); seg[1].unshift(seg[0][seg[0].length-1]); seg[1].push(B); seg[2].unshift(B); return {seg:seg,tab:tab,B:B}; }
+function pvSti(l){ return 'M'+l.map(function(q){ return q.x.toFixed(1)+' '+q.y.toFixed(1); }).join('L'); }
+/* den stiplede kurve: normal drift, når kun trykkene er flyttet, ellers den samme drift uden fejl */
+function pvKurve(){ var vt=komp.userData.vt, pr=drPr(komp.userData.T.fn), f=FN[komp.userData.T.fn], L=pvLinje(vt,pr), seg=L.seg, R=drFlyt()&&!PV.fejl?pvLinje(drVt(DR.N),DR.N).seg:seg; PV.tab=L.tab;
+  PV.svg.querySelector('.no').setAttribute('d',pvSti(R[3].concat(R[0],R[1],R[2]))+'Z');
+  if(PV.fejl==='tv'||PV.fejl==='sv'){ var ft=pvRegn(PV.fejl).tab, foer=null; seg=[[],[],[],[]]; PV.tab=ft.map(function(r){ var q={f:r.f,x:pvX(r.v),y:pvY(pr[0]+r.k*(pr[1]-pr[0])),fa:r.fa}; if(foer!==null&&foer!==q.fa) seg[foer].push(q); foer=q.fa; seg[q.fa].push(q); return q; }); } var P=PV.svg.querySelectorAll('.sg'); [0,1,2,3].forEach(function(j){ P[j].setAttribute('d',pvSti(seg[j])); P[j].setAttribute('stroke',j===0?f.sug:j===2?f.tryk:'url(#pvg)'); });
+  if(PV.fejl==='crii') P[0].setAttribute('d',pvSti([{x:pvX(pvRum(1)),y:pvY(pr[0])},{x:pvX(pvRum(0)),y:pvY(pr[0])}]));   /* koblet fra: trykket er sugetrykket hele vejen */
+  PV.svg.querySelector('.fl').setAttribute('d',pvSti(seg[3].concat(seg[0],seg[1],seg[2]))+'Z'); var G=PV.svg.querySelector('#pvg'), st=G.children; G.setAttribute('y1',pvY(pr[0])); G.setAttribute('y2',pvY(pr[1])); st[0].setAttribute('stop-color',f.sug); st[1].setAttribute('stop-color',f.tryk);
+  var y=pr.map(pvY), ty=[y[0]+4,y[1]+4]; if(ty[0]-ty[1]<13){ var m=(ty[0]+ty[1])/2; ty=[m+6.5,m-6.5]; }
+  PV.svg.querySelector('.ak').innerHTML='<path class="gl" fill="none" d="M34 24V168H252"/>'+pr.map(function(p,j){ return '<line class="gl" x1="34" x2="252" y1="'+y[j]+'" y2="'+y[j]+'"/><text x="29" y="'+ty[j].toFixed(1)+'" text-anchor="end">'+pvTal(p,1)+'</text>'; }).join('')+'<text x="29" y="172" text-anchor="end">0</text>';
+  /* navnene følger kurven: x på kompressions- og restgaslinjen ved en given andel af trykket */
+  function xK(k,op){ var c=vt.c, w=Math.pow(1+k*(vt.P-1),-1/vt.n)*(op?1+c:c*vt.r); return pvX(pvRum(1+c-w)); }
+  function yK(k){ return pvY(pr[0]+k*(pr[1]-pr[0])); }
+  var t=PV.svg.querySelectorAll('.nt'); [[154,y[0]+16],[xK(0.66,true)+13,yK(0.66)],[(pvX(pvRum(1))+L.B.x)/2,y[1]-9],[xK(0.58)+13,yK(0.58)],[(xK(0.25,true)+xK(0.25))/2,yK(0.25)]].forEach(function(q,j){ t[j].setAttribute('x',q[0].toFixed(1)); t[j].setAttribute('y',q[1].toFixed(1)); }); PV.fase=-1; }
 /* på store skærme ligger kurven i billedet til højre for snittet, og snittet rykker til venstre. På små ligger den i panelet */
-function pvPlads(start){ var u=host.clientWidth>=800&&host.clientHeight>=420, v=document.getElementById('pvFejlRk'); if(start) PV.flyt=0; if(u!==PV.ude||start){ PV.ude=u; PV.el.classList.toggle('ude',u); if(u) host.appendChild(PV.el); else v.parentNode.insertBefore(PV.el,v.nextSibling); }
+function pvPlads(start){ var u=host.clientWidth>=800&&host.clientHeight>=420, v=document.getElementById('drSt'); if(start) PV.flyt=0; if(u!==PV.ude||start){ PV.ude=u; PV.el.classList.toggle('ude',u); if(u) host.appendChild(PV.el); else v.parentNode.insertBefore(PV.el,v); }
   var D=cam.position.distanceTo(ctl.target), px=host.clientHeight/(2*Math.tan(cam.fov*Math.PI/360)*D), m=u?(PV.el.offsetWidth+18)/2/px:0; if(start||(u?1:0)!==(PV.flyt?1:0)){ var d=m-PV.flyt; ctl.target.addScaledVector(ga6.d,d); cam.position.addScaledVector(ga6.d,d); PV.flyt=m; ctl.update(); } }
 /* en utæt ventil: cylinderens masse følges gennem omdrejningen med et hul på 4 mm² i ventilen (som et hul på godt 2 mm) ved 1450 min⁻¹. Trykket følger samme p·vⁿ som den normale kurve.
    Varmen fra den gas, der løber tilbage, er ikke regnet med, så tallet for ydelsen er et eksempel */
 var PVHUL=4e-6;
 function pvRegn(ty){ var T=komp.userData.T, vt=komp.userData.vt, g=komp.userData.geo, nk=komp.userData.pvn||(komp.userData.pvn={}); if(nk[ty]) return nk[ty];
-  var pr=PTRYK[T.fn], ps=pr[0]*1e5, pd=pr[1]*1e5, rs=TAETHED[T.fn].sug, n=vt.n, rd=rs*vt.r, N=720, dt=60/1450/N, kr=Math.pow(2/(n+1),n/(n-1)), i, o, m, ud=0, W=0, la=2, R;
+  var pr=drPr(T.fn), ps=pr[0]*1e5, pd=pr[1]*1e5, rs=drTal(pr).rs, n=vt.n, rd=rs*vt.r, N=720, dt=60/1450/N, kr=Math.pow(2/(n+1),n/(n-1)), i, o, m, ud=0, W=0, la=2, R;
   function rum(f){ var pu=g.rc*Math.cos(f), d=pu+Math.sqrt(g.lr*g.lr-(g.rc*g.rc-pu*pu)); return pvRum((d-(g.lr-g.rc))/(2*g.rc)); }
   function stroem(p,r,p2){ var x=Math.max(kr,p2/p); return PVHUL*Math.sqrt(2*n/(n-1)*p*r*(Math.pow(x,2/n)-Math.pow(x,(n+1)/n)))*dt; }
   var v0=rum(0)*1e-6, fuld=rs*rum(Math.PI)*1e-6; m=rd*v0;
@@ -1328,21 +1335,66 @@ function pvFast(k){ var c=anim.crii&&anim.crii[ga6.p.bank]; return !!c&&k<=(c.nr
    selv: kapaciteten er ændret andre steder og skal ikke røres; stille: visningen lukkes */
 function pvFejlVaelg(ty,stille,selv){ if(ty===PV.fejl&&!stille) return; var k=+document.getElementById('kap').value, b; if(selv||(PV.kap!=null&&k!==PV.sat)) PV.kap=null; if(!selv&&ty){ if(PV.kap==null) PV.kap=k; PV.sat=ty==='crii'?33:100; if(k!==PV.sat) pvKap(PV.sat); } else if(!selv&&(PV.kap!=null||!stille)){ b=PV.kap!=null?PV.kap:k; if(!stille&&pvFast(b)) b=100; if(b!==k) pvKap(b); PV.kap=null; } PV.fejl=ty; ga6.fase=PV.fase=-1; ga6Fejl(ty); if(!stille) pvNoteT();   /* ved typeskift er den nye model allerede på plads, og den har ingen kurve */
   PV.skift=selv?0:6;
-  document.querySelectorAll('#pvFejlRk button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.f===ty)); }); var x=document.getElementById('pvFejlTekst'); x.hidden=!ty; if(ty) x.innerHTML=PVF[ty].t; document.getElementById('gasVej').hidden=!!ty||!ga6.paa;
+  document.querySelectorAll('#pvFejlRk button').forEach(function(b){ b.setAttribute('aria-pressed',String(b.dataset.f===ty)); }); drKnap(); drMaerke(); var x=document.getElementById('pvFejlTekst'); x.hidden=!ty; if(ty) x.innerHTML=PVF[ty].t; document.getElementById('gasVej').hidden=!!ty||!ga6.paa;
   if(stille) return; if(!spiller) PV.tr=0.6; pvKurve(); }
 function pvKnapper(){ if(document.getElementById('pvFejlRk')) return; var r=document.createElement('div'), tk=document.getElementById('takt'), e=tk.closest('.eboks')||tk, v=document.getElementById('gasVej'), x=document.createElement('p'); r.id='pvFejlRk'; r.className='ctrl'; r.innerHTML='<div class="rk efejl"><span class="efl">Sammenlign med normal drift:</span>'+[['tv','Utæt trykventil'],['sv','Utæt sugeventil'],['crii','Banken koblet fra'],['','Normal drift']].map(function(q){ return '<button type="button" data-f="'+q[0]+'" aria-pressed="'+(q[0]==='')+'">'+q[1]+'</button>'; }).join('')+'</div>';
-  r.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(b&&ga6.paa) pvFejlVaelg(b.dataset.f); }); e.parentNode.insertBefore(r,e); x.id='pvFejlTekst'; x.className='kobtekst'; x.hidden=true; e.parentNode.insertBefore(x,e); }
-function pvVis(){ pvByg(); pvKnapper(); document.getElementById('pvFejlRk').hidden=false; pvKurve(); PV.tr=0; PV.el.hidden=false; pvPlads(true); var n=document.getElementById('pvNote'), v=document.getElementById('gasVej'); if(!n){ n=document.createElement('p'); n.id='pvNote'; n.className='kilde'; v.parentNode.insertBefore(n,v.nextSibling); }
+  r.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b||!ga6.paa) return; var f=b.dataset.f; if(!f&&drFlyt()) drSaet(DR.N[0],DR.N[1]); pvFejlVaelg(f===PV.fejl?'':f); }); e.parentNode.insertBefore(r,e); x.id='pvFejlTekst'; x.className='kobtekst'; x.hidden=true; e.parentNode.insertBefore(x,e); }
+function pvVis(){ pvByg(); pvKnapper(); drByg(); ['pvFejlRk','drRk','drTal'].forEach(function(id){ document.getElementById(id).hidden=false; }); drSaet(DR.N[0],DR.N[1],true); pvKurve(); PV.tr=0; PV.el.hidden=false; pvPlads(true); var n=document.getElementById('pvNote'), v=document.getElementById('gasVej'); if(!n){ n=document.createElement('p'); n.id='pvNote'; n.className='kilde'; v.parentNode.insertBefore(n,v.nextSibling); }
   pvNoteT(); n.hidden=false; }
-function pvNoteT(){ var n=document.getElementById('pvNote'); if(n) n.textContent='Kurven er beregnet for én cylinder: '+pvTal(pvRum(0)-pvRum(1),0)+' cm³ slagvolumen, '+PTRYK[komp.userData.T.fn].map(function(q){ return pvTal(q,1); }).join(' og ')+' bar(a). Det skadelige rum er skønnet, og tryktab i ventilerne er ikke med.'+(PV.fejl==='tv'||PV.fejl==='sv'?' Eksemplet regner med et hul på 4 mm² i ventilen. Varmen fra den gas, der løber tilbage, er ikke regnet med.':''); }
-function pvSkjul(){ if(PV.el){ if(PV.fejl) pvFejlVaelg('',true); document.getElementById('pvFejlRk').hidden=true; PV.el.hidden=true; document.getElementById('pvNote').hidden=true; } PV.tr=0; }
+function pvNoteT(){ var n=document.getElementById('pvNote'); if(n) n.textContent='Kurven er beregnet for én cylinder: '+pvTal(pvRum(0)-pvRum(1),0)+' cm³ slagvolumen, '+drPr(komp.userData.T.fn).map(function(q){ return pvTal(q,1); }).join(' og ')+' bar(a). Det skadelige rum er skønnet, og tryktab i ventilerne er ikke med. Tallene for hele kompressoren er fra Bitzers software ved 10 K overhedning (foreløbige data).'+(PV.fejl==='tv'||PV.fejl==='sv'?' Eksemplet regner med et hul på 4 mm² i ventilen. Varmen fra den gas, der løber tilbage, er ikke regnet med.':''); }
+function pvSkjul(){ if(PV.el){ if(PV.fejl) pvFejlVaelg('',true); document.getElementById('pvFejlRk').hidden=true; PV.el.hidden=true; document.getElementById('pvNote').hidden=true; drSlut(); } PV.tr=0; }
 var pvC1=new THREE.Color(), pvC2=new THREE.Color();
-function pvFrame(dt,fase){ if(pvFast(kapacitet)!==(PV.fejl==='crii')) pvFejlVaelg(PV.fejl==='crii'?'':'crii',false,true); pvPlads(); PV.tr=Math.max(0,PV.tr-dt); var p=ga6.p, T=komp.userData.T, pr=PTRYK[T.fn], f=FN[T.fn], V=pvRum(p.s), P=pr[0]+p.k*(pr[1]-pr[0]), x=pvX(V), y=pvY(P), a=theta+p.fase-p.a, L=PV.svg.querySelectorAll('.kr'), c=PV.svg.querySelector('.pt'), h=PV.el.querySelectorAll('.pa b'); PV.f=((a%6.283185307)+6.283185307)%6.283185307;
+function pvFrame(dt,fase){ if(pvFast(kapacitet)!==(PV.fejl==='crii')) pvFejlVaelg(PV.fejl==='crii'?'':'crii',false,true); pvPlads(); PV.tr=Math.max(0,PV.tr-dt); var p=ga6.p, T=komp.userData.T, pr=drPr(T.fn), f=FN[T.fn], V=pvRum(p.s), P=pr[0]+p.k*(pr[1]-pr[0]), x=pvX(V), y=pvY(P), a=theta+p.fase-p.a, L=PV.svg.querySelectorAll('.kr'), c=PV.svg.querySelector('.pt'), h=PV.el.querySelectorAll('.pa b'); PV.f=((a%6.283185307)+6.283185307)%6.283185307;
   c.setAttribute('cx',x.toFixed(1)); c.setAttribute('cy',y.toFixed(1)); c.setAttribute('fill',pvC1.set(f.sug).lerp(pvC2.set(f.tryk),p.k).getStyle());
   [[x,x,y,PV.y0],[PV.x0,x,y,y]].forEach(function(q,j){ L[j].setAttribute('x1',q[0].toFixed(1)); L[j].setAttribute('x2',q[1].toFixed(1)); L[j].setAttribute('y1',q[2].toFixed(1)); L[j].setAttribute('y2',q[3].toFixed(1)); });
   var t1=pvTal(P,1)+' bar(a)', t2=Math.round(V)+' cm³'; if(h[0].textContent!==t1) h[0].textContent=t1; if(h[1].textContent!==t2) h[1].textContent=t2;
-  if(fase!==PV.fase){ PV.fase=fase; PV.aria=true; PV.svg.querySelectorAll('.sg').forEach(function(q,j){ q.classList.toggle('til',j===fase%4); }); PV.svg.querySelectorAll('.nt').forEach(function(q,j){ q.classList.toggle('til',j===fase&&j<4); }); var ty=fase===4?'crii':PV.fejl==='crii'?'':PV.fejl; PV.el.classList.toggle('fra',fase===4); PV.el.classList.toggle('sm',!!ty); PV.el.querySelector('em').textContent=ty?PVF[ty].n:''; PV.el.querySelector('p').textContent=ty==='tv'||ty==='sv'?'Cylinderen leverer ca. '+Math.round(pvRegn(ty).del*100)+' % af den normale mængde, men bruger '+(pvRegn(ty).arb>1.02?'ca. '+Math.round(pvRegn(ty).arb*100-100)+' % mere arbejde':'næsten lige så meget arbejde')+' (eksempel).':fase===4?'Banken er koblet fra: Trykket stiger ikke, så der bliver næsten ikke brugt arbejde.':'Arealet i kurven er det arbejde, stemplet bruger. Træk i punktet for at flytte stemplet.'; }
+  if(fase!==PV.fase){ PV.fase=fase; PV.aria=true; PV.svg.querySelectorAll('.sg').forEach(function(q,j){ q.classList.toggle('til',j===fase%4); }); PV.svg.querySelectorAll('.nt').forEach(function(q,j){ q.classList.toggle('til',j===fase&&j<4); }); var ty=fase===4?'crii':PV.fejl==='crii'?'':PV.fejl, fl=drFlyt(), em=PV.el.querySelectorAll('em'); PV.el.classList.toggle('fra',fase===4); PV.el.classList.toggle('sm',!!ty||fl); em[0].textContent=ty&&fl?'Uden fejl':'Normal'; em[1].textContent=ty?PVF[ty].n:'Dine tryk'; PV.el.querySelector('p').textContent=ty==='tv'||ty==='sv'?'Cylinderen leverer ca. '+Math.round(pvRegn(ty).del*100)+' % af den normale mængde, men bruger '+(pvRegn(ty).arb>1.02?'ca. '+Math.round(pvRegn(ty).arb*100-100)+' % mere arbejde':'næsten lige så meget arbejde')+' (eksempel).':fase===4?'Banken er koblet fra: Trykket stiger ikke, så der bliver næsten ikke brugt arbejde.':fl?'Den stiplede kurve er normal drift ved '+pvTal(DR.N[0],1)+' og '+pvTal(DR.N[1],1)+' bar(a). Arealet i kurven er det arbejde, stemplet bruger.':'Arealet i kurven er det arbejde, stemplet bruger. Træk i punktet for at flytte stemplet.'; }
   if(PV.aria){ PV.aria=false; PV.svg.setAttribute('aria-valuenow',Math.round(PV.f*57.2958)); PV.svg.setAttribute('aria-valuetext',['Sugning','Kompression','Udstødning','Restgas','Koblet fra'][fase]+', '+t2+', '+t1); } }
+/* ── 6CTEU-50LK: skydere for sugegas og trykgas ved cylindersnittet ──
+   Kølemiddel (m, kg/h), optaget effekt (P, kW) og trykgastemperatur (T, °C) er BITZER Software v7.2.1.6 for 6CTEU-50LK-40S: 50 Hz, fuld last, 10 K overhedning, foreløbige data.
+   26 driftspunkter fra 20 til 35 bar(a) sugetryk er lagt i en formel, der rammer dem inden for 1 kg/h, 0,1 kW og 0,2 °C. rs og rd er CO₂-data (CoolProp): sugegassen 12 K varmere end ved SL
+   og trykgassen ved Bitzers temperatur. Grænserne er KP-130-11 s. 8 (10 K overhedning) */
+var DR={ps:26.5,pd:80.5,N:[26.5,80.5],ro:1,
+  m:[2147.8,985.43,-239.79,66.897,-72.225,18.219,7.2973,-16.362,47.726,1.7155],
+  P:[42.139,2.8762,16.772,-1.853,6.5176,-4.744,0.0059042,0.003665,-1.4433,1.7986],
+  T:[100.07,-21.6,49.34,6.2705,-4.7594,-8.4528,-1.969,1.9137,-0.43661,4.0314],
+  d:[0.56981,0.12012,-0.14827,-0.019148,0.0056592,0.021942,0.0068398,-0.0059844,0.001395,-0.014349],
+  op:[[20,98],[24.3,105.5],[30.5,106],[35,100]],ned:[[20,40],[25,40],[35,52]],obs:[[25,40],[35,67.5]]};
+function drLed(c,ps,pd){ var x=(ps-26.5)/10, y=(pd-80.5)/40; return c[0]+c[1]*x+c[2]*y+c[3]*x*x+c[4]*x*y+c[5]*y*y+c[6]*x*x*x+c[7]*x*x*y+c[8]*x*y*y+c[9]*y*y*y; }
+function drTal(q){ var x=q[0]-26.5; return {m:drLed(DR.m,q[0],q[1]),P:drLed(DR.P,q[0],q[1]),T:drLed(DR.T,q[0],q[1]),rs:((3.9115e-5*x+0.004821)*x+2.2976)*x+59.654,rd:q[1]*Math.exp(drLed(DR.d,q[0],q[1]))}; }
+function drLin(l,x){ for(var i=1;i<l.length-1&&x>l[i][0];i++); var a=l[i-1], b=l[i]; return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]); }
+/* 0: inden for grænserne, 1: området hvor Bitzer beder om ekstra omhu, 2: afgangstrykket er for højt, 3: for lavt */
+function drZone(ps,pd){ return pd>drLin(DR.op,ps)+1e-6?2:pd<drLin(DR.ned,ps)-1e-6?3:ps>25&&pd<drLin(DR.obs,ps)?1:0; }
+/* trykkene i cylindersnittet. Alle andre visninger bruger modellens normale drift */
+function drPr(fn){ return ga6.paa?[DR.ps,DR.pd]:PTRYK[fn]; }
+function drFlyt(){ return DR.ps!==DR.N[0]||DR.pd!==DR.N[1]; }
+/* ventilernes tidspunkter ved et sæt tryk (samme regning som i animationen) */
+function drVt(q){ var t=drTal(q), r=t.rd/t.rs, c=1.5/komp.userData.T.slag, P=q[1]/q[0]; return {t:1-((1+c)/r-c),s:1-c*(r-1),r:r,c:c,P:P,n:Math.log(P)/Math.log(r)}; }
+function drByg(){ if(document.getElementById('drRk')) return; var r=document.createElement('div'), t=document.createElement('div'), f=document.getElementById('pvFejlRk'), st=document.createElement('style'), x=document.getElementById('pvFejlTekst');
+  st.textContent='#drRk{margin-top:14px} .drh{display:flex;justify-content:space-between;align-items:center;min-height:40px} .pn .ctrl #drNul{border:0;background:none;padding:0;min-height:40px;font-size:14px} #drNul[hidden]{display:none} #drRk .pv6{margin:4px 0 10px} .lbl.cr6.toli{white-space:pre-line;line-height:1.25;text-align:center} #drRk label{display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums} #drRk label b{font-weight:600} #drRk label+input{margin-bottom:8px} .drst{margin:0;font-size:14px;line-height:1.45;padding:6px 10px;border-left:4px solid #2E8B57;background:#f4f7fa;border-radius:0 6px 6px 0} .drst.z1{border-color:#E58A00} .drst.z2{border-color:#C0392B} '+
+    '#drTal[hidden],#drRk[hidden]{display:none} #drTal table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;margin-top:12px} #drTal caption{text-align:left;font-weight:600;font-size:13.5px;color:var(--ui-muted);padding-bottom:2px} #drTal th,#drTal td{padding:5px 0;border-bottom:1px solid var(--ui-rule);text-align:right;font-weight:400} #drTal th:first-child{text-align:left} #drTal thead th{font-size:13px;color:var(--ui-muted)} #drTal td:nth-child(2){font-weight:600}';
+  document.head.appendChild(st); r.id='drRk'; r.className='ctrl';
+  r.innerHTML='<div class="egh drh"><span>Skru på trykkene</span><button type="button" class="emere" id="drNul">Tilbage til normal</button></div><label for="drS"><span>Sugegas</span><b></b></label><input id="drS" type="range" min="20" max="35" step="0.5"><label for="drT"><span>Trykgas</span><b></b></label><input id="drT" type="range" min="40" max="106" step="0.5"><p id="drSt" class="drst"></p>';
+  t.id='drTal'; t.innerHTML='<table><caption>Hele kompressoren ved fuld last og uden fejl</caption><thead><tr><th></th><th scope="col">Nu</th><th scope="col">Normal</th></tr></thead><tbody>'+['Trykgastemperatur','Kølemiddel','Optaget effekt'].map(function(n){ return '<tr><th scope="row">'+n+'</th><td></td><td></td></tr>'; }).join('')+'</tbody></table><div id="drTx"></div>';
+  f.parentNode.insertBefore(r,f); x.parentNode.insertBefore(t,x.nextSibling);
+  document.getElementById('drNul').addEventListener('click',function(){ if(ga6.paa){ drSaet(DR.N[0],DR.N[1]); document.getElementById('drS').focus({preventScroll:true}); } });
+  ['drS','drT'].forEach(function(id){ document.getElementById(id).addEventListener('input',function(){ if(ga6.paa) drSaet(+document.getElementById('drS').value,+document.getElementById('drT').value); }); }); }
+function drTi(v){ return String(Math.round(v)).replace(/(\d)(?=\d{3}$)/,'$1.'); }
+/* nye tryk: ventilernes tidspunkter, kurven, gassens tæthed og tallene følger med. stille: visningen er ved at åbne */
+function drSaet(ps,pd,stille){ DR.ps=ps; DR.pd=pd; DR.ro=drTal([ps,pd]).rs/drTal(DR.N).rs; komp.userData.vt=drVt([ps,pd]); komp.userData.pvn=null; drVis(); if(stille) return; if(!spiller) PV.tr=0.6; pvKurve(); pvNoteT(); }
+function drSlut(){ DR.ps=DR.N[0]; DR.pd=DR.N[1]; DR.ro=1; komp.userData.vt=null; komp.userData.pvn=null; ['drRk','drTal'].forEach(function(id){ var e=document.getElementById(id); if(e) e.hidden=true; }); }
+function drVis(){ var a=drTal([DR.ps,DR.pd]), b=drTal(DR.N), z=drZone(DR.ps,DR.pd), e=document.getElementById('drRk'), v=e.querySelectorAll('label b'), i=e.querySelectorAll('input'), ca=z>1?'ca. ':'', te=Math.round(tsatFraP(DR.ps)), te2=(te<0?'−':te>0?'+':'')+Math.abs(te)+'\u00a0°C', T=Math.round(a.T);
+  i[0].value=DR.ps; i[1].value=DR.pd; v[0].textContent=pvTal(DR.ps,1)+' bar(a) · fordamper ved '+te2; v[1].textContent=pvTal(DR.pd,1)+' bar(a) · '+ca+T+'\u00a0°C'; i[0].setAttribute('aria-valuetext',v[0].textContent); i[1].setAttribute('aria-valuetext',v[1].textContent);
+  var s=document.getElementById('drSt'); s.className='drst'+(z>1?' z2':z?' z1':'');
+  s.innerHTML=z>1?'<b>✕ Uden for Bitzers grænser:</b> Trykgassens tryk er for '+(z===2?'højt':'lavt')+' til det sugetryk.'+(T>=140?' Trykgassen er over 140 °C, og så advarer IQ-modulet.':' Her må kompressoren ikke køre.'):z?'<b>⚠ Inden for grænserne, men Bitzer beder om ekstra omhu:</b> Hold sugetrykket stabilt, og undgå for mange starter.':'<b>✓ Inden for Bitzers grænser</b>';
+  var c=document.querySelectorAll('#drTal td'); [[ca+T+' °C',Math.round(b.T)+' °C'],[ca+drTi(a.m)+' kg/h',drTi(b.m)+' kg/h'],[ca+pvTal(a.P,1)+' kW',pvTal(b.P,1)+' kW']].forEach(function(q,j){ c[2*j].textContent=q[0]; c[2*j+1].textContent=q[1]; });
+  var t=''; if(DR.ps<DR.N[0]) t+='<p class="kobtekst"><b>Lavere sugetryk:</b> Gassen er tyndere, så hvert slag flytter mindre kølemiddel. Den skal presses mere sammen, så trykgassen bliver varmere.</p>'; if(DR.ps>DR.N[0]) t+='<p class="kobtekst"><b>Højere sugetryk:</b> Gassen er tættere, så hvert slag flytter mere kølemiddel. Den skal presses mindre sammen, så trykgassen bliver mindre varm.</p>';
+  if(DR.pd>DR.N[1]) t+='<p class="kobtekst"><b>Højere tryk på trykgassen:</b> Stemplet skal presse hårdere, så kompressoren bruger mere strøm, og trykgassen bliver varmere. Der bliver mere restgas i cylinderen, så der er mindre plads til ny gas.</p>'; if(DR.pd<DR.N[1]) t+='<p class="kobtekst"><b>Lavere tryk på trykgassen:</b> Stemplet skal presse mindre, så kompressoren bruger mindre strøm, og trykgassen bliver mindre varm.</p>';
+  document.getElementById('drTx').innerHTML=t||'<p class="kobtekst">Træk i skyderne, og se, hvad der sker med kurven og tallene.</p>'; drKnap(); drMaerke(); }
+/* «Normal drift» er valgt, når der hverken er en fejl eller flyttede tryk */
+function drKnap(){ document.getElementById('drNul').hidden=!drFlyt(); var n=document.querySelector('#pvFejlRk button[data-f=""]'); if(n) n.setAttribute('aria-pressed',String(!PV.fejl&&!drFlyt())); }
+/* trykgastemperaturen står på trykkammeret, men kun når banken arbejder uden fejl, for det er den, Bitzers tal gælder for */
+function drMaerke(){ var l=ga6.lbl[4]; if(l){ l.el.classList.add('toli'); l.el.lastChild.textContent=PV.fejl?'Trykkammer':'Trykkammer\n'+(drZone(DR.ps,DR.pd)>1?'ca. ':'')+Math.round(drTal([DR.ps,DR.pd]).T)+'\u00a0°C'; } }
 function byg(navn){
   if(typeof pakke!=='undefined'&&pakke.aktiv) stopPakke();
   if(komp){ S.remove(komp); komp.traverse(function(o){ if(o.geometry) o.geometry.dispose(); }); }
@@ -2077,7 +2129,7 @@ function opdPakke(dt){
 /* ── sugegaskøling: temperaturmærker langs vejen, rim på motorsiden ved for lav overhedning, trykgastemperatur ved for høj ── */
 var koel=null, koelVis=false, koelFejl='', trykT=0, koelStop=false, koelT=0;
 var T0={MT:-10,IT:7,LT:-35};          /* mætningstemperatur ved modellens sugetryk (26,5 / 42 / 12 bar(a)) */
-var TDL={MT:119,IT:91,LT:57};          /* trykgastemperatur i normal drift: beregnet med CoolProp (ηis 0,7) – eksempel */
+var TDL={MT:100,IT:91,LT:57};          /* trykgastemperatur i normal drift: MT efter BITZER Software, IT og LT beregnet med CoolProp (ηis 0,7) – eksempel */
 function bygKoel(T,f){
   if(koel){ koel.lbl.forEach(function(l){ l.el.remove(); }); }
   var d=komp.userData.dim, sP=komp.userData.slP, dP=komp.userData.dlP, lbl=[];
@@ -2539,7 +2591,7 @@ function bygGas(T,f){
   for(var i=0;i<N;i++){ var u2=(i+0.5)/N, k2=0; while(k2<grense.length-1&&u2>grense[k2]) k2++; p.v[i]=k2; p.t[i]=Math.random();
     var rr=Math.sqrt(Math.random()), aa=Math.random()*6.2832; p.oy[i]=Math.cos(aa)*rr; p.oz[i]=Math.sin(aa)*rr; p.ph[i]=Math.random()*100; }
   /* partikler pr. cylinder: gassen i cylinderen + strøm ind gennem sugeportene + strøm ud gennem trykventilen */
-  var NC=44, NI=8, NO=10, nP=anim.pistons.length, M=nP*(NC+NI+NO);
+  var NC=komp.userData.T.cyl===6?60:44, NI=8, NO=10, nP=anim.pistons.length, M=nP*(NC+NI+NO);
   var cgeo=new THREE.BufferGeometry(); cgeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(M*3),3)); cgeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(M*3),3));
   var cpts=new THREE.Points(cgeo,new THREE.PointsMaterial({size:0.0095,map:molTx,vertexColors:true,transparent:true,alphaTest:0.5,depthWrite:true}));
   cpts.visible=visGas; cpts.frustumCulled=false; komp.add(cpts);
@@ -2625,7 +2677,7 @@ var cylGas=null, vC=new THREE.Vector3(), e1=new THREE.Vector3(1,0,0), e2=new THR
 /* måleren i panelet: kølemiddel i cylinderen og trykket i cylinderen (cylinder 1) */
 function visMaaler(m,k){
   var el=document.getElementById('maaler'); if(!el||!komp) return;
-  var T=komp.userData.T, pr=PTRYK[T.fn], f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve=new THREE.Color(f.sug).lerp(new THREE.Color(f.tryk),k).getStyle();
+  var T=komp.userData.T, pr=drPr(T.fn), f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve=new THREE.Color(f.sug).lerp(new THREE.Color(f.tryk),k).getStyle();
   el.innerHTML='<div class="mr"><span>Kølemiddel i cylinderen</span><b>'+Math.round(m*100)+' %</b></div><div class="bar"><i style="width:'+(m*100)+'%;background:'+farve+'"></i></div>'+
     '<div class="mr"><span>Tryk i cylinderen</span><b>'+p.toFixed(1).replace('.',',')+' bar(a)</b></div><div class="bar"><i style="width:'+((p-pr[0])/(pr[1]-pr[0])*100)+'%;background:'+farve+'"></i></div>'+
     '<div class="mr lille"><span>sugetryk '+String(pr[0]).replace('.',',')+'</span><span>afgangstryk '+String(pr[1]).replace('.',',')+'</span></div>';
@@ -2663,7 +2715,7 @@ function opdCylGas(dt,cS,cT){
     if(fokusBank!==null && p.bank!==fokusBank){ for(var z2=0;z2<per;z2++) skjul(); return; }
     /* gassen i cylinderen: antallet følger massen. Nye partikler kommer ind gennem sugeportene,
        de samme presses sammen og skifter farve, og i udstødningen forlader de cylinderen gennem trykporten */
-    var n=Math.round(cylGas.NC*p.m), S=cylGas;
+    var n=Math.round(44*p.m*DR.ro), S=cylGas;
     for(var i=0;i<S.NC;i++){
       var gi=idx, o=gi*3, h=R[o], rr=Math.sqrt(R[o+1])*rb, ph=R[o+2]*Math.PI*2;
       vC.copy(base).addScaledVector(p.u,bund+0.0008+h*(gap-0.0016)).addScaledVector(e1,Math.cos(ph)*rr).addScaledVector(e2,Math.sin(ph)*rr);

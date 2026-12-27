@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -274,6 +274,13 @@ S6 += [
  # gassen i cylinderen tegnes ikke oven på ventilpladens metal i cylindersnittet
  ("S.pos[o+2]=vC.z; saet(vC.x,vC.y,vC.z,tmpC);", "S.pos[o+2]=vC.z; saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,tmpC);"),
  (".lerp(ut,t4); saet(vC.x,vC.y,vC.z,cT); }", ".lerp(ut,t4); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,cT); }"),
+ # skydere for sugegas og trykgas (drift6.js). Normal drift for MT følger Bitzers software: 100 °C (4CTEU-30LK: 99 °C)
+ ("   og trykgas ved afgangstrykket efter kompression med isentropisk virkningsgrad 0,7 */", "   og trykgas ved afgangstrykket. MT: trykgassen er 100 °C efter BITZER Software v7.2.1.6 ved 26,5/80,5 bar(a) og 10 K (6CTEU-50LK 100,2 °C, 4CTEU-30LK 99,0 °C). IT og LT: kompression med isentropisk virkningsgrad 0,7 */"),
+ ("TAETHED={MT:{sl:65,sug:60,tryk:130,tdl:119}", "TAETHED={MT:{sl:65,sug:60,tryk:142,tdl:100}"),
+ ("var TDL={MT:119,IT:91,LT:57};          /* trykgastemperatur i normal drift: beregnet med CoolProp (ηis 0,7) – eksempel */", "var TDL={MT:100,IT:91,LT:57};          /* trykgastemperatur i normal drift: MT efter BITZER Software, IT og LT beregnet med CoolProp (ηis 0,7) – eksempel */"),
+ ("var T=komp.userData.T, pr=PTRYK[T.fn], f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve", "var T=komp.userData.T, pr=drPr(T.fn), f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve"),
+ ("var NC=44, NI=8, NO=10, nP", "var NC=komp.userData.T.cyl===6?60:44, NI=8, NO=10, nP"),   # plads til tættere sugegas
+ ("var n=Math.round(cylGas.NC*p.m), S=cylGas;", "var n=Math.round(44*p.m*DR.ro), S=cylGas;"),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),
  ("document.getElementById('koelBtn').onclick=function(){ ", "document.getElementById('koelBtn').onclick=function(){ if(ko6.g){ if(ko6.paa) ko6Slut(); else ko6Vis(); return; } "),
  ("  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false);", "  fejlRyd(); termoAf(); if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();"),
@@ -308,6 +315,7 @@ def ret(fil):
 # lærervejledningen beskriver det nye panel (grafik/kompressor-panel.js)
 LAERER = [
  ("Panelet <b>«Lær med kompressoren»</b> øverst til højre har fem faner: Udforsk, Fejlfinding, Mål og beregn, Forudsig og Logbog.", "Under <b>«Opgaver»</b> ligger Fejlfinding, Mål og beregn, Forudsig og Logbog. De andre emner (Se ind, Gassen, Olien, Motoren og Data) viser kompressoren og forklarer den. De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave."),
+ ("Trykgassen er ca. 2,2 gange tættere end sugegassen (MT: ca. 60 → 130 kg/m³).", "Trykgassen er ca. 2,4 gange tættere end sugegassen (MT: ca. 60 → 142 kg/m³)."),
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
 ]
 def ret_laerer(fil):
