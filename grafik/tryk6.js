@@ -6,14 +6,14 @@
 var OT={si:false,dp:2.4,t:0,n:'',tid:0,el:null,boks:null,X:10};
 function ot6Seks(){ return !!(olie&&olie.pumpe&&komp&&komp.userData.T.cyl===6); }
 function ot6Fri(){ return ot6Seks()&&!(typeof laer!=='undefined'&&laer&&laer.mode==='fejl'); }
-function ot6Nul(){ if(OT.si) olieStop=false; OT.si=false; OT.t=0; OT.n=''; }
+function ot6Nul(){ if(OT.si) olieStop=false; OT.si=false; OT.t=0; OT.n=''; ot6Roed(false); }
 function ot6Vaelg(k){ if(!ot6Fri()) return false; var stod=olieStop; olieFejl=k==='lav'; olieKold=k==='kold'; OT.si=k==='si'; olieStop=false; olieAlarm=0; OT.t=0; olieTemp=olieKold?6:40; olieNiveau=olie.nNorm; saetOlieNiveau();
   if(!spiller&&(k||stod)) document.getElementById('play').click();
   if(k&&(!ol6.paa||ol6.pv)){ ol6Vis(0); var f=1.25/Math.min(1.25,Math.max(.3,host.clientWidth/Math.max(1,host.clientHeight))); cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); }
   OT.n=''; visOlieStatus(); return true; }
 /* hvert billede: trykket følger oliestanden, sien og skummet. Modulets tid går 10 gange hurtigere end i virkeligheden */
 function ot6Frame(dt){ if(!ot6Seks()) return; var koer=spiller&&!olieStop, f=Math.max(0,Math.min(1,(olieNiveau/olie.nNorm-.55)/.25)), maal=!koer?0:OT.si?.4:olieSkum>.3?1.1:.3+2.1*f+(f?0:.07*Math.sin(olie.tid*9));
-  OT.dp+=(maal-OT.dp)*Math.min(1,dt*2.5); if(!ot6Fri()) return;
+  OT.dp+=(maal-OT.dp)*Math.min(1,dt*2.5); if(!ot6Fri()&&!fs6Sag('si')) return;
   if(koer&&OT.dp<.65){ OT.t+=dt*OT.X; if(OT.t>=95){ OT.t=95; olieStop=true; spiller=false; var pb=document.getElementById('play'); pb.textContent='Afspil'; pb.setAttribute('aria-pressed','false'); visOlieStatus(); } } else if(!olieStop) OT.t=0;
   OT.tid+=dt; if((olieFejl||OT.si)&&!olieStop&&OT.tid>.2){ OT.tid=0; visOlieStatus(); } }
 function ot6Panel(S){ var b=document.getElementById('olieSiBtn'); ot6Nul(); if(b) b.hidden=!S; if(OT.el) OT.el.hidden=!S; if(OT.boks) OT.boks.hidden=true; if(!S){ ['olieFejlBtn','olieKoldBtn','olieFyldBtn'].forEach(function(i){ document.getElementById(i).removeAttribute('aria-pressed'); }); return; } if(OT.el) return;
@@ -41,6 +41,7 @@ function ot6Vis(){ var e=OT.el; if(!ot6Fri()||!e){ if(e) e.hidden=true; if(OT.bo
     [['olieFejlBtn',olieFejl],['olieKoldBtn',olieKold],['olieSiBtn',OT.si],['olieFyldBtn',!fejl&&!olieStop]].forEach(function(b){ document.getElementById(b[0]).setAttribute('aria-pressed',String(!!b[1])); }); }
   ot6Boks(lav,dp,rest); return true; }
 /* boksen i billedet og de røde mærker, så fejlen også ses på telefonen */
-function ot6Boks(lav,dp,rest){ var B=OT.boks, L=ol6.lbl, x=!ol6.paa||ol6.pv?'':olieStop?'<b>Låst: for lavt olietryk</b><span>IQ-modulet stoppede kompressoren efter 95 sekunder.</span>':lav?'<b>Olietryk '+pvTal(dp,1)+' bar: stopper om '+rest+' s</b><span>IQ-modulet griber ind, når trykket er under 0,65 bar.</span>':
+function ot6Boks(lav,dp,rest){ var B=OT.boks, x=!ol6.paa||ol6.pv?'':olieStop?'<b>Låst: for lavt olietryk</b><span>IQ-modulet stoppede kompressoren efter 95 sekunder.</span>':lav?'<b>Olietryk '+pvTal(dp,1)+' bar: stopper om '+rest+' s</b><span>IQ-modulet griber ind, når trykket er under 0,65 bar.</span>':
     olieKold&&olieSkum>.15?'<b>Olien skummer: olietryk '+pvTal(dp,1)+' bar</b><span>Kravet er mindst 1,4 bar.</span>':''; B.hidden=!x; if(x&&B.innerHTML!==x) B.innerHTML=x;
-  if(!L.length) return; L[6].el.classList.toggle('roed',lav||olieStop); L[0].el.classList.toggle('roed',OT.si); var s=L[0].el.querySelector('span'), t=OT.si?'Tilstoppet si':'Si'; if(s.textContent!==t) s.textContent=t; if(ol6.siM) ol6.siM.color.set(OT.si?'#6b4f26':'#ffffff'); }
+  ot6Roed(lav||olieStop); }
+function ot6Roed(vagt){ var L=ol6.lbl; if(!L.length) return; L[6].el.classList.toggle('roed',vagt); L[0].el.classList.toggle('roed',OT.si); var s=L[0].el.querySelector('span'), t=OT.si?'Tilstoppet si':'Si'; if(s.textContent!==t) s.textContent=t; if(ol6.siM) ol6.siM.color.set(OT.si?'#6b4f26':'#ffffff'); }

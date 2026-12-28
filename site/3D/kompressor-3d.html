@@ -1023,14 +1023,14 @@ function ol6Frame(){ if(!ol6.paa) return; if(ol6.pv||!pakke.aktiv) ol6Gas(false)
 var OT={si:false,dp:2.4,t:0,n:'',tid:0,el:null,boks:null,X:10};
 function ot6Seks(){ return !!(olie&&olie.pumpe&&komp&&komp.userData.T.cyl===6); }
 function ot6Fri(){ return ot6Seks()&&!(typeof laer!=='undefined'&&laer&&laer.mode==='fejl'); }
-function ot6Nul(){ if(OT.si) olieStop=false; OT.si=false; OT.t=0; OT.n=''; }
+function ot6Nul(){ if(OT.si) olieStop=false; OT.si=false; OT.t=0; OT.n=''; ot6Roed(false); }
 function ot6Vaelg(k){ if(!ot6Fri()) return false; var stod=olieStop; olieFejl=k==='lav'; olieKold=k==='kold'; OT.si=k==='si'; olieStop=false; olieAlarm=0; OT.t=0; olieTemp=olieKold?6:40; olieNiveau=olie.nNorm; saetOlieNiveau();
   if(!spiller&&(k||stod)) document.getElementById('play').click();
   if(k&&(!ol6.paa||ol6.pv)){ ol6Vis(0); var f=1.25/Math.min(1.25,Math.max(.3,host.clientWidth/Math.max(1,host.clientHeight))); cam.position.sub(ctl.target).multiplyScalar(f).add(ctl.target); ctl.update(); }
   OT.n=''; visOlieStatus(); return true; }
 /* hvert billede: trykket følger oliestanden, sien og skummet. Modulets tid går 10 gange hurtigere end i virkeligheden */
 function ot6Frame(dt){ if(!ot6Seks()) return; var koer=spiller&&!olieStop, f=Math.max(0,Math.min(1,(olieNiveau/olie.nNorm-.55)/.25)), maal=!koer?0:OT.si?.4:olieSkum>.3?1.1:.3+2.1*f+(f?0:.07*Math.sin(olie.tid*9));
-  OT.dp+=(maal-OT.dp)*Math.min(1,dt*2.5); if(!ot6Fri()) return;
+  OT.dp+=(maal-OT.dp)*Math.min(1,dt*2.5); if(!ot6Fri()&&!fs6Sag('si')) return;
   if(koer&&OT.dp<.65){ OT.t+=dt*OT.X; if(OT.t>=95){ OT.t=95; olieStop=true; spiller=false; var pb=document.getElementById('play'); pb.textContent='Afspil'; pb.setAttribute('aria-pressed','false'); visOlieStatus(); } } else if(!olieStop) OT.t=0;
   OT.tid+=dt; if((olieFejl||OT.si)&&!olieStop&&OT.tid>.2){ OT.tid=0; visOlieStatus(); } }
 function ot6Panel(S){ var b=document.getElementById('olieSiBtn'); ot6Nul(); if(b) b.hidden=!S; if(OT.el) OT.el.hidden=!S; if(OT.boks) OT.boks.hidden=true; if(!S){ ['olieFejlBtn','olieKoldBtn','olieFyldBtn'].forEach(function(i){ document.getElementById(i).removeAttribute('aria-pressed'); }); return; } if(OT.el) return;
@@ -1058,9 +1058,50 @@ function ot6Vis(){ var e=OT.el; if(!ot6Fri()||!e){ if(e) e.hidden=true; if(OT.bo
     [['olieFejlBtn',olieFejl],['olieKoldBtn',olieKold],['olieSiBtn',OT.si],['olieFyldBtn',!fejl&&!olieStop]].forEach(function(b){ document.getElementById(b[0]).setAttribute('aria-pressed',String(!!b[1])); }); }
   ot6Boks(lav,dp,rest); return true; }
 /* boksen i billedet og de røde mærker, så fejlen også ses på telefonen */
-function ot6Boks(lav,dp,rest){ var B=OT.boks, L=ol6.lbl, x=!ol6.paa||ol6.pv?'':olieStop?'<b>Låst: for lavt olietryk</b><span>IQ-modulet stoppede kompressoren efter 95 sekunder.</span>':lav?'<b>Olietryk '+pvTal(dp,1)+' bar: stopper om '+rest+' s</b><span>IQ-modulet griber ind, når trykket er under 0,65 bar.</span>':
+function ot6Boks(lav,dp,rest){ var B=OT.boks, x=!ol6.paa||ol6.pv?'':olieStop?'<b>Låst: for lavt olietryk</b><span>IQ-modulet stoppede kompressoren efter 95 sekunder.</span>':lav?'<b>Olietryk '+pvTal(dp,1)+' bar: stopper om '+rest+' s</b><span>IQ-modulet griber ind, når trykket er under 0,65 bar.</span>':
     olieKold&&olieSkum>.15?'<b>Olien skummer: olietryk '+pvTal(dp,1)+' bar</b><span>Kravet er mindst 1,4 bar.</span>':''; B.hidden=!x; if(x&&B.innerHTML!==x) B.innerHTML=x;
-  if(!L.length) return; L[6].el.classList.toggle('roed',lav||olieStop); L[0].el.classList.toggle('roed',OT.si); var s=L[0].el.querySelector('span'), t=OT.si?'Tilstoppet si':'Si'; if(s.textContent!==t) s.textContent=t; if(ol6.siM) ol6.siM.color.set(OT.si?'#6b4f26':'#ffffff'); }
+  ot6Roed(lav||olieStop); }
+function ot6Roed(vagt){ var L=ol6.lbl; if(!L.length) return; L[6].el.classList.toggle('roed',vagt); L[0].el.classList.toggle('roed',OT.si); var s=L[0].el.querySelector('span'), t=OT.si?'Tilstoppet si':'Si'; if(s.textContent!==t) s.textContent=t; if(ol6.siM) ol6.siM.color.set(OT.si?'#6b4f26':'#ffffff'); }
+/* ── 6CTEU-50LK: to ekstra opgaver i «Fejlfinding» – tilstoppet si, og en fase, der mangler ──
+   Olietryk: krav 1,4–3,5 bar målt på 11 og 12 (KB-130-9 §6.7.3). Vagten skifter ved ca. 0,65 bar, og CM-RC-01 advarer efter 5 s og låser efter 90 s mere (KT-230-4 §9.4, KT-170-7).
+   Snavset si som årsag: Bitzers servicemanual. Strøm: 74,4 A pr. fase i normal drift og 54,3 A med én bank afkoblet (BITZER Software, 80,5 bar(a)), startstrøm 329 A (KP-130-11). Uden den ene fase: 329 × √3/2 = 285 A i de to andre.
+   Trykkene ved fejl er de samme eksempler som i tryk6.js. Spændingen er målt på forsyningen, mens kontaktoren er åben. Sagerne har kun:'6cyl', så de ikke kommer på de andre typer */
+var FS6={diag:[['si','Tilstoppet si foran oliepumpen'],['fase','En fase mangler i forsyningen til motoren'],['fast','Krumtappen sidder fast']],
+  hand:[['h_si','Gør kompressoren trykløs, rens sien, og skift olien'],['h_fase','Afbryd og lås forsyningen, og find den manglende fase (sikringer og klemmer)'],['h_start','Nulstil alarmen, og prøv at starte igen']]};
+function fs6Sag(k){ return typeof laer!=='undefined'&&!!laer&&laer.mode==='fejl'&&laer.sag===k; }
+function fs6Sager(S){
+  S.si={titel:'Tilstoppet si foran oliepumpen',kun:'6cyl',
+    opkald:function(){ return 'Alarm fra IQ-modulet på '+anlaegsNr()+': «Olieforsyning.» Der blev fyldt olie på i går, men kompressoren er stoppet igen i nat.'; },
+    saet:function(){ OT.si=true; OT.t=0; },
+    noegle:['skue','oliep'], handling:'h_si',
+    hint:'Er der olie i skueglasset? Mål så trykket før og efter oliepumpen, og regn forskellen ud.',
+    forklar:'Der er olie nok i skueglasset, men olietrykket er kun 0,4 bar. Bitzer kræver 1,4–3,5 bar, og under ca. 0,65 bar låser IQ-modulet kompressoren efter halvandet minut. Trykket før pumpen er lavere end sugetrykket. Pumpen suger altså, men olien kommer ikke gennem sien. Derfor hjalp det ikke at fylde olie på. Rens sien, skift olien, og find ud af, hvor snavset kommer fra.'};
+  S.fase={titel:'En fase mangler i forsyningen til motoren',kun:'6cyl',
+    opkald:function(){ return 'Alarm fra styringen: «Motorværn på '+anlaegsNr()+'.» Kompressoren vil ikke starte efter en pause.'; },
+    saet:function(){ trykT=50; },
+    noegle:['strom','volt'], handling:'h_fase',
+    hint:'Lyt til kompressoren, når den prøver at starte. Mål så strømmen og spændingen på alle tre faser.',
+    forklar:'Der er 400 V mellem L1 og L2, men ingen spænding til L3. Så skifter motorens felt frem og tilbage i stedet for at dreje rundt, og rotoren kommer ikke i gang. De to andre faser trækker ca. 285 A, indtil motorværnet slår fra. Havde krumtappen siddet fast, ville strømmen være høj i alle tre faser. Spændingen mangler allerede, før kontaktoren slutter. Fejlen sidder derfor i forsyningen og ikke i motoren, ofte som en sprunget sikring eller en løs klemme. Start ikke igen og igen, for det skader rotorens magneter. Kun den, der må arbejde på el, må åbne tavlen.'}; }
+/* aflæsninger med de nye værktøjer. Manometrene viser overtryk ligesom de andre i opgaverne */
+function fs6Oliep(s,pe){ var stod=s==='fase', dp=stod?0:s==='si'?.4:s==='olielav'?.3:s==='kold'?1.1:2.4, f=pe-1-(s==='si'?.3:0), a=dk(f+dp,1)+' bar(g)', b=dk(f,1)+' bar(g)';
+  fejlVis.lbl.forEach(function(l){ if(l.fs6){ var x=l.fs6+': '+(l.fs6==='11'?a:b); if(l.el.textContent!==x) l.el.textContent=x; } });
+  return {t:'11 (efter): '+a+'<br>12 (før): '+b+(stod?'<br>ens, for den står stille':laer.niveau==='begynder'?'<br>forskel: '+dk(dp,1)+' bar<br>krav: 1,4–3,5 bar':'')+(olieStop?'<br>kort startforsøg':'')}; }
+function fs6Volt(s){ return {t:s==='fase'?'L1–L2: 400 V<br>L2–L3: 0 V<br>L3–L1: 0 V':'400 V mellem alle tre faser'}; }
+function fs6Strom(s,af){ if(s==='fase') return {t:'L1: 285 A<br>L2: 285 A<br>L3: 0 A<br>kort startforsøg'}; return {t:dk(74.4*(s==='lavoh'?1.03:s==='hojoh'?1.17:s==='ventil'?.88:af?.73:1),1)+' A i alle tre faser<br>højst 99,5 A i drift'+(olieStop?'<br>kort startforsøg':'')}; }
+/* «Afspil» og «Lyt» i sagen med den manglende fase: motoren brummer, men drejer ikke */
+function fs6Start(){ if(!fs6Sag('fase')||spiller||ms6.paa) return false; lydSpil('brum',3); visChip('Motoren brummer, men kommer ikke i gang'); if(!lyd.stopT) lyd.stopT=setTimeout(lydStop,3000); return true; }
+function fs6Brum(ud,ctx,gain,sek){ [[100,.20],[200,.10],[300,.05]].forEach(function(h){ var o=ctx.createOscillator(), g=gain(h[1]); o.type='sine'; o.frequency.value=h[0]; o.connect(g); g.connect(ud); o.start(); lyd.noder.push(o); }); lyd.stopT=setTimeout(lydStop,(sek||3)*1000); }
+/* målestederne 11 og 12 får et mærke med trykket, så længe man kigger på dem */
+function fs6Ryd(){ fejlVis.lbl=fejlVis.lbl.filter(function(l){ if(!l.fs6) return true; l.el.remove(); if(l.o.parent) l.o.parent.remove(l.o); return false; }); }
+function fs6Kig(){ if(fokusBank!==null) fokus(false); var d=komp.userData.dim, ly=komp.position.y;
+  tilsl.lbl.forEach(function(q){ var n=q.el.textContent; if(n!=='11'&&n!=='12') return; var o=new THREE.Object3D(), el=document.createElement('div'); o.position.copy(q.o.position); q.o.parent.add(o); el.className='lbl temp'; host.appendChild(el); fejlVis.lbl.push({el:el,o:o,par:q.o.parent,fs6:n}); });
+  ctl.target.set(d.x0,d.ay+ly,0); cam.position.set(d.x0-.46,d.ay+ly+.16,.40); ctl.update(); }
+function fs6Se(sag){ if(sag==='si'){ ol6Vis(0); ot6Roed(true); return 'Sien nederst er stoppet af snavs. Pumpen kan ikke suge olie nok op, selv om der er olie i bunden.'; }
+  stVaelg('fase'); return 'Fase L3 mangler. Feltet skifter frem og tilbage i stedet for at dreje rundt, så rotoren kommer ikke i gang.'; }
+/* ny opgave: luk den visning, der viste fejlen i den forrige */
+function fs6Luk(){ if(!harCRII()||!(ol6.paa||cr6.paa||ms6.paa||ko6.paa||ga6.paa||sk6.paa||fokusBank!==null)) return; if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut(); sk6Slut(); kamera(); }
+/* skifter man kompressor midt i en opgave, der kun findes på 6-cyl, så stop den. Vælger man 6-cyl igen, begynder den forfra */
+function fs6Type(){ if(typeof laer==='undefined'||!laer||laer.mode!=='fejl'||!laer.sag||!SAGER[laer.sag].kun) return; if(harCRII()){ startSag(laer.sag); return; } laer.sag=null; laerNormal(); visSag(); }
 /* ── 6CTEU-50LK: topstykke med CRII og visningen «Hvordan skruer den ned?» ──
    Placering efter BITZERs tegning af 6FTEU-35LK .. 6CTEU-50LK med 2 CRII og CM-RC-01 (KT-101-3, fig. 15): CRII 1 på sidebanken modsat skueglasset, CRII 2 på den midterste banke,
    begge midt på topstykket ude i udvidelsen. Det passer med 360-billederne af E-111: spolen står på den midterste banke, og banken ved skueglasset har ingen.
@@ -2523,7 +2564,7 @@ function bygKoel(T,f){
 /* trykgastemperatur ved fejl: MT når stopgrænsen 150 °C ved 30 K overhedning på en varm dag: 24,9/100 bar(a) giver 155 °C (BITZER Software v7.2.1.6). IT og LT (trykforhold ca. 2) bliver varmere, men når den ikke (skønnet) */
 function hojMaal(){ return koel.fn==='MT'?155:koel.tdl+(koel.fn==='IT'?35:30); }
 function lavMaal(){ return Math.max(koel.fn==='MT'?50:Math.min(50,koel.tdl-10),koel.tdl-35); }
-function koelOH(){ return KO.paa?KO.oh:koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */
+function koelOH(){ return KO.paa?KO.oh:fs6Sag('fase')?22:koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */
 var HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */
 function hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj'&&!KO.paa)); }
 function koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }
@@ -3263,11 +3304,11 @@ var tb=document.querySelector('.typer');
 Object.keys(TYPER).forEach(function(n){ var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-pressed',String(n===typeNavn));
   b.innerHTML=n+'<small>'+FN[TYPER[n].fn].navn+'</small>';
   b.onclick=function(){ typeNavn=n; Array.prototype.forEach.call(tb.querySelectorAll('button'),function(x){ x.setAttribute('aria-pressed',String(x===b)); });
-    if(fokusBank!==null) fokus(false); if(pakke.aktiv) stopPakke(); byg(n); kamera(); visKob(); };
+    if(fokusBank!==null) fokus(false); if(pakke.aktiv) stopPakke(); byg(n); kamera(); visKob(); fs6Type(); };
   tb.appendChild(b); });
 document.getElementById('snit').oninput=saetSnit;
 document.getElementById('spr').oninput=saetSpr;
-document.getElementById('play').onclick=function(){ if(olieStop&&!spiller){ visOlieStatus(); (OT.el&&!OT.el.hidden?OT.el:document.getElementById('olieStatus')).scrollIntoView({block:'nearest'}); return; } spiller=!spiller; this.textContent=spiller?'Pause':'Afspil'; this.setAttribute('aria-pressed',String(spiller)); };
+document.getElementById('play').onclick=function(){ if(fs6Start()) return; if(olieStop&&!spiller){ visOlieStatus(); (OT.el&&!OT.el.hidden?OT.el:document.getElementById('olieStatus')).scrollIntoView({block:'nearest'}); return; } spiller=!spiller; this.textContent=spiller?'Pause':'Afspil'; this.setAttribute('aria-pressed',String(spiller)); };
 document.getElementById('rontBtn').onclick=function(){ saetRontgen(!rontgen); this.setAttribute('aria-pressed',String(rontgen));
   if(rontgen){ if(!visGas) document.getElementById('gasBtn').click(); document.getElementById('snit').value=0; saetSnit(); } };
 document.getElementById('gasBtn').onclick=function(){ visGas=!visGas; glasM.forEach(saetGlas1); gas.pts.visible=visGas; if(gas.baand) gas.baand.visible=visGas; if(gas.vols) gas.vols.forEach(function(v){ v.m.visible=visGas; }); if(cylGas) cylGas.pts.visible=visGas; this.setAttribute('aria-pressed',String(visGas)); };
@@ -3445,6 +3486,7 @@ var SAGER={
     hint:'Se i IQ-modulet, om CRII-spolerne er aktive, og mål strømmen.',
     forklar:'Styresignalet er 100 %, men IQ-modulet viser, at CRII 1 er aktiv, så den ene bank pumper gassen rundt uden at komprimere den. Det afkoblede topstykke er lunkent, og strømmen er lavere end normalt. Kontrollér signalet til IQ-modulet (0–10 V / Modbus) og CRII-spolen (står der spænding på, selv om den ikke skal?).'}
 };
+fs6Sager(SAGER);
 var DIAGNOSER=[['lavoh','For lav overhedning – væske i sugegassen'],['hojoh','For høj overhedning – for lidt kølemiddel til fordamperne'],['olielav','For lidt olie i kompressoren'],['kold','Kold olie – CO₂ opløst i olien ved start'],
   ['ventil','Utæt trykventil (ventilplade)'],['crii','CRII afkobler en bank, selv om styringen vil have fuld last'],['motor','Viklingsfejl i motoren'],['hojtryk','For højt højtryk (snavset gaskøler)']];
 var HANDLINGER=[['h_fordamper','Kontrollér fordampernes overhedning (AKV, S2-føler) og ULS-modulet'],['h_fyldning','Kontrollér kølemiddelfyldning, AKV-filtre og sugeledningens isolering'],
@@ -3454,24 +3496,25 @@ var HANDLINGER=[['h_fordamper','Kontrollér fordampernes overhedning (AKV, S2-f�
 /* måleværktøjer: navn og aflæsning ud fra modellens øjeblikkelige tilstand */
 var VAERKTOJ=[
   ['pe','Manometer på sugesiden (Pe)'],['pc','Manometer på trykside (Pc)'],['ss','Rørtermometer ved SL (Ss)'],['sd','Rørtermometer ved DL (Sd)'],
-  ['skue','Se i skueglasset (olie)'],['olieT','Oliens temperatur under skueglasset'],['strom','Tangamperemeter på forsyningen'],['ir','Varmekamera (IR)'],
+  ['skue','Se i skueglasset (olie)'],['olieT','Oliens temperatur under skueglasset'],['oliep','To manometre på oliepumpen (11 og 12)',6],['strom','Tangamperemeter på forsyningen'],['volt','Spændingstester på forsyningen',6],['ir','Varmekamera (IR)'],
   ['lyt','Lyt og se på kompressoren 🔊'],['iq','IQ-modulet (BEST-appen)']];
 function aflaes(v){
   var fn=fnNu(), s=laer.sag, pe=PTRYK[fn][0]+(s==='hojoh'?-1.6:s==='ventil'?0.9:s==='lavoh'?0.3:0), pc=hojSag(s)?HOJP[1]:PTRYK[fn][1], te=tsatFraP(pe), oh=koelOH(),
       sd=trykT+(s==='ventil'?22:0), imax=(ELDATA[typeNavn]||[40,200])[0], bankAf=s==='crii'&&harCRII();
   var I=imax*0.7*(s==='lavoh'?1.03:s==='hojoh'?(hojSag(s)?1.23:0.9):s==='ventil'?0.88:bankAf?0.72:1);
   switch(v){
+    case 'oliep': return fs6Oliep(s,pe); case 'volt': return fs6Volt(s);
     case 'pe': return {t:dk(pe-1,1)+' bar(g)', n:'manometeret viser overtryk; '+dk(pe,1)+' bar(a)'};
     case 'pc': return {t:dk(pc-1,1)+' bar(g)'+(hojSag(s)?' (normalt på en varm sommerdag)':'')};
     case 'ss': return {t:fortegn(te+oh,1)+' °C'};
     case 'sd': return {t:fortegn(sd,0)+' °C'+(sd>=140?' (advarsel over 140 °C)':'')};
     case 'skue': return {t:(olie&&(olie.yb+olie.h0*olieNiveau-(olie.sgY-0.013))/0.026<0.08)?'ingen olie at se – under bunden af skueglasset':(olieSkum>0.15||olieKold?'olien skummer kraftigt':'olien står i nederste halvdel – normalt')};
     case 'olieT': return {t:fortegn(olieTemp,0)+' °C (maskinrum +18 °C)'};
-    case 'strom': return {t:dk(I,1)+' A pr. fase (max. driftsstrøm '+dk(imax,1)+' A)'};
+    case 'strom': if(harCRII()) return fs6Strom(s,bankAf); return {t:dk(I,1)+' A pr. fase (max. driftsstrøm '+dk(imax,1)+' A)'};
     case 'ir': { var nb=komp.userData.dim.banker.length, r=[]; for(var b=0;b<nb;b++){ var tb=sd-18; if(s==='ventil'&&b===0) tb+=28; if(bankAf&&b===0) tb=te+32; r.push('topstykke '+(b+1)+': '+fortegn(tb,0)+' °C'); } return {t:r.join('<br>')}; }
-    case 'lyt': return {t:s==='lavoh'?'rim på motorenden og SL-ventilen; hårdere, bankende lyd':s==='ventil'?'hvæsende, klikkende lyd fra topstykke 1':s==='kold'?'larmer ved start; skum i skueglasset':s==='olielav'?'lyder normalt':s==='hojoh'?'motorenden føles varm; ingen rim':s==='crii'?'den ene bank lyder anderledes; CRII-spole 1 er varm (der er strøm på)':'lyder normalt'};
+    case 'lyt': return {t:s==='fase'?'brummer et par sekunder ved start, men går ikke i gang':s==='lavoh'?'rim på motorenden og SL-ventilen; hårdere, bankende lyd':s==='ventil'?'hvæsende, klikkende lyd fra topstykke 1':s==='kold'?'larmer ved start; skum i skueglasset':s==='olielav'?'lyder normalt':s==='hojoh'?'motorenden føles varm; ingen rim':s==='crii'?'den ene bank lyder anderledes; CRII-spole 1 er varm (der er strøm på)':'lyder normalt'};
     case 'iq': { var a=[]; if(sd>=150||koelStop) a.push('STOP: trykgastemperatur 150 °C'); else if(sd>=140) a.push('advarsel: trykgastemperatur over 140 °C');
-      if(olieStop) a.push('STOP: olieforsyning'); else if(s==='olielav') a.push('advarsel: olieforsyning');
+      if(olieStop) a.push('STOP: olieforsyning'); else if(s==='olielav'||s==='si') a.push('advarsel: olieforsyning'); if(s==='fase') a.push('ingen alarmer fra modulet');
       if(s==='kold') a.push('krumtaphusvarmer: ingen strøm målt under stilstand');
       if(harCRII()) a.push('styresignal '+(s==='crii'?100:kapacitet)+' % · CRII 1: '+(kapacitet<100?'AKTIV':'fra'));
       return {t:a.length?a.join('<br>'):'ingen alarmer'}; }
@@ -3481,24 +3524,24 @@ function aflaes(v){
 function startSag(tvungen){
   var muligt=Object.keys(SAGER).filter(function(k){ return !SAGER[k].kun||harCRII(); }), sidst=laer.sag;
   var valg=muligt.indexOf(tvungen)>=0?tvungen:blandet(muligt).filter(function(k){ return k!==sidst; })[0];
-  laerNormal(); laer.sag=valg; laer.maalt=[]; laer.hint=false; laer.start=Date.now(); SAGER[valg].saet();
+  fs6Luk(); laerNormal(); laer.sag=valg; laer.maalt=[]; laer.hint=false; laer.start=Date.now(); SAGER[valg].saet(); if(valg==='fase'){ if(spiller) $('play').click(); visSag(); return; }
   if(!spiller) $('play').click();
   visSag(); }
 function visSag(){
   var s=SAGER[laer.sag], el=$('lFejl');
   if(!s){ el.innerHTML='<p class="tekst" style="margin-top:0">Du får et opkald eller en alarm fra en butik. Find fejlen på kompressoren med de måleværktøjer, en tekniker har med. Mål det, du synes er relevant – og begrund din diagnose.</p><p class="kilde">Sikkerhed: briller/visir og kuldebestandige handsker. Målinger tages udefra; der åbnes ikke noget i denne opgave.</p><div class="rk"><button type="button" id="lStart">Start en fejlfindingsopgave</button></div>'; $('lStart').onclick=startSag; return; }
   var h='<div class="lsag"><b>Opgave</b>'+s.opkald()+'</div><h4>1 · Mål</h4><div class="rk lvaerk">';
-  VAERKTOJ.forEach(function(v){ h+='<button type="button" data-v="'+v[0]+'"'+(laer.maalt.indexOf(v[0])>=0?' aria-pressed="true"':'')+'>'+v[1]+'</button>'; });
+  VAERKTOJ.forEach(function(v){ if(v[2]&&!harCRII()) return; h+='<button type="button" data-v="'+v[0]+'"'+(laer.maalt.indexOf(v[0])>=0?' aria-pressed="true"':'')+'>'+v[1]+'</button>'; });
   h+='</div><div class="lnoter" id="lNoter"></div>';
   if(laer.niveau==='begynder') h+='<div class="rk"><button type="button" id="lHint">Hint (−5 point)</button></div><p class="tekst" id="lHintT"'+(laer.hint?'':' hidden')+'>'+s.hint+'</p>';
   var diag=laer.niveau==='begynder'?DIAGNOSER.filter(function(d){ return d[0]!=='motor'&&d[0]!=='hojtryk'; }):DIAGNOSER;
-  if(!harCRII()) diag=diag.filter(function(d){ return d[0]!=='crii'; });
+  if(!harCRII()) diag=diag.filter(function(d){ return d[0]!=='crii'; }); else diag=diag.concat(FS6.diag.filter(function(d){ return d[0]!=='fast'||laer.niveau!=='begynder'; }));
   h+='<h4>2 · Diagnose</h4><select id="lDiag"><option value="">Vælg …</option>'+diag.map(function(d){ return '<option value="'+d[0]+'">'+d[1]+'</option>'; }).join('')+'</select>';
-  h+='<h4>3 · Hvad gør du?</h4><select id="lHand"><option value="">Vælg …</option>'+blandet(HANDLINGER).map(function(d){ return '<option value="'+d[0]+'">'+d[1]+'</option>'; }).join('')+'</select>';
+  h+='<h4>3 · Hvad gør du?</h4><select id="lHand"><option value="">Vælg …</option>'+blandet(harCRII()?HANDLINGER.concat(FS6.hand):HANDLINGER).map(function(d){ return '<option value="'+d[0]+'">'+d[1]+'</option>'; }).join('')+'</select>';
   h+='<h4>4 · Hvilke målinger viste det?</h4><div class="lbevis" id="lBevis"></div>';
   h+='<div class="rk"><button type="button" id="lSvar">Aflever</button><button type="button" id="lOpgiv">Ny opgave</button></div><div id="lFeedback"></div>';
   el.innerHTML=h; visNoter();
-  Array.prototype.forEach.call(el.querySelectorAll('[data-v]'),function(b){ b.onclick=function(){ var v=b.dataset.v; if(v==='ir') termoPaa(); else termoAf(); if(v==='lyt') lydSpil(lydType(),8); if(laer.maalt.indexOf(v)<0) laer.maalt.push(v); b.setAttribute('aria-pressed','true'); kigPaa(v); visNoter(); }; });
+  Array.prototype.forEach.call(el.querySelectorAll('[data-v]'),function(b){ b.onclick=function(){ var v=b.dataset.v; if(v==='ir') termoPaa(); else termoAf(); if(v==='lyt'&&!fs6Start()) lydSpil(lydType(),8); if(laer.maalt.indexOf(v)<0) laer.maalt.push(v); b.setAttribute('aria-pressed','true'); kigPaa(v); visNoter(); }; });
   if($('lHint')) $('lHint').onclick=function(){ laer.hint=true; $('lHintT').hidden=false; };
   $('lSvar').onclick=svarSag; $('lOpgiv').onclick=function(){ startSag(); };
 }
@@ -3509,12 +3552,12 @@ function visNoter(){
     bv.innerHTML=laer.maalt.length?laer.maalt.map(function(v){ return '<label><input type="checkbox" value="'+v+'"'+(valgt[v]?' checked':'')+'> '+VAERKTOJ.filter(function(x){ return x[0]===v; })[0][1]+'</label>'; }).join(''):'<span class="kilde">Tag målinger først.</span>'; }
 }
 function kigPaa(v){
-  if(v==='pe'||v==='pc'){ manoPaa(); manoKig(); return; }
+  fs6Ryd(); if(v==='pe'||v==='pc'){ manoPaa(); manoKig(); return; } if(v==='oliep'){ fs6Kig(); return; }
   var d=komp.userData.dim, ly=komp.position.y, mål=null;
   if(v==='pe'||v==='ss') mål=komp.localToWorld(komp.userData.slP.clone());
   else if(v==='pc'||v==='sd') mål=komp.localToWorld(komp.userData.dlP.clone());
   else if(v==='skue'||v==='olieT') mål=new THREE.Vector3(d.x0+SG.x*d.Lc,d.ay-SG.y*d.Rk+ly,d.Rk*(SG.z+0.005));
-  else if(v==='strom'||v==='iq') mål=new THREE.Vector3(d.xm+d.Lm*0.55,d.H*0.95+ly,0);
+  else if(v==='strom'||v==='iq'||v==='volt') mål=new THREE.Vector3(d.xm+d.Lm*0.55,d.H*0.95+ly,0);
   else if(v==='ir') mål=new THREE.Vector3(d.x0+d.Lc*0.35,d.H*0.85+ly,0);
   if(!mål) return; if(fokusBank!==null) fokus(false);
   ctl.target.copy(mål); cam.position.copy(mål).add(v==='ir'?new THREE.Vector3(0.42,0.78,0.3):new THREE.Vector3(0.45,0.3,0.75)); ctl.update(); }   /* IR: ovenfra, så alle topstykker ses */
@@ -3540,6 +3583,7 @@ function seFejl(sag){
     var wp2=new THREE.Vector3(); ring.getWorldPosition(wp2); var ub=komp.userData.spr.hoveder[0].u; ctl.target.copy(wp2); cam.position.copy(wp2).addScaledVector(ub,0.075).add(V(0.14,0,0)); ctl.update();   /* ind mellem pladen og det løftede topstykke: trykventilerne sidder på pladens overside */
     fejlMaerke(p.tv,V(0,0.006,0),'Knækket trykventil – står åben');
     return 'Den røde tunge er den knækkede trykventil. Den lukker ikke, så den varme trykgas løber tilbage i cylinderen ved hvert sugeslag.'; }
+  if(sag==='si'||sag==='fase') return fs6Se(sag);
   if(sag==='lavoh'&&ko6.g){ koelFejl='lav'; ko6Vis(); return 'De hvide prikker er væskedråber, der følger med sugegassen ind gennem motoren. De koger og køler motoren ned, så der dannes rim.'; }
   if(sag==='lavoh'){
     $('snit').value=62; saetSnit(); $('spr').value=0; saetSpr(); if(!visGas) $('gasBtn').click(); if(!spiller) $('play').click();
@@ -3844,6 +3888,7 @@ function lydSpil(type,sek){
   /* motorbrum: 100 Hz (2 × net) med overtoner */
   [[100,0.09],[200,0.04],[300,0.015]].forEach(function(h){ var o=ctx.createOscillator(); o.type='sine'; o.frequency.value=h[0]*(type==='crii'?0.995:1); var g=gain(h[1]); o.connect(g); g.connect(ud); o.start(); lyd.noder.push(o); });
   /* mekanisk «chug»: lavfrekvent støj, der pulserer med stempelslagene (24 omdr/s, 2 banker) */
+  if(type==='brum'){ fs6Brum(ud,ctx,gain,sek); return; }
   var ch=kilde(), lp=filt('lowpass',380,0.8), am=gain(0.0); ch.connect(lp); lp.connect(am); am.connect(ud);
   var lfo=ctx.createOscillator(); lfo.frequency.value=type==='crii'?24.2:48.3; var lg=gain(type==='crii'?0.28:0.22); lfo.connect(lg); lg.connect(am.gain); am.gain.value=type==='crii'?0.3:0.25; lfo.start(); lyd.noder.push(lfo);
   if(type==='crii'){ var sp=ctx.createOscillator(); sp.type='square'; sp.frequency.value=50; var spg=gain(0.012), spf=filt('lowpass',600); sp.connect(spf); spf.connect(spg); spg.connect(ud); sp.start(); lyd.noder.push(sp); }
@@ -3953,7 +3998,7 @@ window.DJHLAER={laer:laer,start:startSag,aflaes:aflaes,mode:saetLaerMode,tsat:ts
 
 /* delbar visning via adressen, fx #type=6CTEU-50LK&snit=60&spr=0&cam=0.3,0.8,1.1&mod=-0.05,0.4,0 (bruges også til skærmbilleder) */
 (function(){ var h=location.hash.slice(1); if(!h) return; var q={}; h.split('&').forEach(function(kv){ var i=kv.indexOf('='); if(i>0) q[decodeURIComponent(kv.slice(0,i))]=decodeURIComponent(kv.slice(i+1)); });
-  if(q.type&&TYPER[q.type]){ var tb=[].slice.call(document.querySelectorAll('button')).filter(function(b){ return b.textContent.indexOf(q.type)===0; })[0]; if(tb) tb.click(); }
+  if(q.type&&TYPER[q.type]&&q.type!==typeNavn){ var tb=[].slice.call(document.querySelectorAll('button')).filter(function(b){ return b.textContent.indexOf(q.type)===0; })[0]; if(tb) tb.click(); }
   ['snit','spr','fart'].forEach(function(k){ var e=document.getElementById(k); if(q[k]!=null&&e){ e.value=+q[k]; e.dispatchEvent(new Event('input')); } });
   if(q.cam){ var c=q.cam.split(',').map(Number); cam.position.set(c[0],c[1],c[2]); }
   if(q.mod){ var t=q.mod.split(',').map(Number); ctl.target.set(t[0],t[1],t[2]); }

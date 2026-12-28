@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -252,6 +252,26 @@ S6 += [
  ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
  ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg(); ko6Byg(); ga6Byg();"),
  ("  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100);", "  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100)*(ms6.paa?ST6.n*ST6.k:1);"),
+ # to ekstra sager på 6-cyl (sag6.js)
+ ("var DIAGNOSER=[", "fs6Sager(SAGER);\nvar DIAGNOSER=["),
+ ("['olieT','Oliens temperatur under skueglasset'],", "['olieT','Oliens temperatur under skueglasset'],['oliep','To manometre på oliepumpen (11 og 12)',6],"),
+ ("['strom','Tangamperemeter på forsyningen'],", "['strom','Tangamperemeter på forsyningen'],['volt','Spændingstester på forsyningen',6],"),
+ ("VAERKTOJ.forEach(function(v){ h+=", "VAERKTOJ.forEach(function(v){ if(v[2]&&!harCRII()) return; h+="),
+ ("    case 'pe': return {t:dk(pe-1,1)", "    case 'oliep': return fs6Oliep(s,pe); case 'volt': return fs6Volt(s);\n    case 'pe': return {t:dk(pe-1,1)"),
+ ("    case 'strom': return {", "    case 'strom': if(harCRII()) return fs6Strom(s,bankAf); return {"),
+ ("    case 'lyt': return {t:s==='lavoh'?", "    case 'lyt': return {t:s==='fase'?'brummer et par sekunder ved start, men går ikke i gang':s==='lavoh'?"),
+ ("  laerNormal(); laer.sag=valg;", "  fs6Luk(); laerNormal(); laer.sag=valg;"),
+ ("byg(n); kamera(); visKob(); };", "byg(n); kamera(); visKob(); fs6Type(); };"),
+ ("  if(q.type&&TYPER[q.type]){ var tb=", "  if(q.type&&TYPER[q.type]&&q.type!==typeNavn){ var tb="),   # modellen blev bygget to gange, og det nulstillede opgaven fra linket
+ ("SAGER[valg].saet();", "SAGER[valg].saet(); if(valg==='fase'){ if(spiller) $('play').click(); visSag(); return; }"),
+ ("if(!harCRII()) diag=diag.filter(function(d){ return d[0]!=='crii'; });", "if(!harCRII()) diag=diag.filter(function(d){ return d[0]!=='crii'; }); else diag=diag.concat(FS6.diag.filter(function(d){ return d[0]!=='fast'||laer.niveau!=='begynder'; }));"),
+ ("blandet(HANDLINGER)", "blandet(harCRII()?HANDLINGER.concat(FS6.hand):HANDLINGER)"),
+ ("if(v==='lyt') lydSpil(lydType(),8);", "if(v==='lyt'&&!fs6Start()) lydSpil(lydType(),8);"),
+ ("  if(v==='pe'||v==='pc'){ manoPaa(); manoKig(); return; }", "  fs6Ryd(); if(v==='pe'||v==='pc'){ manoPaa(); manoKig(); return; } if(v==='oliep'){ fs6Kig(); return; }"),
+ ("else if(v==='strom'||v==='iq') mål=", "else if(v==='strom'||v==='iq'||v==='volt') mål="),
+ ("  if(sag==='lavoh'){", "  if(sag==='si'||sag==='fase') return fs6Se(sag);\n  if(sag==='lavoh'){"),
+ ("document.getElementById('play').onclick=function(){ ", "document.getElementById('play').onclick=function(){ if(fs6Start()) return; "),
+ ("  var ch=kilde(), lp=filt('lowpass',380,0.8)", "  if(type==='brum'){ fs6Brum(ud,ctx,gain,sek); return; }\n  var ch=kilde(), lp=filt('lowpass',380,0.8)"),
  ("if(olieFejl && !olieStop){ olieNiveau=", "ot6Frame(dt); if(olieFejl && !olieStop){ olieNiveau="),
  ("if(olieAlarm>2.5){ olieStop=true;", "if(olieAlarm>2.5&&!ot6Fri()){ olieStop=true;"),
  ("var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5)), koer=", "var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5))*(OT.si?0.25:1), koer="),
@@ -262,7 +282,7 @@ S6 += [
  ("document.getElementById('olieStatus').scrollIntoView({block:'nearest'})", "(OT.el&&!OT.el.hidden?OT.el:document.getElementById('olieStatus')).scrollIntoView({block:'nearest'})"),
  # modulets alarm hedder «Oil supply» (KT-230-4 og KT-231-2), både med olievagt og differenstrykvagt
  ("': «Olieniveau.» Kompressoren", "': «Olieforsyning.» Kompressoren"),
- ("a.push('STOP: for lidt olie (olieniveau)'); else if(s==='olielav') a.push('advarsel: olieniveau lavt');", "a.push('STOP: olieforsyning'); else if(s==='olielav') a.push('advarsel: olieforsyning');"),
+ ("a.push('STOP: for lidt olie (olieniveau)'); else if(s==='olielav') a.push('advarsel: olieniveau lavt');", "a.push('STOP: olieforsyning'); else if(s==='olielav'||s==='si') a.push('advarsel: olieforsyning'); if(s==='fase') a.push('ingen alarmer fra modulet');"),
  ("  var maal=koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);", "  var maal=KO.paa?koTal(KO.oh,KO.v).T:koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);"),
  ("Math.min(1,dt*(koelFejl==='hoj'?0.12:0.6)); }", "Math.min(1,dt*(KO.paa?0.9:koelFejl==='hoj'?0.12:0.6)); }"),
  ("Bitzers data gælder ved 10 K overhedning ved SL.';", "Bitzers data gælder ved 10 K overhedning ved SL.'; koVis(el,tx);"),
@@ -303,7 +323,7 @@ S6 += [
  # fejlen «For høj overhedning» på MT: 30 K giver kun ca. 130 °C ved 80,5 bar(a). Den når 150 °C på en varm dag: 24,9/100 bar(a), 30 K → BITZER Software 155,1 °C (6CTEU-50LK) og 153,8 °C (4CTEU-30LK)
  ("/* trykgastemperatur ved fejl: MT (trykforhold ca. 3) når stopgrænsen 150 °C ved høj overhedning.", "/* trykgastemperatur ved fejl: MT når stopgrænsen 150 °C ved 30 K overhedning på en varm dag: 24,9/100 bar(a) giver 155 °C (BITZER Software v7.2.1.6)."),
  ("function hojMaal(){ return koel.fn==='MT'?156:", "function hojMaal(){ return koel.fn==='MT'?155:"),
- ("function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */", "function koelOH(){ return KO.paa?KO.oh:koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */\nvar HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */\nfunction hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj'&&!KO.paa)); }\nfunction koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }"),
+ ("function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */", "function koelOH(){ return KO.paa?KO.oh:fs6Sag('fase')?22:koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */\nvar HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */\nfunction hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj'&&!KO.paa)); }\nfunction koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }"),
  ("var oh=koelOH(), tSL=koel.t0+oh,", "var oh=koelOH(), varm=hojSag(), tSL=koelT0()+oh,"),
  ("<span>advarsel 140 · stop 150 °C</span></div>';", "<span>advarsel 140 · stop 150 °C</span></div>'+(varm?'<div class=\"mr lille\"><span>varm sommerdag</span><span>sugegas 24,9 · trykgas 100 bar(a)</span></div>':'');"),
  ("Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur. Find årsagen:", "Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur.'+(varm?' Det er også en varm dag, så gassen skal presses helt op til 100 bar(a). Med normal overhedning kan kompressoren godt klare det tryk (ca. 127 °C).':'')+' Find årsagen:"),
@@ -453,6 +473,13 @@ LAERER = [
 </ul>
 
 <h2>Gode spørgsmål til samtalen</h2>"""),
+ # to nye opgaver på 6CTEU-50LK (sag6.js)
+ ("de seks fejl og svarene", "de otte fejl og svarene"),
+ ("Fejlen «CRII» findes kun på 6CTEU-50LK (E-111), som har CRII.", "De tre sidste fejl findes kun på 6CTEU-50LK (E-111). Her kan eleven også måle olietrykket og spændingen."),
+ ('sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr>', 'sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr><tr><td><b>Tilstoppet si foran oliepumpen</b></td><td>Skueglasset er normalt, men olietrykket (11 minus 12) er kun 0,4 bar. Kravet er 1,4–3,5 bar. IQ-modulet melder «Olieforsyning» og låser.</td><td>Gør kompressoren trykløs, rens sien, og skift olien. Spørg: Hvorfor hjalp det ikke at fylde olie på?</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=si">åbn</a></td></tr><tr><td><b>En fase mangler</b></td><td>Motoren brummer, men går ikke i gang. L1 og L2 trækker 285 A og L3 0 A. Der er 400 V mellem L1 og L2, men 0 V til L3.</td><td>Afbryd og lås forsyningen, og find den manglende fase. Nye startforsøg skader rotorens magneter.</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=fase">åbn</a></td></tr>'),
+ ("«Viklingsfejl i motoren» og «For højt højtryk».", "«Viklingsfejl i motoren», «For højt højtryk» og på 6CTEU-50LK «Krumtappen sidder fast»."),
+ ("«Hæv højtrykket», «Skift kompressoren».", "«Hæv højtrykket», «Skift kompressoren» og på 6CTEU-50LK «Nulstil alarmen, og prøv at starte igen»."),
+ ("strøm ca. 70 % af max. driftsstrøm)", "strøm ca. 70 % af max. driftsstrøm; på 6CTEU-50LK 74,4 A fra BITZER Software)")
 ]
 def ret_laerer(fil):
     t = pathlib.Path(fil).read_bytes(); n = 0
