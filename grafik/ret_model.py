@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -243,7 +243,7 @@ S6 += [
   }""", "  if(pumpe) pumpe6(g,x0,ay,tandhjul,boreM,krumG);"),
  # olieovervågningen efter BITZERs AT-170-6: 6CTEU med CM-RC-01 har differenstrykvagten DP som standard, de 4-cylindrede transkritiske har optisk føler (OLC-D1-K)
  ("'16':['Olieovervågning','Her sidder den opto-elektroniske olieovervågning OLC-K1 eller differenstrykspressostaten Delta-PII. Stopper kompressoren ved for lidt olie.']", "'16':['Olieovervågning','På kompressorer med oliepumpe (6CTEU) sidder her en differenstrykvagt, som måler trykket før og efter pumpen. På dem uden pumpe ser en optisk føler, om der er olie nok. Begge kan stoppe kompressoren.']"),
- ("BITZERs egen mulighed: ':'')+'tilslutning 16: optoelektronisk OLC-K1 eller differenstrykvagt Delta-PII'", "Differenstrykvagten DP i tilslutning 16 måler oliepumpens tryk (standard med modulet CM-RC-01, AT-170-6)':'tilslutning 16: optisk olievagt af typen OLC')"),
+ ("BITZERs egen mulighed: ':'')+'tilslutning 16: optoelektronisk OLC-K1 eller differenstrykvagt Delta-PII'", "Differenstrykvagten DP i tilslutning 16 måler oliepumpens tryk (standard med modulet CM-RC-01, AT-170-6). Er det under ca. 0,65 bar, advarer modulet efter 5 sekunder og låser kompressoren efter 90 mere (KT-230-4)':'tilslutning 16: optisk olievagt af typen OLC')"),
  ("Den suger olien gennem sien og trykker den ud i akslen.", "Den suger olien gennem sien og trykker den ud i akslen. Akslen trækker det ene tandhjul, og det trækker det andet med rundt. En overtryksventil begrænser trykket (ikke vist). Tandhjulenes form og kanalernes forløb er skønnet."),
  # CRII: 6CTEU har dem på den ene sidebanke og på den midterste (KT-101-3 fig. 15 og 360-billederne); topstykkerne ligger i crii6.js
  ("6-cyl: bank 0 og 2 har CRII-topstykker", "6-cyl: bank 0 (siden modsat skueglasset) og bank 1 (midten) har CRII-topstykker (KT-101-3, fig. 15)"),
@@ -252,13 +252,24 @@ S6 += [
  ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
  ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg(); ko6Byg(); ga6Byg();"),
  ("  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100);", "  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100)*(ms6.paa?ST6.n*ST6.k:1);"),
+ ("if(olieFejl && !olieStop){ olieNiveau=", "ot6Frame(dt); if(olieFejl && !olieStop){ olieNiveau="),
+ ("if(olieAlarm>2.5){ olieStop=true;", "if(olieAlarm>2.5&&!ot6Fri()){ olieStop=true;"),
+ ("var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5)), koer=", "var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5))*(OT.si?0.25:1), koer="),
+ ("function visOlieStatus(){", "function visOlieStatus(){ if(ot6Vis()) return;"),
+ ("document.getElementById('olieFejlBtn').onclick=function(){ ", "document.getElementById('olieFejlBtn').onclick=function(){ if(ot6Vaelg('lav')) return; "),
+ ("document.getElementById('olieFyldBtn').onclick=function(){ ", "document.getElementById('olieFyldBtn').onclick=function(){ if(ot6Vaelg('')) return; "),
+ ("document.getElementById('olieKoldBtn').onclick=function(){ ", "document.getElementById('olieKoldBtn').onclick=function(){ if(ot6Vaelg('kold')) return; "),
+ ("document.getElementById('olieStatus').scrollIntoView({block:'nearest'})", "(OT.el&&!OT.el.hidden?OT.el:document.getElementById('olieStatus')).scrollIntoView({block:'nearest'})"),
+ # modulets alarm hedder «Oil supply» (KT-230-4 og KT-231-2), både med olievagt og differenstrykvagt
+ ("': «Olieniveau.» Kompressoren", "': «Olieforsyning.» Kompressoren"),
+ ("a.push('STOP: for lidt olie (olieniveau)'); else if(s==='olielav') a.push('advarsel: olieniveau lavt');", "a.push('STOP: olieforsyning'); else if(s==='olielav') a.push('advarsel: olieforsyning');"),
  ("  var maal=koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);", "  var maal=KO.paa?koTal(KO.oh,KO.v).T:koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);"),
  ("Math.min(1,dt*(koelFejl==='hoj'?0.12:0.6)); }", "Math.min(1,dt*(KO.paa?0.9:koelFejl==='hoj'?0.12:0.6)); }"),
  ("Bitzers data gælder ved 10 K overhedning ved SL.';", "Bitzers data gælder ved 10 K overhedning ved SL.'; koVis(el,tx);"),
  ("document.getElementById('koelLavBtn').onclick=function(){ ", "document.getElementById('koelLavBtn').onclick=function(){ if(koSaet(2,KO.v)) return; "),
  ("document.getElementById('koelHojBtn').onclick=function(){ ", "document.getElementById('koelHojBtn').onclick=function(){ if(koSaet(30,4)) return; "),
  ("document.getElementById('koelNormBtn').onclick=function(){ koelFejl='';", "document.getElementById('koelNormBtn').onclick=function(){ koNul(); koelFejl='';"),
- ("  olieFejl=false; olieStop=false; olieAlarm=0;", "  koNul(); olieFejl=false; olieStop=false; olieAlarm=0;"),
+ ("  olieFejl=false; olieStop=false; olieAlarm=0;", "  koNul(); ot6Nul(); olieFejl=false; olieStop=false; olieAlarm=0;"),
  ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame(dt); ko6Frame(dt); ga6Frame(dt);\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
  ("document.getElementById('feltBtn').onclick=function(){ ", "document.getElementById('feltBtn').onclick=function(){ if(!drejefelt&&!ms6.paa&&ms6Vis()) return; "),
  ("document.getElementById('motorBtn').onclick=function(){", "document.getElementById('motorBtn').onclick=function(){ if(ms6Vis()) return;"),
@@ -348,13 +359,27 @@ def ret(fil):
 
 # lærervejledningen beskriver det nye panel (grafik/kompressor-panel.js)
 LAERER = [
+ ("Ingen olie i skueglasset, alarm for olieniveau, stop.", "Ingen olie i skueglasset, alarm for olieforsyning, stop."),
  ("Panelet <b>«Lær med kompressoren»</b> øverst til højre har fem faner: Udforsk, Fejlfinding, Mål og beregn, Forudsig og Logbog.", "Under <b>«Opgaver»</b> ligger Fejlfinding, Mål og beregn, Forudsig og Logbog. De andre emner (Se ind, Gassen, Olien, Motoren og Data) viser kompressoren og forklarer den. De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave."),
  ("Trykgassen er ca. 2,2 gange tættere end sugegassen (MT: ca. 60 → 130 kg/m³).", "Trykgassen er ca. 2,4 gange tættere end sugegassen (MT: ca. 60 → 142 kg/m³)."),
  ("Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm.", "Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm. På MT er det en varm sommerdag med ca. 100 bar(a) trykgas. Det tryk er normalt i varmt vejr og er ikke fejlen."),
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
  ("De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave.", "De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver»."),
  ("<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td>", "<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td>"),
- ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Køling: skru på overhedningen</h2>
+ ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Olien: olietryk og olievagt</h2>
+<p>På 6CTEU-50LK viser «Olien» nu trykket før og efter oliepumpen. Eleven kan prøve tre fejl og se, hvornår IQ-modulet stopper kompressoren. Mærkerne i snittet følger med, når man trækker i «Snit».</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=olie">Åbn «Olien»</a>
+</div>
+<ul>
+  <li><b>Spørg først:</b> Et manometer efter pumpen viser 26,6 bar. Er det nok? (Det kan man ikke vide. Der er 26,5 bar i krumtaphuset, så her er olietrykket kun 0,1 bar.)</li>
+  <li><b>Sammenlign «For lidt olie» og «Tilstoppet si»:</b> Olietrykket er for lavt i begge. Hvad afslører forskellen? (Skueglasset, og trykket før pumpen, som falder, når sien er stoppet.)</li>
+  <li><b>«Kold olie ved start»:</b> Trykket er under Bitzers krav på 1,4 bar, men over modulets grænse på 0,65 bar. Hvorfor er det farligt, at modulet ikke stopper kompressoren?</li>
+  <li><b>Tiderne:</b> Modulet advarer efter 5 sekunder og låser efter 90 mere. Modellen tæller 10 gange hurtigere.</li>
+  <li><b>Kilder:</b> Trykkene er eksempler. Kravet er fra KB-130-9, tiderne fra KT-230-4 og vagtens grænse fra KT-170-7. Typen af olievagt på E-111 er ikke bekræftet endnu (spørgsmål A6).</li>
+</ul>
+
+<h2>Køling: skru på overhedningen</h2>
 <p>På 6CTEU-50LK kan eleven under «Motoren» → «Køling» trække i overhedningen fra 2 til 30 K, vælge vejret ude og aflæse trykgastemperatur, kølemiddel og effekt.</p>
 <div class="kort">
   <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=koel">Åbn «Køling»</a>

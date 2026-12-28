@@ -118,7 +118,7 @@ html.indlejret header .tools button[id^="png"]{display:none !important}
   <tr><th>Fejl</th><th>Afgørende målinger</th><th>Rigtig handling</th><th>Link</th></tr>
   <tr><td><b>For lav overhedning</b> (væske i sugegassen)</td><td>Pe normal, Ss næsten = te (ca. 2 K). Rim på motorenden og SL. Trykgassen er koldere end normalt.</td><td>Kontrollér fordampernes overhedning (AKV, S2-føler) og ULS-modulet.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=lavoh">åbn</a></td></tr>
   <tr><td><b>For høj overhedning</b> (for lidt kølemiddel)</td><td>Ss ca. 30 K over te, lidt lavt Pe, trykgas stiger mod 140/150 °C, IQ-alarm. På MT er det en varm sommerdag med ca. 100 bar(a) trykgas. Det tryk er normalt i varmt vejr og er ikke fejlen.</td><td>Kontrollér fyldning, AKV-filtre og sugeledningens isolering.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=hojoh">åbn</a></td></tr>
-  <tr><td><b>For lidt olie</b></td><td>Tryk og temperaturer normale. Ingen olie i skueglasset, alarm for olieniveau, stop.</td><td>Find ud af, hvorfor olien ikke kommer retur (B-662, V-661, oliefilter). Ikke bare fylde på.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=olielav">åbn</a></td></tr>
+  <tr><td><b>For lidt olie</b></td><td>Tryk og temperaturer normale. Ingen olie i skueglasset, alarm for olieforsyning, stop.</td><td>Find ud af, hvorfor olien ikke kommer retur (B-662, V-661, oliefilter). Ikke bare fylde på.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=olielav">åbn</a></td></tr>
   <tr><td><b>Kold olie ved start</b></td><td>Olien ca. 6 °C og skummer. IQ: ingen strøm målt til krumtaphusvarmeren under stilstand.</td><td>Kontrollér krumtaphusvarmeren, og vent med start, til olien er varm.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=kold">åbn</a></td></tr>
   <tr><td><b>Utæt trykventil</b></td><td>Trykgas ca. 20 K for varm, ét topstykke langt varmere (IR), hvæsende lyd, lidt lavere strøm og lidt højere Pe.</td><td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td><td><a href="kompressor-3d.html#laer=fejl&amp;sag=ventil">åbn</a></td></tr>
   <tr><td><b>CRII afkobler ved fuld last</b></td><td>IQ: styresignal 100 %, men CRII 1 aktiv. Topstykke 1 lunkent, lavere strøm, spolen er varm.</td><td>Kontrollér styresignalet til IQ-modulet og CRII-spolen.</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr>
@@ -146,6 +146,19 @@ html.indlejret header .tools button[id^="png"]{display:none !important}
   <li>(Kun 6CTEU) CRII: stemplerne kører, men gassen løber tilbage til sugesiden uden at blive komprimeret.</li>
   <li>Excenterne vender 180°, så cylindrene ikke komprimerer samtidig. Det giver roligere gang.</li>
 </ol>
+
+<h2>Olien: olietryk og olievagt</h2>
+<p>På 6CTEU-50LK viser «Olien» nu trykket før og efter oliepumpen. Eleven kan prøve tre fejl og se, hvornår IQ-modulet stopper kompressoren. Mærkerne i snittet følger med, når man trækker i «Snit».</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=olie">Åbn «Olien»</a>
+</div>
+<ul>
+  <li><b>Spørg først:</b> Et manometer efter pumpen viser 26,6 bar. Er det nok? (Det kan man ikke vide. Der er 26,5 bar i krumtaphuset, så her er olietrykket kun 0,1 bar.)</li>
+  <li><b>Sammenlign «For lidt olie» og «Tilstoppet si»:</b> Olietrykket er for lavt i begge. Hvad afslører forskellen? (Skueglasset, og trykket før pumpen, som falder, når sien er stoppet.)</li>
+  <li><b>«Kold olie ved start»:</b> Trykket er under Bitzers krav på 1,4 bar, men over modulets grænse på 0,65 bar. Hvorfor er det farligt, at modulet ikke stopper kompressoren?</li>
+  <li><b>Tiderne:</b> Modulet advarer efter 5 sekunder og låser efter 90 mere. Modellen tæller 10 gange hurtigere.</li>
+  <li><b>Kilder:</b> Trykkene er eksempler. Kravet er fra KB-130-9, tiderne fra KT-230-4 og vagtens grænse fra KT-170-7. Typen af olievagt på E-111 er ikke bekræftet endnu (spørgsmål A6).</li>
+</ul>
 
 <h2>Køling: skru på overhedningen</h2>
 <p>På 6CTEU-50LK kan eleven under «Motoren» → «Køling» trække i overhedningen fra 2 til 30 K, vælge vejret ude og aflæse trykgastemperatur, kølemiddel og effekt.</p>

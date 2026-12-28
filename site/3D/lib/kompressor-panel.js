@@ -69,7 +69,7 @@ bar.appendChild($('play')); bar.appendChild(skyder('snit','Snit')); bar.appendCh
   e.appendChild(fold('Hvorfor fylder trykgassen mindre?',[$('taethed')])); })();
 /* de store paneler flyttes hele, så opgavernes «skjul svaret» stadig virker. Knapperne deles i «vis» og «prøv en fejl», lange tekster foldes */
 function del1(p,fejl){ var rk=p.querySelector('.rk'), g=el('div','rk efejl'); g.appendChild(el('span','efl','Prøv en fejl:')); fejl.forEach(function(id){ g.appendChild($(id)); }); rk.parentNode.insertBefore(g,rk.nextSibling); }
-omdoeb('olieFejlBtn','For lidt olie'); omdoeb('olieKoldBtn','Kold olie ved start'); omdoeb('olieFyldBtn','Normal drift'); del1($('oliePanel'),['olieFejlBtn','olieKoldBtn','olieFyldBtn']);
+omdoeb('olieFejlBtn','For lidt olie'); omdoeb('olieKoldBtn','Kold olie ved start'); omdoeb('olieFyldBtn','Normal drift'); del1($('oliePanel'),['olieFejlBtn','olieKoldBtn','olieSiBtn','olieFyldBtn'].filter($));
 omdoeb('koelLavBtn','For lav overhedning'); omdoeb('koelHojBtn','For høj overhedning'); omdoeb('koelNormBtn','Normal drift'); del1($('koelPanel'),['koelLavBtn','koelHojBtn','koelNormBtn']);
 if($('olieVej')) $('oliePanel').insertBefore($('olieVej'),$('oliePanel').querySelector('.efejl'));   /* oliens vej kommer før fejlene */
 (function(){ var p=$('oliePanel'), k=p.querySelector(':scope > p.kilde'); p.appendChild(fold('Krav og eftersyn',[$('olieData')])); p.appendChild(k);
@@ -120,7 +120,7 @@ function nyStr(){ window.dispatchEvent(new Event('resize')); }
 /* ── navigation ── */
 var nav=el('nav','pnav'), under=el('div','punder'), nu=null, sidst=null, fejlTrykket={};
 nav.setAttribute('aria-label','Emner');
-['olieFejlBtn','olieKoldBtn'].forEach(function(id){ $(id).addEventListener('click',function(){ fejlTrykket.olie=1; }); });
+$('oliePanel').addEventListener('click',function(e){ if(e.target.closest('#olieFejlBtn,#olieKoldBtn,#olieSiBtn')) fejlTrykket.olie=1; });
 ['koelLavBtn','koelHojBtn'].forEach(function(id){ $(id).addEventListener('click',function(){ fejlTrykket.koel=1; }); }); ['input','click'].forEach(function(h){ $('koelPanel').addEventListener(h,function(e){ if(e.target.closest('#koS,#koVj button')) fejlTrykket.koel=1; }); });
 $('olieFyldBtn').addEventListener('click',function(){ fejlTrykket.olie=0; }); $('koelNormBtn').addEventListener('click',function(){ fejlTrykket.koel=0; });
 

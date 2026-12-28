@@ -43,7 +43,7 @@ function pumpe6(g,x0,ay,tandhjul,boreM,krum){ var q=OP6, JERN=mat('#8f989f',{m:.
   tandhjul.push({m:ny(tandhjul6(true),STAAL2,D,V(x0,ay,q.c)),s:-1});                       /* det drevne hjul på sin egen tap */
   ny(new THREE.CylinderGeometry(0.0046,0.0046,0.0205,24).rotateZ(Math.PI/2),STAAL2,D,V(x0+0.0143,ay,q.c));
   /* si på bunden af krumtaphuset: trådnet mellem to endestykker og en rørstuds ind i væggen */
-  var ys=ay-0.1080, nm=mat('#ffffff',{m:.55,r:.42}); nm.map=sinet6(); 
+  var ys=ay-0.1080, nm=mat('#ffffff',{m:.55,r:.42}); nm.map=sinet6(); ol6.siM=nm; 
   ny(new THREE.CylinderGeometry(0.0125,0.0125,0.034,32,1,true).rotateZ(Math.PI/2),nm,'oliesi',V(x0+0.0735,ys,0));
   [0.0555,0.0915].forEach(function(x){ ny(new THREE.CylinderGeometry(0.0133,0.0133,0.0028,32).rotateZ(Math.PI/2),mat('#b9c2c8',{m:.75,r:.32}),'oliesi',V(x0+x,ys,0)); });
   ny(new THREE.CylinderGeometry(0.0062,0.0062,0.021,20,1,true).rotateZ(Math.PI/2),mat('#b9c2c8',{m:.75,r:.32,klip:1,side:THREE.DoubleSide}),'oliekanal',V(x0+0.0445,ys,0));
@@ -66,6 +66,9 @@ function opdPumpe6(dt,flow,ff){ var P=ol6.pumpe; if(!P||!olie||!olie.pumpe) retu
   for(k=0;k<12;k++){ u=(k/12+P.t*1.2)%1; w=((k*5)%12/12-.5); s(xf-0.0010*Math.min(1,u*3),0.0128*(1-u),(q.c/2+w*0.008)*(1-u)); }
   P.pt.geometry.attributes.position.needsUpdate=true; }
 /* ── oliens vej: snit midt gennem pumpen, gennemsigtig aksel og nummererede trin ── */
+/* hvert mærke vises kun, mens «Snit» står, så delen kan ses (aflæst på billeder for hver anden procent): de syv trin og så de fire i «Se pumpen» */
+var OLSNIT=[[88,100],[91,100],[79,100],[44,100],[44,100],[44,100],[0,98],[0,90],[0,94],[0,96],[0,83]];
+function ol6Maerk(){ var s=+document.getElementById('snit').value; ol6.lbl.forEach(function(l,i){ l.el.hidden=!ol6.paa||l.pv!==ol6.pv||s<OLSNIT[i][0]||s>OLSNIT[i][1]; }); }
 var ol6={paa:false,pv:false,lbl:[],gem:[],pumpe:null,laag:null,glas:null};
 var OLTRIN=[
  ['Si','Olien suges op fra bunden gennem et net, der holder snavs tilbage.'],
@@ -93,16 +96,16 @@ function ol6Panel(paa){ var b=document.getElementById('olieVej');
     rk.parentNode.insertBefore(b,rk.nextSibling);
     /* en anden visning tager over: akslen bliver til stål igen, og pumpens dæksel sættes på */
     document.addEventListener('click',function(e){ var k=e.target.closest&&e.target.closest('button'); if(ol6.paa&&!ol6.selv&&k&&/^(nulstil|stempelBtn|rontBtn|termoBtn|criiBtn|motorBtn|koelBtn|klemBtn|folgBtn|pakkeBtn|manoBtn)$/.test(k.id)) ol6Slut(); },true);
-    document.getElementById('spr').addEventListener('input',function(){ if(+this.value>0) ol6Slut(); }); }
+    document.getElementById('snit').addEventListener('input',ol6Maerk); document.getElementById('spr').addEventListener('input',function(){ if(+this.value>0) ol6Slut(); }); }
   b.hidden=!paa; document.getElementById('pumpeBtn').hidden=!paa; }
 /* efter hvert nyt byg: mærkerne sættes på den nye model */
-function ol6Byg(x0,ay){ ol6.lbl.forEach(function(l){ l.el.remove(); }); ol6.lbl=[]; ol6.gem=[]; ol6.paa=ol6.pv=false; var S=!!(olie&&olie.pumpe); ol6Panel(S); if(!S){ ol6.pumpe=null; return; }
+function ol6Byg(x0,ay){ ol6.lbl.forEach(function(l){ l.el.remove(); }); ol6.lbl=[]; ol6.gem=[]; ol6.paa=ol6.pv=false; var S=!!(olie&&olie.pumpe); ol6Panel(S); ot6Panel(S); if(!S){ ol6.pumpe=null; return; }
   var a6=komp.userData.aks6;
   function m(nr,tekst,x,y,z,pv){ var o=new THREE.Object3D(); o.position.set(x,ay+y,z); komp.add(o); var e=document.createElement('div'); e.className='lbl ol6'+(nr?'':' uden'); e.innerHTML=(nr?'<i>'+nr+'</i>':'')+'<span>'+tekst+'</span>'; e.hidden=true; host.appendChild(e); ol6.lbl.push({el:e,o:o,pv:!!pv}); }
   [[x0+0.0735,-0.1080,0.013],[x0+0.0160,-0.066,0.006],[x0+0.0120,-0.0165,0.013],[x0+0.0985,0,a6.rP],[a6.xm1,0.005,a6.rJ],[a6.xm1-0.048,-0.078,0.004],[x0-0.030,0.0758,0.015]].forEach(function(p,i){ m(i+1,OLTRIN[i][0],p[0],p[1],p[2]); });
   m(0,'Trykside: ud i akslen',x0,0.0245,0.011,1); m(0,'Sugeside: op fra sien',x0,-0.0385,0,1); m(0,'Sidder på akslen',x0,0.001,-0.0265,1); m(0,'Trækkes med rundt',x0,0.001,0.0505,1); }
 function ol6Gas(v){ if(gas){ gas.pts.visible=v; if(gas.baand) gas.baand.visible=v; if(gas.vols) gas.vols.forEach(function(q){ q.m.visible=v; }); } if(cylGas) cylGas.pts.visible=v; }
-function ol6Slut(){ if(!ol6.paa) return; host.classList.remove('nrvis'); ol6.paa=ol6.pv=false; ol6.gem.forEach(function(q){ q[0].material=q[1]; q[0].castShadow=q[2]; }); ol6.gem=[]; ol6.lbl.forEach(function(l){ l.el.hidden=true; }); if(ol6.laag) ol6.laag.position.set(0,0,0); ol6Gas(visGas&&!pakke.aktiv);
+function ol6Slut(){ if(!ol6.paa) return; host.classList.remove('nrvis'); ol6.paa=ol6.pv=false; ol6.gem.forEach(function(q){ q[0].material=q[1]; q[0].castShadow=q[2]; }); ol6.gem=[]; ol6.lbl.forEach(function(l){ l.el.hidden=true; }); if(ol6.laag) ol6.laag.position.set(0,0,0); if(OT.boks) OT.boks.hidden=true; ol6Gas(visGas&&!pakke.aktiv);
   [].forEach.call(document.querySelectorAll('#olieVej button'),function(b){ b.setAttribute('aria-pressed','false'); }); }
 /* trin: 1-7 zoomer ind på trinet, 0 viser hele vejen */
 function ol6Vis(trin){ if(!olie||!olie.pumpe) return false; var d=komp.userData.dim, x0=d.x0, y=d.ay+komp.position.y, pv=trin===3;
@@ -111,7 +114,7 @@ function ol6Vis(trin){ if(!olie||!olie.pumpe) return false; var d=komp.userData.
   document.getElementById('snit').value=pv?0:92; saetSnit(); 
   if(!ol6.glas) ol6.glas=new THREE.MeshPhysicalMaterial({color:'#cfdde6',roughness:.12,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.22,depthWrite:false,envMapIntensity:1.2});
   if(!ol6.gem.length&&!pv) anim.krum.traverse(function(o){ if(o.isMesh&&o.userData.del==='krumtap'&&o.material===M.staal){ ol6.gem.push([o,o.material,o.castShadow]); o.material=ol6.glas; o.castShadow=false; o.renderOrder=3; } });
-  ol6.paa=true; host.classList.add('nrvis'); ol6.pv=pv; ol6.lbl.forEach(function(l){ l.el.hidden=l.pv!==pv; }); if(ol6.laag) ol6.laag.position.set(pv?-0.020:0,pv?-0.030:0,pv?-0.108:0);
+  ol6.paa=true; host.classList.add('nrvis'); ol6.pv=pv; ol6Maerk(); if(ol6.laag) ol6.laag.position.set(pv?-0.020:0,pv?-0.030:0,pv?-0.108:0);
   [].forEach.call(document.querySelectorAll('#olieVej button'),function(b){ b.setAttribute('aria-pressed',String(+b.dataset.trin===trin)); });
   var a6=komp.userData.aks6, K=[[x0+0.160,-0.012,0, -0.02,0.075,0.50],[x0+0.073,-0.085,0, -0.03,0.050,0.22],[x0+0.030,-0.060,0, -0.05,0.040,0.24],[x0,0.001,-0.004, -0.170,0.030,0.030],[x0+0.095,0,0, -0.05,0.060,0.25],[a6.xm1-0.05,0.004,0, 0.02,0.060,0.27],[x0+0.200,-0.050,0, 0,0.110,0.36],[x0+0.010,0.045,0, -0.12,0.040,0.24]][trin||0];
   ctl.target.set(K[0],y+K[1],K[2]); cam.position.set(K[0]+K[3],y+K[1]+K[4],K[2]+K[5]); ctl.update(); return true; }
