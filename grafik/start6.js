@@ -1,0 +1,43 @@
+/* ── 6CTEU-50LK: emnet «Elmotor» – start motoren, se strømmen i de tre faser, og prøv en fase, der mangler ──
+   Motoren er en LSPM-motor: Buret i rotoren får den i gang, og magneterne trækker den i takt med feltet (KP-130-11 s. 4). Den kobles direkte i stjerne (KT-102-1 §6.1).
+   Bitzers tal: startstrøm 329 A og højst 99,5 A i drift (KP-130-11), strøm i drift ved fuld last i fem slags vejr (KP6.a, BITZER Software), højst 6 starter i timen og mindst 5 minutters drift (KB-130-9 §5.8),
+   værn i drift højst 1,25 × 99,5 A i 2 s (§5.10.4). Forløbet er regnet med en enkel model af bur og magneter og vist meget langsomt. Strømmen undervejs er derfor kun i princippet.
+   Mangler en fase ved start, går strømmen kun gennem to viklinger i serie: 329 × √3/2 = 285 A. Feltet skifter så frem og tilbage uden at dreje.
+   n: rotorens fart / feltets. e: så langt er feltet foran rotoren (rad). A: feltets styrke. k: hvor meget hurtigere starten vises end drift */
+var ST6={el:null,til:'drift',t:0,n:1,e:0.24,A:1,k:1,ryst:0,akse:Math.PI/6+Math.PI/18,I:[0,0,0],skilt:'',tal:'',Ld:99.5,Ls:329};
+function stLag(){ return Math.asin(0.46*kpTal(100,KP6.v).fuld[1]/42.1)/2; }
+function stSaet(til){ var S=ST6; S.til=til; S.t=0; S.ryst=0; S.k=1; S.A=1; S.n=til==='drift'||til==='takt'?1:0; if(til==='drift') S.e=stLag(); if(til==='start') S.e=1.2; stTegn(); }
+function stFrame(dt){ var S=ST6, on=true, Id=KP6.a[KP6.v], lag=stLag(), i, I; if(!S.el) return; S.t+=dt;
+  if(S.til==='start'){ on=S.t>1; S.A=on?1:0; if(on&&dt>0){ var w0=1.6, T=0.5*Math.sin(2*lag); S.k=w0/(Math.PI*2*(+document.getElementById('fart').value/100));
+      for(i=Math.max(1,Math.round(Math.min(dt,0.2)/0.01));i>0;i--){ var d=Math.min(dt,0.2)/Math.max(1,Math.round(Math.min(dt,0.2)/0.01)), s=1-S.n, a=Math.abs(s), Tc=a<1e-6?0:(s<0?-1:1)*3.2/(a/0.3+0.3/a); S.n+=d*(Tc+0.5*Math.sin(2*S.e)-T*(0.3+0.7*Math.min(1,Math.max(0,S.n))))/2; S.e+=d*w0*s; }
+      if(S.n>0.985&&S.t>4){ S.til='takt'; S.t=0; S.e-=Math.PI*Math.round((S.e-lag)/Math.PI); } } }
+  if(S.til==='takt'||S.til==='drift'){ S.n+=(1-S.n)*Math.min(1,dt*3); S.e+=(lag-S.e)*Math.min(1,dt*2); S.k+=(1-S.k)*Math.min(1,dt*0.8); S.A=1; }
+  if(S.til==='fase'){ on=S.t>1&&S.t<8; S.A=on?Math.cos((S.t-1)*3.2):0; S.ryst=on?0.012*Math.sin((S.t-1)*6.4):0; if(S.t>=8){ S.til='fra'; S.t=0; } }
+  if(S.til==='fra'){ on=false; S.A=0; S.ryst=0; }
+  var sl=Math.max(0,1-S.n), g=S.til==='drift'?0:sl/Math.sqrt(sl*sl+0.09)*Math.sqrt(1.09); I=!on?[0,0,0]:S.til==='fase'?[S.Ls*0.866,S.Ls*0.866,0]:[0,0,0].map(function(){ return Id+(S.Ls-Id)*g; }); S.I=I;
+  if(ms6.stav) ms6.stav.color.set('#d9dde0').lerp(msB,!on||!drejefelt?0:S.til==='fase'?Math.abs(S.A):Math.min(1,sl*1.4)); if(ms6.fm) ms6.fm.opacity=0.92*Math.abs(S.A);
+  stTegn(on); }
+var msB=new THREE.Color('#FF8A1E');
+/* skiltet på modellen, målerne og teksten i panelet. Kun det, der er ændret, skrives */
+function stTegn(on){ var S=ST6, e=S.el, Id=KP6.a[KP6.v], v=GR.vejr[KP6.v][0], fart=S.til==='fra'||S.til==='fase'?0:Math.round(S.n*150)*10; if(!e) return; if(S.til==='start'&&fart>1490) fart=1490; if(fart<0) fart=0;
+  var tal=S.I.map(Math.round).join('|')+'|'+fart; if(tal!==S.tal){ S.tal=tal; e.querySelectorAll('.str').forEach(function(r,i){ var q=S.I[i]; r.lastChild.textContent=Math.round(q)+' A'; var b=r.querySelector('i'); b.style.width=Math.min(100,q/S.Ls*100).toFixed(1)+'%'; b.classList.toggle('hoj',q>S.Ld); }); e.querySelector('.stf b').textContent=drTi(fart)+' omdr./min'; }
+  var tr=S.til==='start'?(!on?'s0':S.n<0.85?'s1':'s2'):S.til==='fase'?(on?'f1':'s0'):S.til, n=tr+KP6.v; if(n===S.skilt) return; S.skilt=n; var g=pvTal(S.Ls/Id,1);
+  var M={drift:['Motoren set fra enden, vist langsomt','I virkeligheden drejer feltet 1500 omdr./min ved 50 Hz.','<b>Ved '+v+' °C ude og fuld last trækker motoren '+Math.round(Id)+' A i hver fase.</b> Jo tungere den er belastet, jo længere er rotoren bagefter feltet.'],
+    s0:['Motoren står stille','Der er ingen strøm i spolerne.','<b>Hold øje med de tre målere.</b>'],
+    s1:['Feltet drejer straks. Rotoren er bagefter','Feltet laver strøm i burets stave, og det trækker rotoren i gang.','<b>Startstrømmen er 329 A.</b> Det er '+g+' gange så meget som i drift.'],
+    s2:['Rotoren er næsten oppe i fart','Nu får magneterne fat i feltet.','<b>Strømmen falder,</b> fordi rotoren næsten følger med feltet.'],
+    takt:['I takt: 1500 omdr./min','Magneterne holder rotoren fast til feltet. Der er næsten ingen strøm i buret.','<b>Startet. Strømmen faldt fra 329 til '+Math.round(Id)+' A.</b> Bitzer tillader højst 6 starter i timen og vil have mindst 5 minutters drift hver gang.'],
+    f1:['Fase L3 mangler: rotoren kan ikke starte','Feltet skifter frem og tilbage i stedet for at dreje rundt. Motoren brummer.','<b>L3 viser 0 A, og de to andre viser 285 A.</b> Mål derfor altid strømmen i alle tre faser.'],
+    fra:['Motorværnet har slået fra','Find den manglende fase, før du starter igen.','<b>Værnet skal reagere hurtigt.</b> I drift er Bitzers grænse 124 A i højst 2 sekunder. Flere låste starter efter hinanden skader rotorens magneter.']}[tr];
+  if(ms6.boks){ ms6.boks.innerHTML='<b>'+M[0]+'</b><span>'+M[1]+'</span>'; ms6.boks.classList.toggle('fra',tr==='f1'||tr==='fra'); }
+  var p=e.querySelector('.stt'); p.innerHTML=M[2]; p.classList.toggle('adv',tr==='f1'||tr==='fra'); e.querySelector('#stVj').hidden=S.til!=='drift';
+  [['stStart',S.til==='start'||S.til==='takt'],['stFase',S.til==='fase'||S.til==='fra'],['stNorm',S.til==='drift']].forEach(function(q){ e.querySelector('#'+q[0]).setAttribute('aria-pressed',String(q[1])); });
+  e.querySelectorAll('#stVj button').forEach(function(b,i){ b.setAttribute('aria-pressed',String(i===KP6.v)); }); }
+function stVaelg(til){ if(!ms6.paa) ms6Vis(); if(!ms6.paa) return; if(!drejefelt) document.getElementById('feltBtn').click(); if(!spiller) document.getElementById('play').click(); stSaet(til); }
+function stPanel(paa){ var e=ST6.el; if(!e){ if(!paa) return; e=ST6.el=document.createElement('div'); e.id='st6'; var s=document.createElement('style'), mx=ST6.Ld/ST6.Ls*100;
+    s.textContent='#st6{margin-top:14px}#st6 .egh{margin-bottom:6px}.str{display:grid;grid-template-columns:28px 1fr 58px;gap:8px;align-items:center;min-height:28px;font-size:14px}.str>b,.stf b{text-align:right;font-variant-numeric:tabular-nums}.stb{position:relative;height:16px;border-radius:4px;background:#e3e9ee;overflow:hidden}.stb i{display:block;height:100%;background:var(--ui-accent)}.stb i.hoj{background:#E58A00}.stb u{position:absolute;top:0;bottom:0;left:'+mx.toFixed(1)+'%;width:2px;background:#14202B}'+
+      '.stg{margin:2px 0 0 36px;font-size:12.5px;color:var(--ui-muted)}.stg i{display:inline-block;width:2px;height:12px;background:#14202B;margin-right:6px;vertical-align:-2px}.stf{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ui-rule);margin-top:8px;padding-top:8px;font-size:14px}#st6 .stt{margin:12px 0 0;font-size:14px;line-height:1.45;padding:6px 10px;border-left:4px solid #2E8B57;background:#f4f7fa;border-radius:0 6px 6px 0;min-height:4.4em}#st6 .stt.adv{border-color:#C0392B}#stVj{margin-top:12px}#stVj[hidden]{display:none}#stVj .efl{display:block;margin-bottom:6px}#stVj .rk{display:flex;gap:6px;margin-top:0}#stVj button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;white-space:nowrap}'; document.head.appendChild(s);
+    e.innerHTML='<p class="egh">Prøv motoren</p><div class="rk" style="margin-top:0"><button type="button" id="stStart">▶ Start</button><button type="button" id="stFase">En fase mangler</button><button type="button" id="stNorm">Normal drift</button></div><p class="egh" style="margin-top:12px">Strøm i de tre faser</p>'+['L1','L2','L3'].map(function(n){ return '<div class="str"><span>'+n+'</span><div class="stb"><i></i><u></u></div><b></b></div>'; }).join('')+'<p class="stg"><i></i>Højst 99,5 A i drift</p><div class="stf"><span>Rotorens fart</span><b></b></div><p class="stt" role="status"></p>'+
+      '<div id="stVj" role="group" aria-labelledby="stVl"><span class="efl" id="stVl">Belast motoren. Vælg vejret ude:</span><div class="rk">'+GR.vejr.map(function(q,i){ return '<button type="button" data-i="'+i+'">'+q[0]+' °C</button>'; }).join('')+'</div></div>';
+    var v=document.getElementById('motorVej'); v.parentNode.insertBefore(e,v); e.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b) return; if(b.dataset.i){ KP6.v=+b.dataset.i; KP6.n=''; if(!ms6.paa) stVaelg('drift'); return; } stVaelg({stStart:'start',stFase:'fase',stNorm:'drift'}[b.id]); }); }
+  e.hidden=!paa; ST6.skilt=''; ST6.tal=''; if(paa){ stSaet('drift'); ST6.I=[1,1,1].map(function(){ return KP6.a[KP6.v]; }); stTegn(true); } }

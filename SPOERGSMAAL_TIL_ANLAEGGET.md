@@ -16,6 +16,7 @@ Tag dem skarpt og lige på. Det er de fotos, der løfter 3D-modellen mest.
 - [ ] **A5 Olieregulatoren ved skueglasset**, også med mærkningen. Vi har tegnet en DEKA COM2-230.
 - [ ] **A6 Oliepumpens dæksel** for enden af kompressoren. Sidder der en differenstrykvagt (Delta-P II), og hvad står der på den?
 - [ ] **A7 Styringen af E-111:** Rørdiagrammet viser CRII på MT-kompressorerne og kun frekvensomformer på LT-kompressoren. Passer det? Får IQ-modulet sit signal som 0–10 V eller over Modbus? Hvad er den laveste kapacitet, der er indstillet?
+- [ ] **A8 Start af E-111:** Starter motoren direkte, eller sidder der en softstarter? Hvilket motorværn sidder der i tavlen, og hvad er det indstillet til? Mål også gerne strømmen i L1, L2 og L3 i drift, og skriv sugetryk, trykgastryk og kapacitet ved siden af. Modellen viser direkte start og Bitzers tal.
 
 ## B. Hvis en 6-cylindret bliver åbnet
 

@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'kap6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'kap6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -251,7 +251,8 @@ S6 += [
  ("top.rotation.set(a,ry,0); fast(top);", "top.rotation.set(a,ry,0); if(S6) stencil(top,hoved6(),'+'); else fast(top);"),
  ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
  ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg(); ko6Byg(); ga6Byg();"),
- ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame(); ko6Frame(dt); ga6Frame(dt);\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
+ ("  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100);", "  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100)*(ms6.paa?ST6.n*ST6.k:1);"),
+ ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame(dt); ko6Frame(dt); ga6Frame(dt);\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
  ("document.getElementById('feltBtn').onclick=function(){ ", "document.getElementById('feltBtn').onclick=function(){ if(!drejefelt&&!ms6.paa&&ms6Vis()) return; "),
  ("document.getElementById('motorBtn').onclick=function(){", "document.getElementById('motorBtn').onclick=function(){ if(ms6Vis()) return;"),
  ("V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)])); farve.push(0);", "V(cx,d.ay,0).addScaledVector(u,g.vpl+0.03).add(hs)].slice(0,S6&&CRII[typeNavn].banker.indexOf(bi)>=0?-1:99).concat(S6&&CRII[typeNavn].banker.indexOf(bi)>=0?[V(cx+0.036,d.ay,0).addScaledVector(u,g.vpl+0.019).add(hs),V(cx-0.040,d.ay,0).addScaledVector(u,g.vpl+0.0135).add(hs)]:[]))); farve.push(0);"),   # under CRII-ventilen, ikke igennem den
@@ -346,7 +347,20 @@ LAERER = [
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
  ("De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave.", "De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver»."),
  ("<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td>", "<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td>"),
- ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Kapacitet: hvad koster det at skrue ned?</h2>
+ ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Elmotoren: start, strøm og en manglende fase</h2>
+<p>På 6CTEU-50LK kan eleven starte motoren under «Motoren» → «Elmotor» og se feltet, rotoren og strømmen i de tre faser. Starten er vist meget langsomt.</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=motor">Åbn «Elmotor»</a>
+</div>
+<ul>
+  <li><b>Prøv «Start»:</b> Feltet drejer straks, buret trækker rotoren op i fart, og magneterne holder den i takt. Strømmen falder fra 329 A til 74 A ved 30 °C ude.</li>
+  <li><b>Prøv «En fase mangler»:</b> Rotoren står stille, og L1 og L2 viser 285 A, mens L3 viser 0 A. Lad eleven forklare, hvorfor man altid måler alle tre faser.</li>
+  <li><b>Prøv vejret ude:</b> Strømmen stiger fra 51 A ved 10 °C til 91 A ved 40 °C. Hvor tæt er det på de højst 99,5 A?</li>
+  <li><b>Spørg eleverne:</b> Hvorfor må kompressoren højst starte 6 gange i timen? Hvorfor kan der være spænding på klemmerne, selv om strømmen er slået fra? (Magneterne laver spænding, når rotoren drejes rundt.)</li>
+  <li><b>Kilder:</b> BITZER KP-130-11 (329 A og 99,5 A), KT-102-1 §6.1 (direkte start i stjerne) og KB-130-9 §5.8 og §5.10.4 (starter, driftstid og værn). Strømmen i drift er fra Bitzers software. De 285 A er beregnet, og strømmen undervejs i starten er tegnet i princippet.</li>
+</ul>
+
+<h2>Kapacitet: hvad koster det at skrue ned?</h2>
 <p>På 6CTEU-50LK viser «Gassen» → «Kapacitet» de tre cylinderbanker over tid. CRII kobler én eller to af dem fra. Tryk på linjen «Effekt … % · trykgas … °C»: Så kan eleven sammenligne med fuld last og vælge vejret ude.</p>
 <div class="kort">
   <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=crii">Åbn «Kapacitet»</a>

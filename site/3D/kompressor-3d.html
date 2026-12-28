@@ -1109,10 +1109,10 @@ function cr6Vis(nr){ var b=anim.crii&&Object.keys(anim.crii).filter(function(k){
   ctl.target.copy(m); var fh=Math.max(1,1.15*host.clientHeight/host.clientWidth); if(host.clientHeight<520){ fh*=1.12; m.y+=0.010; } if(nr===1) m.y+=0.012; cr6Knap(nr); cam.position.copy(m).add(V(-0.255*fh,0.030*fh,b===1?0.035*fh:0.020*fh)); ctl.update(); var k=document.getElementById('kap'); if(+k.value>=100){ k.value=55; kapacitet=55; } return true; }
 /* ── 6CTEU-50LK: snit på tværs gennem motoren, så drejefeltet kan ses ──
    Motoren er en 4-polet LSPM-motor (KT-102-1): tre faser i statoren og permanente magneter i rotoren. Antal noter, magneternes form og feltlinjerne er tegnet forenklet.
-   Strømmen i spolerne og feltet følger samme formel som før: feltet ~ cos(2(φ − v)), strømmen ~ sin(2(φ − v)). Rotoren halter en lille, fast vinkel efter feltet, fordi den trækkes af det */
+   Strømmen i spolerne og feltet følger samme formel som før: feltet ~ cos(2(φ − v)), strømmen ~ sin(2(φ − v)). Rotoren er lidt bagefter feltet, fordi den trækkes af det. Start, belastning og en manglende fase er i start6.js */
 var ms6={paa:false,g:null,lbl:[],fart:null};
 var MSDELE=[['Spoler','De tre faser U, V og W får strøm på skift. Gul viser, hvor strømmen er størst.'],['Magnetfelt','Når strømmen skifter fra spole til spole, vandrer feltet rundt. Rød er nordpol, og blå er sydpol.'],
-  ['Rotor med magneter','Nord trækker i syd. Derfor følger rotorens magneter med feltet rundt i samme takt.'],['Aksel','Rotoren sidder fast på akslen, og akslen driver stemplerne.']];
+  ['Bur','Metalstavene i rotorens kant får den i gang ved start. Når den er i takt, er der næsten ingen strøm i dem.'],['Rotor med magneter','Nord trækker i syd, så rotoren følger feltet i samme takt. Pas på: Drejes rotoren rundt, giver magneterne spænding på klemmerne, også når strømmen er slået fra.'],['Aksel','Rotoren sidder fast på akslen, og akslen driver stemplerne.']];
 function ms6Byg(){ host.classList.remove('nrvis'); if(ms6.paa){ if(ms6.fart!=null) document.getElementById('fart').value=ms6.fart; drejefelt=false; document.getElementById('feltBtn').setAttribute('aria-pressed','false'); } ms6.fart=null; ms6.vaek=null; ms6.lbl.forEach(function(l){ l.el.remove(); }); ms6.lbl=[]; if(ms6.boks) ms6.boks.remove(); ms6.boks=null; ms6.paa=false; ms6.g=null; var S=komp.userData.T.cyl===6; ms6Panel(S); if(!S) return;
   var m=komp.userData.motor, Rs=m.Rs, Rr=m.Rr, Rc=m.Rc, ay=komp.userData.ay6, g=new THREE.Group(), n=36, i, k, rs=[]; g.position.set(m.mx,ay,0); g.visible=false; komp.userData.spr.motor.add(g); ms6.g=g; ms6.rot=new THREE.Group(); ms6.felt=new THREE.Group(); g.add(ms6.rot); g.add(ms6.felt);
   function flad(c,o){ o=o||{}; o.color=c; o.toneMapped=false; return new THREE.MeshBasicMaterial(o); }
@@ -1133,30 +1133,30 @@ function ms6Byg(){ host.classList.remove('nrvis'); if(ms6.paa){ if(ms6.fart!=nul
   form(ring(Rr,Rs),0.0007,flad('#e9edf0'),'rotor',g,72);
   /* rotoren: jern, stave, fire magneter og aksel. Den drejer med akslen */
   var R=ms6.rot, cy=new THREE.Mesh(new THREE.CylinderGeometry(Rr,Rr,m.Ls/2,64).rotateZ(Math.PI/2),mat('#77818a',{m:.6,r:.4})); cy.position.x=-m.Ls/4; cy.userData.del='rotor'; R.add(cy); var sk=new THREE.Shape(); sk.absarc(0,0,Rr,0,Math.PI*2,false); form(sk,0.0009,flad('#6d7780'),'rotor',R,72);
-  for(i=0;i<28;i++){ a=(i+.5)/28*Math.PI*2; var st=new THREE.Shape(); st.absellipse(0,0,0.0022,0.0036,0,Math.PI*2,false,0); var e=form(st,0.0011,flad('#d9dde0'),'rotor',R,10); e.position.y=Math.cos(a)*(Rr-0.0052); e.position.z=Math.sin(a)*(Rr-0.0052); e.rotation.x=a; }
+  ms6.stav=flad('#d9dde0'); for(i=0;i<28;i++){ a=(i+.5)/28*Math.PI*2; var st=new THREE.Shape(); st.absellipse(0,0,0.0022,0.0036,0,Math.PI*2,false,0); var e=form(st,0.0011,ms6.stav,'rotor',R,10); e.position.y=Math.cos(a)*(Rr-0.0052); e.position.z=Math.sin(a)*(Rr-0.0052); e.rotation.x=a; }
   for(i=0;i<4;i++){ a=i/4*Math.PI*2+Math.PI/4; var ms=new THREE.Shape(); [[-0.0270,-0.0065],[0.0270,-0.0065],[0.0270,0.0065],[-0.0270,0.0065]].forEach(function(q,j){ ms[j?'lineTo':'moveTo'](q[0],q[1]); }); ms.closePath();
     var pg=new THREE.Group(); pg.position.set(0,Math.cos(a)*0.0395,Math.sin(a)*0.0395); pg.rotation.x=a; R.add(pg); form(ms,0.0012,flad(i%2?'#2F63C4':'#D13A34'),'magnet',pg); var bo=new THREE.Mesh(new THREE.PlaneGeometry(0.0125,0.0125).rotateY(Math.PI/2),flad('#ffffff',{map:bogstav6(i%2?'S':'N','#ffffff'),transparent:true})); bo.position.x=0.0014; bo.userData.del='magnet'; bo.userData.snit6=1; pg.add(bo); rs.push(pg); }
   var rA=komp.userData.aks6.rJ*0.92, ak=new THREE.Shape(); ak.absarc(0,0,rA,0,Math.PI*2,false); form(ak,0.0013,flad('#c3ccd3'),'aksel',R,48); var ki=new THREE.Shape(); [[-0.0025,rA-0.0022],[0.0025,rA-0.0022],[0.0025,rA+0.0020],[-0.0025,rA+0.0020]].forEach(function(q,j){ ki[j?'lineTo':'moveTo'](q[0],q[1]); }); ki.closePath(); form(ki,0.0015,flad('#2b3035'),'aksel',R);
   /* feltlinjerne: fra en nordpol i statoren gennem luftspalten og rotoren til nabopolen */
-  var fm=flad('#ffffff',{transparent:true,opacity:.92,depthWrite:false}); for(k=0;k<4;k++) [[0.30,0.0835,0.0560],[0.50,0.0955,0.0500],[0.68,0.1085,0.0300]].forEach(function(q){ var L=[], be=Math.PI/4+k*Math.PI/2, w=q[0], ro=q[1], ri=q[2], j;
+  var fm=ms6.fm=flad('#ffffff',{transparent:true,opacity:.92,depthWrite:false}); for(k=0;k<4;k++) [[0.30,0.0835,0.0560],[0.50,0.0955,0.0500],[0.68,0.1085,0.0300]].forEach(function(q){ var L=[], be=Math.PI/4+k*Math.PI/2, w=q[0], ro=q[1], ri=q[2], j;
       function p(v,r){ L.push(V(0.0021,Math.cos(be+v)*r,Math.sin(be+v)*r)); } for(j=-3;j<=3;j++) p(w*j/3*.86,ro); p(w,ro*.94); p(w,(ro+ri)/2); p(w,ri*1.08); for(j=3;j>=-3;j--) p(w*j/3*.80,ri); p(-w,ri*1.08); p(-w,(ro+ri)/2); p(-w,ro*.94);
       ms6.felt.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(L,true,'centripetal'),96,0.00055,5,true),fm)); });
   /* numre med streg ind til delen */
-  [[0.0860,-0.62],[0.0705,0.88],[0.0400,2.36],[0.0060,-2.36]].forEach(function(q,j){ var o=new THREE.Object3D(), o2=new THREE.Object3D(), r=0.1560; o2.position.set(0.002,Math.cos(q[1])*q[0],Math.sin(q[1])*q[0]); o.position.set(0.002,Math.cos(q[1])*r,Math.sin(q[1])*r); g.add(o); g.add(o2);
+  [[0.0860,-0.62],[0.0705,0.88],[Rr-0.0052,-1.4586],[0.0400,2.36],[0.0060,-2.36]].forEach(function(q,j){ var o=new THREE.Object3D(), o2=new THREE.Object3D(), r=0.1560; o2.position.set(0.002,Math.cos(q[1])*q[0],Math.sin(q[1])*q[0]); o.position.set(0.002,Math.cos(q[1])*r,Math.sin(q[1])*r); g.add(o); g.add(o2);
     var el=document.createElement('div'); el.className='lbl ol6 cr6'; el.innerHTML='<u></u><i>'+(j+1)+'</i><span>'+MSDELE[j][0]+'</span>'; el.hidden=true; host.appendChild(el); ms6.lbl.push({el:el,o:o,o2:o2}); });
   var bx=document.createElement('div'); bx.className='cr6til'; bx.hidden=true; bx.innerHTML='<b>Motoren set fra enden, vist langsomt</b><span>I virkeligheden drejer feltet 1500 omdr./min ved 50 Hz.</span>'; host.appendChild(bx); ms6.boks=bx; }
 function bogstav6(t,f){ var c=document.createElement('canvas'); c.width=c.height=64; var x=c.getContext('2d'); x.fillStyle=f; x.font='700 52px Arial, sans-serif'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(t,32,35); var q=new THREE.CanvasTexture(c); q.encoding=THREE.sRGBEncoding; q.anisotropy=4; return q; }
 function traad6(){ var c=document.createElement('canvas'); c.width=64; c.height=192; var x=c.getContext('2d'); x.fillStyle='#b9b9b9'; x.fillRect(0,0,64,192); for(var j=0;j<13;j++) for(var i=-1;i<5;i++){ x.fillStyle='#ffffff'; x.beginPath(); x.arc(8+i*16+(j%2?8:0),8+j*14.8,6.6,0,7); x.fill(); } var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }
 /* hvert billede: feltet farver tænderne, strømmen lyser i spolerne, og rotoren følger akslen */
 var msA=new THREE.Color(), msN=new THREE.Color('#D13A34'), msS=new THREE.Color('#2F63C4'), msJ=new THREE.Color('#A3ADB5'), msK=new THREE.Color('#8A4B22'), msG=new THREE.Color('#FFD640');
-function ms6Frame(){ if(!ms6.g) return; if(anim.pil) anim.pil.visible=false; if(!ms6.paa) return; var v=theta+Math.PI*0.75+0.24, i, b; ms6.rot.rotation.x=theta; ms6.felt.rotation.x=v; ms6.felt.visible=drejefelt; if(anim.rotor) anim.rotor.visible=false;
-  for(i=0;i<36;i++){ var a=(i+0)/36*Math.PI*2; b=drejefelt?Math.cos(2*(a-v)):0; msA.copy(msJ).lerp(b>0?msN:msS,Math.min(1,Math.pow(Math.abs(b),0.8)*0.95)); ms6.tand.setColorAt(i,msA);
-    var gr=Math.floor(i/3)*Math.PI/6+Math.PI/18; b=drejefelt?Math.abs(Math.sin(2*(gr-v))):0; msA.copy(msK).lerp(msG,Math.pow(b,1.6)); ms6.spole.setColorAt(i,msA); }
+function ms6Frame(dt){ if(!ms6.g) return; if(anim.pil) anim.pil.visible=false; if(!ms6.paa) return; stFrame(spiller?dt:0); var A=ST6.A, v=ST6.til==='fase'?ST6.akse:theta+Math.PI*0.75+ST6.e, i, b; ms6.rot.rotation.x=theta+ST6.ryst; ms6.felt.rotation.x=v; ms6.felt.visible=drejefelt&&Math.abs(A)>0.05; if(anim.rotor) anim.rotor.visible=false;
+  for(i=0;i<36;i++){ var a=(i+0)/36*Math.PI*2; b=drejefelt?A*Math.cos(2*(a-v)):0; msA.copy(msJ).lerp(b>0?msN:msS,Math.min(1,Math.pow(Math.abs(b),0.8)*0.95)); ms6.tand.setColorAt(i,msA);
+    var gr=Math.floor(i/3)*Math.PI/6+Math.PI/18; b=drejefelt?Math.abs(A*Math.sin(2*(gr-v))):0; msA.copy(msK).lerp(msG,Math.pow(b,1.6)); ms6.spole.setColorAt(i,msA); }
   ms6.tand.instanceColor.needsUpdate=true; ms6.spole.instanceColor.needsUpdate=true; host.classList.toggle('smal',host.clientWidth<560); host.classList.toggle('lavt',host.clientHeight<520); }
 /* alt, der ligger foran snittet og ikke bliver skåret af det (sugerør, klemkasse, følere), skjules imens */
 function ms6Skjul(paa){ if(!paa){ (ms6.vaek||[]).forEach(function(o){ o.visible=true; }); ms6.vaek=null; return; } var L=ms6.vaek=[], k=komp.userData.spr.klem, mx=komp.userData.motor.mx, B=new THREE.Box3(); [k].concat(komp.userData.kab6||[]).forEach(function(q){ if(q&&q.visible){ q.visible=false; L.push(q); } }); komp.updateMatrixWorld(true);
   komp.traverse(function(o){ if(!o.isMesh&&!o.isSprite||!o.visible||!o.geometry||o.userData.snit6) return; var q; for(q=o.parent;q;q=q.parent) if(!q.visible||q===ms6.g||q===anim.rotor) return; var m=Array.isArray(o.material)?o.material[0]:o.material; if(m.colorWrite===false||(m.clippingPlanes||[]).indexOf(clip)>=0) return; B.setFromObject(o); if(B.min.x>mx+0.02){ o.visible=false; L.push(o); } }); }
-function ms6Slut(){ if(!ms6.paa) return; host.classList.remove('nrvis'); ms6Skjul(false); ms6.paa=false; ms6.g.visible=false; if(anim.rotor) anim.rotor.visible=true; ms6.lbl.forEach(function(l){ l.el.hidden=true; }); ms6.boks.hidden=true; if(ms6.fart!=null){ document.getElementById('fart').value=ms6.fart; ms6.fart=null; }
+function ms6Slut(){ if(!ms6.paa) return; stSaet('drift'); host.classList.remove('nrvis'); ms6Skjul(false); ms6.paa=false; ms6.g.visible=false; if(anim.rotor) anim.rotor.visible=true; ms6.lbl.forEach(function(l){ l.el.hidden=true; }); ms6.boks.hidden=true; if(ms6.fart!=null){ document.getElementById('fart').value=ms6.fart; ms6.fart=null; }
   drejefelt=false; document.getElementById('feltBtn').setAttribute('aria-pressed','false'); if(fokusBank===null&&!ms6.selv) saetSnit(); }
 function ms6Vis(){ if(!ms6.g) return false; if(ms6.paa) ms6Slut(); function tr(id){ var k=document.getElementById(id); return !!k&&k.getAttribute('aria-pressed')==='true'; }
   ms6.selv=true; ['rontBtn','termoBtn','koelBtn','klemBtn'].forEach(function(id){ if(tr(id)) document.getElementById(id).click(); }); document.getElementById('nulstil').click(); ms6.selv=false;
@@ -1164,10 +1164,53 @@ function ms6Vis(){ if(!ms6.g) return false; if(ms6.paa) ms6Slut(); function tr(i
   ms6Skjul(true); host.classList.add('nrvis'); ms6.paa=true; ms6.g.visible=true; ms6.lbl.forEach(function(l){ l.el.hidden=false; }); ms6.boks.hidden=false; ms6.fart=f.value; f.value=8; drejefelt=true; document.getElementById('feltBtn').setAttribute('aria-pressed','true');
   ctl.target.set(m.mx,y,0); cam.position.set(m.mx+0.50*fh,y+0.055*fh,0.075*fh); ctl.update(); return true; }
 function ms6Panel(paa){ var b=document.getElementById('motorVej'); if(!b){ if(!paa) return; b=document.createElement('ol'); b.id='motorVej'; b.className='nrliste'; b.setAttribute('aria-label','Sådan virker motoren'); MSDELE.forEach(function(q,i){ var li=document.createElement('li'); li.innerHTML='<i>'+(i+1)+'</i><span><b>'+q[0]+'</b>'+q[1]+'</span>'; b.appendChild(li); });
-    var no=document.createElement('p'); no.id='motorNote'; no.className='kilde'; no.textContent='Spoler, magneter og feltlinjer er tegnet forenklet. Kilde til motortypen: BITZER KT-102-1.'; var d=document.getElementById('motorData'); d.parentNode.insertBefore(b,d); d.parentNode.insertBefore(no,d);
+    var no=document.createElement('p'); no.id='motorNote'; no.className='kilde'; no.textContent='Spoler, magneter og feltlinjer er tegnet forenklet, og starten er vist meget langsomt. Startstrøm og højeste strøm er fra BITZER KP-130-11, og strømmen i drift er fra Bitzers software ved 26,5 bar(a) sugegas. Strømmen undervejs i starten er tegnet i princippet, og de 285 A er beregnet (329 × √3/2). Krav til start og værn: KB-130-9 §5.8 og §5.10.4. Spænding fra magneterne: KB-130-9 §5.5.2. Motortype og kobling: KT-102-1 §6.1.'; var d=document.getElementById('motorData'); d.parentNode.insertBefore(b,d); d.parentNode.insertBefore(no,d);
     document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('button'); if(ms6.paa&&!ms6.selv&&t&&/^(nulstil|stempelBtn|rontBtn|termoBtn|olieBtn|pumpeBtn|criiBtn|crii1Btn|koelBtn|klemBtn|folgBtn|pakkeBtn|manoBtn)$/.test(t.id)) ms6Slut(); },true);
     ['snit','spr'].forEach(function(id){ document.getElementById(id).addEventListener('input',function(){ ms6Slut(); },true); }); }
-  b.hidden=!paa; document.getElementById('motorNote').hidden=!paa; }
+  b.hidden=!paa; document.getElementById('motorNote').hidden=!paa; stPanel(paa); }
+/* ── 6CTEU-50LK: emnet «Elmotor» – start motoren, se strømmen i de tre faser, og prøv en fase, der mangler ──
+   Motoren er en LSPM-motor: Buret i rotoren får den i gang, og magneterne trækker den i takt med feltet (KP-130-11 s. 4). Den kobles direkte i stjerne (KT-102-1 §6.1).
+   Bitzers tal: startstrøm 329 A og højst 99,5 A i drift (KP-130-11), strøm i drift ved fuld last i fem slags vejr (KP6.a, BITZER Software), højst 6 starter i timen og mindst 5 minutters drift (KB-130-9 §5.8),
+   værn i drift højst 1,25 × 99,5 A i 2 s (§5.10.4). Forløbet er regnet med en enkel model af bur og magneter og vist meget langsomt. Strømmen undervejs er derfor kun i princippet.
+   Mangler en fase ved start, går strømmen kun gennem to viklinger i serie: 329 × √3/2 = 285 A. Feltet skifter så frem og tilbage uden at dreje.
+   n: rotorens fart / feltets. e: så langt er feltet foran rotoren (rad). A: feltets styrke. k: hvor meget hurtigere starten vises end drift */
+var ST6={el:null,til:'drift',t:0,n:1,e:0.24,A:1,k:1,ryst:0,akse:Math.PI/6+Math.PI/18,I:[0,0,0],skilt:'',tal:'',Ld:99.5,Ls:329};
+function stLag(){ return Math.asin(0.46*kpTal(100,KP6.v).fuld[1]/42.1)/2; }
+function stSaet(til){ var S=ST6; S.til=til; S.t=0; S.ryst=0; S.k=1; S.A=1; S.n=til==='drift'||til==='takt'?1:0; if(til==='drift') S.e=stLag(); if(til==='start') S.e=1.2; stTegn(); }
+function stFrame(dt){ var S=ST6, on=true, Id=KP6.a[KP6.v], lag=stLag(), i, I; if(!S.el) return; S.t+=dt;
+  if(S.til==='start'){ on=S.t>1; S.A=on?1:0; if(on&&dt>0){ var w0=1.6, T=0.5*Math.sin(2*lag); S.k=w0/(Math.PI*2*(+document.getElementById('fart').value/100));
+      for(i=Math.max(1,Math.round(Math.min(dt,0.2)/0.01));i>0;i--){ var d=Math.min(dt,0.2)/Math.max(1,Math.round(Math.min(dt,0.2)/0.01)), s=1-S.n, a=Math.abs(s), Tc=a<1e-6?0:(s<0?-1:1)*3.2/(a/0.3+0.3/a); S.n+=d*(Tc+0.5*Math.sin(2*S.e)-T*(0.3+0.7*Math.min(1,Math.max(0,S.n))))/2; S.e+=d*w0*s; }
+      if(S.n>0.985&&S.t>4){ S.til='takt'; S.t=0; S.e-=Math.PI*Math.round((S.e-lag)/Math.PI); } } }
+  if(S.til==='takt'||S.til==='drift'){ S.n+=(1-S.n)*Math.min(1,dt*3); S.e+=(lag-S.e)*Math.min(1,dt*2); S.k+=(1-S.k)*Math.min(1,dt*0.8); S.A=1; }
+  if(S.til==='fase'){ on=S.t>1&&S.t<8; S.A=on?Math.cos((S.t-1)*3.2):0; S.ryst=on?0.012*Math.sin((S.t-1)*6.4):0; if(S.t>=8){ S.til='fra'; S.t=0; } }
+  if(S.til==='fra'){ on=false; S.A=0; S.ryst=0; }
+  var sl=Math.max(0,1-S.n), g=S.til==='drift'?0:sl/Math.sqrt(sl*sl+0.09)*Math.sqrt(1.09); I=!on?[0,0,0]:S.til==='fase'?[S.Ls*0.866,S.Ls*0.866,0]:[0,0,0].map(function(){ return Id+(S.Ls-Id)*g; }); S.I=I;
+  if(ms6.stav) ms6.stav.color.set('#d9dde0').lerp(msB,!on||!drejefelt?0:S.til==='fase'?Math.abs(S.A):Math.min(1,sl*1.4)); if(ms6.fm) ms6.fm.opacity=0.92*Math.abs(S.A);
+  stTegn(on); }
+var msB=new THREE.Color('#FF8A1E');
+/* skiltet på modellen, målerne og teksten i panelet. Kun det, der er ændret, skrives */
+function stTegn(on){ var S=ST6, e=S.el, Id=KP6.a[KP6.v], v=GR.vejr[KP6.v][0], fart=S.til==='fra'||S.til==='fase'?0:Math.round(S.n*150)*10; if(!e) return; if(S.til==='start'&&fart>1490) fart=1490; if(fart<0) fart=0;
+  var tal=S.I.map(Math.round).join('|')+'|'+fart; if(tal!==S.tal){ S.tal=tal; e.querySelectorAll('.str').forEach(function(r,i){ var q=S.I[i]; r.lastChild.textContent=Math.round(q)+' A'; var b=r.querySelector('i'); b.style.width=Math.min(100,q/S.Ls*100).toFixed(1)+'%'; b.classList.toggle('hoj',q>S.Ld); }); e.querySelector('.stf b').textContent=drTi(fart)+' omdr./min'; }
+  var tr=S.til==='start'?(!on?'s0':S.n<0.85?'s1':'s2'):S.til==='fase'?(on?'f1':'s0'):S.til, n=tr+KP6.v; if(n===S.skilt) return; S.skilt=n; var g=pvTal(S.Ls/Id,1);
+  var M={drift:['Motoren set fra enden, vist langsomt','I virkeligheden drejer feltet 1500 omdr./min ved 50 Hz.','<b>Ved '+v+' °C ude og fuld last trækker motoren '+Math.round(Id)+' A i hver fase.</b> Jo tungere den er belastet, jo længere er rotoren bagefter feltet.'],
+    s0:['Motoren står stille','Der er ingen strøm i spolerne.','<b>Hold øje med de tre målere.</b>'],
+    s1:['Feltet drejer straks. Rotoren er bagefter','Feltet laver strøm i burets stave, og det trækker rotoren i gang.','<b>Startstrømmen er 329 A.</b> Det er '+g+' gange så meget som i drift.'],
+    s2:['Rotoren er næsten oppe i fart','Nu får magneterne fat i feltet.','<b>Strømmen falder,</b> fordi rotoren næsten følger med feltet.'],
+    takt:['I takt: 1500 omdr./min','Magneterne holder rotoren fast til feltet. Der er næsten ingen strøm i buret.','<b>Startet. Strømmen faldt fra 329 til '+Math.round(Id)+' A.</b> Bitzer tillader højst 6 starter i timen og vil have mindst 5 minutters drift hver gang.'],
+    f1:['Fase L3 mangler: rotoren kan ikke starte','Feltet skifter frem og tilbage i stedet for at dreje rundt. Motoren brummer.','<b>L3 viser 0 A, og de to andre viser 285 A.</b> Mål derfor altid strømmen i alle tre faser.'],
+    fra:['Motorværnet har slået fra','Find den manglende fase, før du starter igen.','<b>Værnet skal reagere hurtigt.</b> I drift er Bitzers grænse 124 A i højst 2 sekunder. Flere låste starter efter hinanden skader rotorens magneter.']}[tr];
+  if(ms6.boks){ ms6.boks.innerHTML='<b>'+M[0]+'</b><span>'+M[1]+'</span>'; ms6.boks.classList.toggle('fra',tr==='f1'||tr==='fra'); }
+  var p=e.querySelector('.stt'); p.innerHTML=M[2]; p.classList.toggle('adv',tr==='f1'||tr==='fra'); e.querySelector('#stVj').hidden=S.til!=='drift';
+  [['stStart',S.til==='start'||S.til==='takt'],['stFase',S.til==='fase'||S.til==='fra'],['stNorm',S.til==='drift']].forEach(function(q){ e.querySelector('#'+q[0]).setAttribute('aria-pressed',String(q[1])); });
+  e.querySelectorAll('#stVj button').forEach(function(b,i){ b.setAttribute('aria-pressed',String(i===KP6.v)); }); }
+function stVaelg(til){ if(!ms6.paa) ms6Vis(); if(!ms6.paa) return; if(!drejefelt) document.getElementById('feltBtn').click(); if(!spiller) document.getElementById('play').click(); stSaet(til); }
+function stPanel(paa){ var e=ST6.el; if(!e){ if(!paa) return; e=ST6.el=document.createElement('div'); e.id='st6'; var s=document.createElement('style'), mx=ST6.Ld/ST6.Ls*100;
+    s.textContent='#st6{margin-top:14px}#st6 .egh{margin-bottom:6px}.str{display:grid;grid-template-columns:28px 1fr 58px;gap:8px;align-items:center;min-height:28px;font-size:14px}.str>b,.stf b{text-align:right;font-variant-numeric:tabular-nums}.stb{position:relative;height:16px;border-radius:4px;background:#e3e9ee;overflow:hidden}.stb i{display:block;height:100%;background:var(--ui-accent)}.stb i.hoj{background:#E58A00}.stb u{position:absolute;top:0;bottom:0;left:'+mx.toFixed(1)+'%;width:2px;background:#14202B}'+
+      '.stg{margin:2px 0 0 36px;font-size:12.5px;color:var(--ui-muted)}.stg i{display:inline-block;width:2px;height:12px;background:#14202B;margin-right:6px;vertical-align:-2px}.stf{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--ui-rule);margin-top:8px;padding-top:8px;font-size:14px}#st6 .stt{margin:12px 0 0;font-size:14px;line-height:1.45;padding:6px 10px;border-left:4px solid #2E8B57;background:#f4f7fa;border-radius:0 6px 6px 0;min-height:4.4em}#st6 .stt.adv{border-color:#C0392B}#stVj{margin-top:12px}#stVj[hidden]{display:none}#stVj .efl{display:block;margin-bottom:6px}#stVj .rk{display:flex;gap:6px;margin-top:0}#stVj button{flex:1 1 0;min-width:0;padding-left:2px;padding-right:2px;white-space:nowrap}'; document.head.appendChild(s);
+    e.innerHTML='<p class="egh">Prøv motoren</p><div class="rk" style="margin-top:0"><button type="button" id="stStart">▶ Start</button><button type="button" id="stFase">En fase mangler</button><button type="button" id="stNorm">Normal drift</button></div><p class="egh" style="margin-top:12px">Strøm i de tre faser</p>'+['L1','L2','L3'].map(function(n){ return '<div class="str"><span>'+n+'</span><div class="stb"><i></i><u></u></div><b></b></div>'; }).join('')+'<p class="stg"><i></i>Højst 99,5 A i drift</p><div class="stf"><span>Rotorens fart</span><b></b></div><p class="stt" role="status"></p>'+
+      '<div id="stVj" role="group" aria-labelledby="stVl"><span class="efl" id="stVl">Belast motoren. Vælg vejret ude:</span><div class="rk">'+GR.vejr.map(function(q,i){ return '<button type="button" data-i="'+i+'">'+q[0]+' °C</button>'; }).join('')+'</div></div>';
+    var v=document.getElementById('motorVej'); v.parentNode.insertBefore(e,v); e.addEventListener('click',function(ev){ var b=ev.target.closest('button'); if(!b) return; if(b.dataset.i){ KP6.v=+b.dataset.i; KP6.n=''; if(!ms6.paa) stVaelg('drift'); return; } stVaelg({stStart:'start',stFase:'fase',stNorm:'drift'}[b.id]); }); }
+  e.hidden=!paa; ST6.skilt=''; ST6.tal=''; if(paa){ stSaet('drift'); ST6.I=[1,1,1].map(function(){ return KP6.a[KP6.v]; }); stTegn(true); } }
 /* ── 6CTEU-50LK: sugegassens vej gennem motoren ──
    Skråt snit gennem akslen, 50° fra lodret: her ligger de kanaler mellem stator og hus, som gassen løber i (husets indre form er skønnet).
    Farven følger temperaturerne i visKoel(): de er eksempler. Fælles hjælpere til de nummererede visninger ligger øverst */
@@ -3053,7 +3096,7 @@ function animer(dt){
   if(gas&&gas.vols&&spiller){ gas.vols.forEach(function(v){ v.tx.offset.y-=dt*0.18*fartFaktor(); v.tx.offset.x+=dt*0.04; }); }
   if(gas&&gas.baand&&gas.baand.visible){ gas.baand.children.forEach(function(m){ var u=m.userData, af=u.tryk&&anim.bankAf&&anim.bankAf[u.bank];
     if(spiller&&!af) u.tx.offset.x-=dt*u.fart*fartFaktor(); m.material.opacity=(af?0.15:(rontgen?0.9:0.7)); }); }
-  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100);
+  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100)*(ms6.paa?ST6.n*ST6.k:1);
   var g=komp.userData.geo, e=+document.getElementById('spr').value/100;
   var cS=new THREE.Color(g.f.sug), cT=new THREE.Color(g.f.tryk);
   if(anim.krum) anim.krum.rotation.x=theta;
@@ -3102,7 +3145,7 @@ function animer(dt){
     anim.spoler.forEach(function(sp){ sp.m.emissiveIntensity=0.9*Math.max(0,Math.cos(2*(fv-sp.vinkel))); });   /* 4 poler: feltet står to steder ad gangen */
     if(anim.pil){ anim.pil.visible=true; anim.pil.rotation.x=fv; } }
   else if(anim.spoler){ if(!koelVis) anim.spoler.forEach(function(sp){ sp.m.emissiveIntensity=0; }); if(anim.pil) anim.pil.visible=false; }
-  ms6Frame(); ko6Frame(dt); ga6Frame(dt); sk6Frame(dt);
+  ms6Frame(dt); ko6Frame(dt); ga6Frame(dt); sk6Frame(dt);
   klemT+=(klemMaal-klemT)*Math.min(1,dt*5);
   if(klem){ klem.hinge.rotation.x=-klemT*1.95; klemLbl.forEach(function(l){ l.el.hidden=klemT<0.6; }); }
   opdGas(spiller?dt:0);
