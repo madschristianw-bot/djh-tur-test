@@ -74,7 +74,7 @@ function cr6Panel(paa){ var b=document.getElementById('criiVej');
   b.hidden=!paa; document.getElementById('criiNote').hidden=!paa; }
 /* mærkerne hører til en bank og sættes på, når modellen er bygget */
 function cr6Byg(){ cr6Knap(0); if(cr6.boks) cr6.boks.remove(); cr6.boks=null; cr6.lbl.forEach(function(l){ l.el.remove(); }); cr6.lbl=[]; cr6.paa=false; cr6.til=null; var S=!!(anim.crii&&anim.crii[0]&&anim.crii[0].pt); cr6Panel(S); if(!S) return;
-  Object.keys(anim.crii).forEach(function(b){ var c=anim.crii[b], q=CR6; [[q.fl+0.040,q.z,0.088,0.026],[0.0020,q.z+0.007,0.0100,0.084],[-0.0130,-0.0280,0.0180,-0.074],[q.py,0.0240,0.0360,0.010],[-0.0240,0.0460,-0.0230,0.084]].forEach(function(p,i){ var o=new THREE.Object3D(), o2=new THREE.Object3D(); o2.position.set(0,p[0],p[1]); o.position.set(0,p[2],p[3]); c.top.add(o); c.top.add(o2);
+  Object.keys(anim.crii).forEach(function(b){ var c=anim.crii[b], q=CR6; [[q.fl+0.040,q.z,0.088,0.026],[0.0020,q.z+0.007,0.0100,0.084],[-0.0130,-0.0280,0.0180,-0.060],[q.py,0.0240,0.0360,0.010],[-0.0240,0.0460,-0.0230,0.084]].forEach(function(p,i){ var o=new THREE.Object3D(), o2=new THREE.Object3D(); o2.position.set(0,p[0],p[1]); o.position.set(0,p[2],p[3]); c.top.add(o); c.top.add(o2);
       var e=document.createElement('div'); e.className='lbl ol6 cr6'; e.innerHTML='<u></u><i>'+(i+1)+'</i><span>'+CRDELE[i][0]+'</span>'; e.hidden=true; host.appendChild(e); cr6.lbl.push({el:e,o:o,o2:o2,nr:c.nr}); }); });
   var e=document.createElement('div'); e.className='cr6til'; e.hidden=true; e.setAttribute('role','status'); host.appendChild(e); cr6.boks=e; }
 /* mærkerne står uden for topstykket med en streg ind til delen */

@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'kap6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -315,7 +315,8 @@ S6 += [
  ("    hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'", "    if(!c6) hulrum(top,new THREE.BoxGeometry(tw,th,kd),new THREE.BoxGeometry(tw,th,kd),['#c9ced2'"),
  ("if(cr && cr.banker.indexOf(bi)>=0){", "if(c6){ anim.crii=anim.crii||{}; crii6(bi,top,cr,c6S); }\n    else if(cr && cr.banker.indexOf(bi)>=0){"),
  ("c.spm.emissiveIntensity=a?0.95:0;", "if(c.pt) return; c.spm.emissiveIntensity=a?0.95:0;"),
- ("  if(st){ function tilst(d){", "  opdCrii6(dt);\n  if(st){ function tilst(d){"),
+ ("  if(st){ function tilst(d){", "  opdCrii6(dt);\n  if(st&&anim.crii[0]&&anim.crii[0].pt){ kpVis(st,C,d1,d2,P,criiTid,3-Object.keys(anim.bankAf).filter(function(b){ return anim.bankAf[b]; }).length); return; }\n  if(st){ function tilst(d){"),
+ ("  var C=Math.max(cr.min,kapacitet), d1=0,", "  var C=Math.max(cr.min,kapacitet); if(C>=66&&C<66.67) C=66.67;       /* trinnet «66 %»: én bank er koblet helt fra */\n  var d1=0,"),
  ("document.getElementById('criiBtn').onclick=function(){", "document.getElementById('criiBtn').onclick=function(){ if(cr6Vis(typeof laer!=='undefined'&&laer.mode==='fejl'?1:2)) return;"),
  ("styrestempel:['CRII-styrestempel','Stempel i skillevæggen under magnetspolen. Ved fuld last dækker det bypassportene. Når spolen får strøm, løfter det sig, og portene mellem trykkammer og sugekammer åbnes – banken arbejder så i tomgang.'],", "styrestempel:['CRII-styrestempel','Stemplet sidder under magnetspolen og hviler på et hult sæde. Ved fuld last holder det lukket. Når spolen får strøm, løfter det sig, og gassen løber fra trykkammeret ned gennem sædet til sugekammeret. Så arbejder banken i tomgang (KT-101-3). Målene er skønnet.'],"),
  ("O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; });", "O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; }); opdPumpe6(dt,flow,ff); ol6Frame();"),
@@ -345,7 +346,18 @@ LAERER = [
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
  ("De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave.", "De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver»."),
  ("<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td>", "<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td>"),
- ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Bitzers grænser og vejret ude</h2>
+ ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Kapacitet: hvad koster det at skrue ned?</h2>
+<p>På 6CTEU-50LK viser «Gassen» → «Kapacitet» de tre cylinderbanker over tid. CRII kobler én eller to af dem fra. Tryk på linjen «Effekt … % · trykgas … °C»: Så kan eleven sammenligne med fuld last og vælge vejret ude.</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=crii">Åbn «Kapacitet»</a>
+</div>
+<ul>
+  <li><b>Prøv:</b> Vælg 100, 66 og 33 %, og skriv kølemiddel, effekt, strøm og trykgastemperatur ned. Ved 33 % og 30 °C ude flytter kompressoren 32 % af kølemidlet, men bruger 41 % af effekten og 55 % af strømmen.</li>
+  <li><b>Spørg eleverne:</b> Hvorfor bruger den mere end en tredjedel af effekten? (Motoren trækker stadig alle seks stempler, og gassen pumpes rundt.) Hvorfor bliver trykgassen varmere? Hvad sker der ved 33 % på en dag med 40 °C? (144 °C: IQ-modulet advarer ved 140 °C.)</li>
+  <li><b>Kilder:</b> Styringen er fra BITZER KT-102-1. Tallene er fra Bitzers software (foreløbige og omtrentlige) ved 26,5 bar(a) sugegas og 10 K overhedning. Trykket ved hver udetemperatur er beregnet med anlæggets model.</li>
+</ul>
+
+<h2>Bitzers grænser og vejret ude</h2>
 <p>På 6CTEU-50LK kan eleven skrue på trykkene under «Gassen» eller vælge, hvor varmt det er ude. Vælg «Bitzers grænser» på kurvekortet for at se, om kompressoren må køre der. Punktet kan trækkes rundt i diagrammet.</p>
 <div class="kort">
   <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=gas">Åbn «Gassen»</a>

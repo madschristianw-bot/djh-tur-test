@@ -15,7 +15,7 @@ Tag dem skarpt og lige på. Det er de fotos, der løfter 3D-modellen mest.
 - [ ] **A4 Klemkassen med låget af.** Kun hvis kassen alligevel er åben, og strømmen er afbrudt og låst. Vi mangler modulets plads, klemmerne, jordklemmerne og hvilke huller kablerne går ind i.
 - [ ] **A5 Olieregulatoren ved skueglasset**, også med mærkningen. Vi har tegnet en DEKA COM2-230.
 - [ ] **A6 Oliepumpens dæksel** for enden af kompressoren. Sidder der en differenstrykvagt (Delta-P II), og hvad står der på den?
-- [ ] **A7 Frekvensomformeren til E-111:** mærkeplade og display. Hvilke Hz kører den mellem?
+- [ ] **A7 Styringen af E-111:** Rørdiagrammet viser CRII på MT-kompressorerne og kun frekvensomformer på LT-kompressoren. Passer det? Får IQ-modulet sit signal som 0–10 V eller over Modbus? Hvad er den laveste kapacitet, der er indstillet?
 
 ## B. Hvis en 6-cylindret bliver åbnet
 
