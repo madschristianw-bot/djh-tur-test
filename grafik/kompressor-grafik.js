@@ -45,9 +45,12 @@ var stoej=(function(){ var N=256, H=new Float32Array(N*N), fr=1234567; function 
   for(var y=0;y<N;y++) for(var x=0;x<N;x++){ var i=(y*N+x)*4; d[i]=k((h(x+1,y)-h(x-1,y))*1.1); d[i+1]=k((h(x,y+1)-h(x,y-1))*1.1); d[i+2]=k(h(x,y)*0.5); d[i+3]=255; }
   var t=new THREE.DataTexture(d,N,N,THREE.RGBAFormat); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.magFilter=THREE.LinearFilter; t.minFilter=THREE.LinearMipmapLinearFilter; t.generateMipmaps=true; t.anisotropy=Math.min(8,R.capabilities.getMaxAnisotropy()); t.needsUpdate=true; return t; })();
 
-var FAELLES='uniform sampler2D gStoej; uniform float gTid; uniform mat3 normalMatrix; varying vec3 vGP; varying vec3 vGN; varying float vGX;\n'+
+/* bagt lys (lib/lys6.js): x = skygge fra delen selv, y = skygge fra nabodelene. y slås fra, når delene er flyttet. Dele uden bagt lys får 0 */
+var lysU={value:new THREE.Vector2(1,1)};
+var FAELLES='varying vec2 vLys; uniform vec2 gLys; uniform sampler2D gStoej; uniform float gTid; uniform mat3 normalMatrix; varying vec3 vGP; varying vec3 vGN; varying float vGX;\n'+
  'vec4 gTri(float s,vec3 w){ vec3 p=vGP*s; vec3 a=texture2D(gStoej,p.zy).xyz*2.0-1.0, b=texture2D(gStoej,p.xz+0.37).xyz*2.0-1.0, c=texture2D(gStoej,p.xy+0.71).xyz*2.0-1.0;\n'+
  '  return vec4(vec3(0.0,a.y,a.x)*w.x+vec3(b.x,0.0,b.y)*w.y+vec3(c.x,c.y,0.0)*w.z, a.z*w.x+b.z*w.y+c.z*w.z); }\n'+
+ 'float gLysF(float x,float a){ return max(x,((x*(2.0404*a-0.3324)+(0.6417-4.7951*a))*x+(2.7552*a+0.6903))*x); }\n'+
  'float gLinje(float x){ return texture2D(gStoej,vec2(x,0.137)).x*2.0-1.0; }\n'+
  'vec3 gBuk(vec3 n,vec3 g){ vec3 v=normalMatrix*g; return normalize(n-(v-dot(v,n)*n)); }\n';
 /* g = hældning (delens koordinater), rA = tillæg til ruhed, cG = hældning i klarlakken, fF = farvefaktor */
@@ -70,12 +73,13 @@ var SLAGS={
          ' g=vec3(d.x,0.0,d.y)*0.026*o; cG=g;'
 };
 function tilfoej(m,slags){ var kode=SLAGS[slags];
-  m.onBeforeCompile=function(sh){ sh.uniforms.gStoej={value:stoej}; sh.uniforms.gTid=tid;
-    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP; varying vec3 vGN; varying float vGX;').replace('#include <begin_vertex>','#include <begin_vertex>\nvGP=position; vGN=normal; vGX=(modelMatrix*vec4(position,1.0)).x;');
+  m.onBeforeCompile=function(sh){ sh.uniforms.gStoej={value:stoej}; sh.uniforms.gTid=tid; sh.uniforms.gLys=lysU;
+    sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP; varying vec3 vGN; varying float vGX; attribute vec2 lys; varying vec2 vLys;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLys=lys; vGP=position; vGN=normal; vGX=(modelMatrix*vec4(position,1.0)).x;');
     sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FAELLES)
       .replace('#include <map_fragment>','#include <map_fragment>\nvec3 g=vec3(0.0), cG=vec3(0.0); float rA=0.0, fF=1.0; { vec3 gW=pow(abs(vGN),vec3(4.0)); gW/=max(gW.x+gW.y+gW.z,1e-4); '+kode+' }\ndiffuseColor.rgb*=fF;')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+rA,0.04,1.0);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=gBuk(normal,g);')
+      .replace('#include <aomap_fragment>','#include <aomap_fragment>\n{ float lo=1.0-clamp(dot(vLys,gLys),0.0,0.94), li=mix(1.0,lo,0.6); vec3 dc=material.diffuseColor; reflectedLight.indirectDiffuse*=vec3(gLysF(lo,dc.r),gLysF(lo,dc.g),gLysF(lo,dc.b)); reflectedLight.indirectSpecular*=lo; reflectedLight.directDiffuse*=li; reflectedLight.directSpecular*=li;\n#ifdef USE_CLEARCOAT\nclearcoatSpecular*=lo;\n#endif\n}')
       .replace('#include <clearcoat_normal_fragment_maps>','#include <clearcoat_normal_fragment_maps>\n#ifdef USE_CLEARCOAT\nclearcoatNormal=gBuk(clearcoatNormal,cG);\n#endif'); };
   m.customProgramCacheKey=function(){ return 'djh-'+slags; }; }
 
@@ -310,6 +314,7 @@ function ramme(){ var k=D.komp(), er=!!k&&!!k.userData.T&&k.userData.T.cyl===6, 
   var vis=!termo&&!trykket('rontBtn'); ekstra.forEach(function(m){ m.visible=vis; }); if(vis&&oliesnit) oliesnit();
   if(snit){ gasPlan.normal.copy(snit.normal); gasPlan.constant=snit.constant+0.008; }
   var loeftet=erLoeftet(); gasLoft.constant=loeftet?k.position.y+k.userData.geo.ay+k.userData.geo.vpl+0.008:9; kortKanal(loeftet);
+  var hj=+document.getElementById('spr').value===0&&k.userData.spr.hoveder.every(function(h){ return h.g.visible&&h.g.position.lengthSq()<1e-6; })?1:0; lysU.value.y+=(hj-lysU.value.y)*0.2;
   if(foring) foring.visible=!(snit.constant<4&&snit.normal.z<-0.999);   /* de gennemsigtige foringer ligner spøgelsesskiver, når de er skåret over */
   var th=D.theta(); if(thF!==null) tid.value+=Math.max(-0.5,Math.min(0.5,th-thF))*0.35; thF=th; skyggeStyring(th);
   /* langsom maskine (under ca. 30 billeder i sekundet): 1) opløsning 1,5  2) kontaktskygger fra  3) opløsning 1,25 */
@@ -318,5 +323,5 @@ function ramme(){ var k=D.komp(), er=!!k&&!!k.userData.T&&k.userData.T.cyl===6, 
   return GL2&&!fejl&&!termo&&nedskaler<2; }
 R.render=function(sc,c){ if(sc!==S||c!==cam||ude) return tegn.call(R,sc,c);
   ude=true; try{ if(ramme()){ try{ if(!P) P=lavPost(); medPost(); }catch(e){ fejl=true; R.setRenderTarget(null); console.warn('Kontaktskygger slået fra:',e); tegn.call(R,S,cam); } } else tegn.call(R,S,cam); } finally{ ude=false; } };
-D.grafik={stempler:stempler,status:function(){ return {aktiv:aktiv,post:!!P&&!fejl&&nedskaler<2,nedskaler:nedskaler,materialer:behandlet.length}; }};
+D.grafik={stempler:stempler,lys:lysU,status:function(){ return {aktiv:aktiv,post:!!P&&!fejl&&nedskaler<2,nedskaler:nedskaler,materialer:behandlet.length}; }};
 })();

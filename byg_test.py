@@ -142,7 +142,7 @@ def main():
     gfx, k3 = HER / 'grafik' / 'kompressor-grafik.js', d3 / 'kompressor-3d.html'
     if gfx.exists() and k3.exists():
         (d3 / 'lib').mkdir(exist_ok=True)
-        shutil.copy2(gfx, d3 / 'lib' / gfx.name); shutil.copy2(HER / 'grafik' / 'gods6.js', d3 / 'lib' / 'gods6.js')     # støbegodset (bygges med grafik/gods6.py)
+        shutil.copy2(gfx, d3 / 'lib' / gfx.name); shutil.copy2(HER / 'grafik' / 'gods6.js', d3 / 'lib' / 'gods6.js'); shutil.copy2(HER / 'grafik' / 'lys6.js', d3 / 'lib' / 'lys6.js')     # støbegodset og dets bagte lys (bygges med grafik/gods6.py og lys6.py)
         import importlib.util
         sp = importlib.util.spec_from_file_location('ret_model', HER / 'grafik' / 'ret_model.py'); rm = importlib.util.module_from_spec(sp); sp.loader.exec_module(rm)
         rm.ret(k3)                                     # faglige rettelser inde i animationen

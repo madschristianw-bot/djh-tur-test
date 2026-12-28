@@ -24,7 +24,7 @@ function drByg(){ if(document.getElementById('drRk')) return; var r=document.cre
   document.head.appendChild(st); r.id='drRk'; r.className='ctrl';
   r.innerHTML='<div class="egh drh"><span>Skru på trykkene</span><button type="button" class="emere" id="drNul">Tilbage til normal</button></div><label for="drS"><span>Sugegas</span><b></b></label><input id="drS" type="range" min="20" max="35" step="0.5"><label for="drT"><span>Trykgas</span><b></b></label><input id="drT" type="range" min="40" max="106" step="0.5"><p id="drSt" class="drst"></p>';
   t.id='drTal'; t.innerHTML='<table><caption>Hele kompressoren ved fuld last og uden fejl</caption><thead><tr><th></th><th scope="col">Nu</th><th scope="col">Normal</th></tr></thead><tbody>'+['Trykgastemperatur','Kølemiddel','Optaget effekt'].map(function(n){ return '<tr><th scope="row">'+n+'</th><td></td><td></td></tr>'; }).join('')+'</tbody></table><div id="drTx"></div>';
-  f.parentNode.insertBefore(r,f); x.parentNode.insertBefore(t,x.nextSibling);
+  f.parentNode.insertBefore(r,f); grVejrByg(); x.parentNode.insertBefore(t,x.nextSibling);
   document.getElementById('drNul').addEventListener('click',function(){ if(ga6.paa){ drSaet(DR.N[0],DR.N[1]); document.getElementById('drS').focus({preventScroll:true}); } });
   ['drS','drT'].forEach(function(id){ document.getElementById(id).addEventListener('input',function(){ if(ga6.paa) drSaet(+document.getElementById('drS').value,+document.getElementById('drT').value); }); }); }
 function drTi(v){ return String(Math.round(v)).replace(/(\d)(?=\d{3}$)/,'$1.'); }
@@ -38,7 +38,7 @@ function drVis(){ var a=drTal([DR.ps,DR.pd]), b=drTal(DR.N), z=drZone(DR.ps,DR.p
   var c=document.querySelectorAll('#drTal td'); [[ca+T+' °C',Math.round(b.T)+' °C'],[ca+drTi(a.m)+' kg/h',drTi(b.m)+' kg/h'],[ca+pvTal(a.P,1)+' kW',pvTal(b.P,1)+' kW']].forEach(function(q,j){ c[2*j].textContent=q[0]; c[2*j+1].textContent=q[1]; });
   var t=''; if(DR.ps<DR.N[0]) t+='<p class="kobtekst"><b>Lavere sugetryk:</b> Gassen er tyndere, så hvert slag flytter mindre kølemiddel. Den skal presses mere sammen, så trykgassen bliver varmere.</p>'; if(DR.ps>DR.N[0]) t+='<p class="kobtekst"><b>Højere sugetryk:</b> Gassen er tættere, så hvert slag flytter mere kølemiddel. Den skal presses mindre sammen, så trykgassen bliver mindre varm.</p>';
   if(DR.pd>DR.N[1]) t+='<p class="kobtekst"><b>Højere tryk på trykgassen:</b> Stemplet skal presse hårdere, så kompressoren bruger mere strøm, og trykgassen bliver varmere. Der bliver mere restgas i cylinderen, så der er mindre plads til ny gas.</p>'; if(DR.pd<DR.N[1]) t+='<p class="kobtekst"><b>Lavere tryk på trykgassen:</b> Stemplet skal presse mindre, så kompressoren bruger mindre strøm, og trykgassen bliver mindre varm.</p>';
-  document.getElementById('drTx').innerHTML=t||'<p class="kobtekst">Træk i skyderne, og se, hvad der sker med kurven og tallene.</p>'; drKnap(); drMaerke(); }
+  document.getElementById('drTx').innerHTML=t||'<p class="kobtekst">Træk i skyderne, eller vælg vejret, og se, hvad der sker med kurven og tallene.</p>'; drKnap(); drMaerke(); grTegn(); }
 /* «Normal drift» er valgt, når der hverken er en fejl eller flyttede tryk */
 function drKnap(){ document.getElementById('drNul').hidden=!drFlyt(); var n=document.querySelector('#pvFejlRk button[data-f=""]'); if(n) n.setAttribute('aria-pressed',String(!PV.fejl&&!drFlyt())); }
 /* trykgastemperaturen står på trykkammeret, men kun når banken arbejder uden fejl, for det er den, Bitzers tal gælder for */

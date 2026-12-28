@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -149,7 +149,7 @@ S6 = [
  ("6CTEU har oliepumpe (usikkert, se ETAPE1_STATUS)", "6CTEU har oliepumpe: måltegningen i KP-130-11 viser olietryk + (11) og − (12) på pumpedækslet"),
 ]
 S6 += [
- ('<script src="lib/OrbitControls-3e8b32db.js" data-vendor="OrbitControls.js"></script>', '<script src="lib/OrbitControls-3e8b32db.js" data-vendor="OrbitControls.js"></script>\n<script src="lib/gods6.js"></script>'),
+ ('<script src="lib/OrbitControls-3e8b32db.js" data-vendor="OrbitControls.js"></script>', '<script src="lib/OrbitControls-3e8b32db.js" data-vendor="OrbitControls.js"></script>\n<script src="lib/gods6.js"></script>\n<script src="lib/lys6.js"></script>'),
  ("  var sug=gas.veje[2*b].slice(); sug.push(", "  var sug=gas.veje[2*b].slice(); if(komp.userData.T.cyl===6) [7,6,5].forEach(function(q){ var w=sug.length-q; sug[w]=sug[w].clone(); sug[w].y=d.ay+d.Rk*0.448; });   /* luftspalten mellem rotor og stator */\n  sug.push("),
  # «Følg pakken»: stationerne følger de rigtige steder (alle typer); på 6CTEU går pakken gennem den lodrette bank og ud i trykkammeret
  ("  pakke.stS=[cs[3],cs[6],cs[10],cs[cs.length-1]];              /* SL, motoren, krumtaphuset, sugekammeret */", "  var nS=cs.length; pakke.stS=[0,cs[nS-8],(cs[nS-5]+cs[nS-4])/2,cs[nS-1]];   /* SL, motorens ende, inde i krumtaphuset, sugekammeret – talt bagfra, for rørets antal punkter skifter */"),
@@ -345,7 +345,18 @@ LAERER = [
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
  ("De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave.", "De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver»."),
  ("<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td>", "<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td>"),
- ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Skift af ventilpladen – trin for trin</h2>
+ ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Bitzers grænser og vejret ude</h2>
+<p>På 6CTEU-50LK kan eleven skrue på trykkene under «Gassen» eller vælge, hvor varmt det er ude. Vælg «Bitzers grænser» på kurvekortet for at se, om kompressoren må køre der. Punktet kan trækkes rundt i diagrammet.</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=gas">Åbn «Gassen»</a>
+</div>
+<ul>
+  <li><b>Prøv:</b> Vælg 10, 20, 30, 35 og 40 °C, og skriv trykgassens tryk og temperatur ned hver gang. Ved 40 °C er der kun 0,7 bar op til grænsen.</li>
+  <li><b>Spørg eleverne:</b> Hvorfor stiger trykket, når det er varmt ude? Hvorfor falder grænsen, når sugetrykket er lavt? (Trykgassen bliver for varm: Grænsen følger næsten linjen for 140 °C.) Hvad bør man tjekke på gaskøleren før en varm dag?</li>
+  <li><b>Kilder:</b> Grænserne er fra BITZER KP-130-11, og temperaturerne er fra Bitzers software ved 10 K overhedning (foreløbige data). Trykket ved hver udetemperatur er beregnet med anlæggets model i rørdiagrammet, så det er et eksempel.</li>
+</ul>
+
+<h2>Skift af ventilpladen – trin for trin</h2>
 <p>På 6CTEU-50LK viser modellen hele arbejdet i 12 trin: kølemidlet pumpes ned til receiveren, strømmen låses, trykket tages af, topstykket og pladen løftes af, og det hele samles, spændes og prøves igen. Eleven kommer dertil fra facit på «Utæt trykventil» eller fra «Opgaver» → «Skift ventilplade».</p>
 <div class="kort">
   <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;skift=1">Åbn skift af ventilpladen</a>

@@ -16,7 +16,7 @@ function gods6(navn){ if(gods6C[navn]) return gods6C[navn]; var D=GODS6[navn], n
   function b(t,T){ var q=atob(t), u=new Uint8Array(q.length); for(var i=0;i<q.length;i++) u[i]=q.charCodeAt(i); return new T(u.buffer); }
   var p=b(D.p,Int16Array), P=new Float32Array(n*3), U=new Float32Array(n*2), ix=b(D.i,D.b===4?Uint32Array:Uint16Array), i;
   for(i=0;i<n;i++){ P[i*3]=p[i*3]*D.s+D.o[0]-0.376*(/^(hoved|plejl|stempel)$/.test(navn)?0:1); P[i*3+1]=p[i*3+1]*D.s+D.o[1]; P[i*3+2]=p[i*3+2]*D.s+D.o[2]; U[i*2]=(P[i*3]+P[i*3+1]*0.7)*4; U[i*2+1]=(P[i*3+2]+P[i*3+1]*0.7)*4; }
-  var A={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(b(D.d,Int8Array),3,true),uv:new THREE.BufferAttribute(U,2)};
+  var A={position:new THREE.BufferAttribute(P,3),normal:new THREE.BufferAttribute(b(D.d,Int8Array),3,true),uv:new THREE.BufferAttribute(U,2)}, l=window.LYS6&&LYS6[navn]?b(LYS6[navn],Uint8Array):null; if(l&&l.length===2*n) A.lys=new THREE.BufferAttribute(l,2,true);      /* bagt lys fra lib/lys6.js (grafik/lys6.py) */
   function g(I){ var q=new THREE.BufferGeometry(); Object.keys(A).forEach(function(k){ q.setAttribute(k,A[k]); }); q.setIndex(new THREE.BufferAttribute(I,1)); return q; }
   var o=0, L=D.g.map(function(m){ var q=g(ix.slice(o,o+m)); o+=m; return q; });
   return gods6C[navn]={alle:g(ix),vis:L}; }
