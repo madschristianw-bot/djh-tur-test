@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'kap6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -252,6 +252,13 @@ S6 += [
  ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
  ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg(); ko6Byg(); ga6Byg();"),
  ("  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100);", "  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100)*(ms6.paa?ST6.n*ST6.k:1);"),
+ ("  var maal=koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);", "  var maal=KO.paa?koTal(KO.oh,KO.v).T:koelFejl==='hoj'?hojMaal():(koelFejl==='lav'?lavMaal():koel.tdl);"),
+ ("Math.min(1,dt*(koelFejl==='hoj'?0.12:0.6)); }", "Math.min(1,dt*(KO.paa?0.9:koelFejl==='hoj'?0.12:0.6)); }"),
+ ("Bitzers data gælder ved 10 K overhedning ved SL.';", "Bitzers data gælder ved 10 K overhedning ved SL.'; koVis(el,tx);"),
+ ("document.getElementById('koelLavBtn').onclick=function(){ ", "document.getElementById('koelLavBtn').onclick=function(){ if(koSaet(2,KO.v)) return; "),
+ ("document.getElementById('koelHojBtn').onclick=function(){ ", "document.getElementById('koelHojBtn').onclick=function(){ if(koSaet(30,4)) return; "),
+ ("document.getElementById('koelNormBtn').onclick=function(){ koelFejl='';", "document.getElementById('koelNormBtn').onclick=function(){ koNul(); koelFejl='';"),
+ ("  olieFejl=false; olieStop=false; olieAlarm=0;", "  koNul(); olieFejl=false; olieStop=false; olieAlarm=0;"),
  ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  ms6Frame(dt); ko6Frame(dt); ga6Frame(dt);\n  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);"),
  ("document.getElementById('feltBtn').onclick=function(){ ", "document.getElementById('feltBtn').onclick=function(){ if(!drejefelt&&!ms6.paa&&ms6Vis()) return; "),
  ("document.getElementById('motorBtn').onclick=function(){", "document.getElementById('motorBtn').onclick=function(){ if(ms6Vis()) return;"),
@@ -285,7 +292,7 @@ S6 += [
  # fejlen «For høj overhedning» på MT: 30 K giver kun ca. 130 °C ved 80,5 bar(a). Den når 150 °C på en varm dag: 24,9/100 bar(a), 30 K → BITZER Software 155,1 °C (6CTEU-50LK) og 153,8 °C (4CTEU-30LK)
  ("/* trykgastemperatur ved fejl: MT (trykforhold ca. 3) når stopgrænsen 150 °C ved høj overhedning.", "/* trykgastemperatur ved fejl: MT når stopgrænsen 150 °C ved 30 K overhedning på en varm dag: 24,9/100 bar(a) giver 155 °C (BITZER Software v7.2.1.6)."),
  ("function hojMaal(){ return koel.fn==='MT'?156:", "function hojMaal(){ return koel.fn==='MT'?155:"),
- ("function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */", "function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */\nvar HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */\nfunction hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj')); }\nfunction koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }"),
+ ("function koelOH(){ return koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */", "function koelOH(){ return KO.paa?KO.oh:koelFejl==='lav'?2:(koelFejl==='hoj'?30:10); }      /* overhedning ved SL i K */\nvar HOJP=[24.9,100];   /* MT: sugetryk og afgangstryk i bar(a), når overhedningen er for høj på en varm dag */\nfunction hojSag(s){ return fnNu()==='MT'&&(s==='hojoh'||(!s&&koelFejl==='hoj'&&!KO.paa)); }\nfunction koelT0(){ return hojSag()?tsatFraP(HOJP[0]):koel.t0; }"),
  ("var oh=koelOH(), tSL=koel.t0+oh,", "var oh=koelOH(), varm=hojSag(), tSL=koelT0()+oh,"),
  ("<span>advarsel 140 · stop 150 °C</span></div>';", "<span>advarsel 140 · stop 150 °C</span></div>'+(varm?'<div class=\"mr lille\"><span>varm sommerdag</span><span>sugegas 24,9 · trykgas 100 bar(a)</span></div>':'');"),
  ("Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur. Find årsagen:", "Den varme sugegas kunne ikke køle motoren nok, og kompressionen starter fra en højere temperatur.'+(varm?' Det er også en varm dag, så gassen skal presses helt op til 100 bar(a). Med normal overhedning kan kompressoren godt klare det tryk (ca. 127 °C).':'')+' Find årsagen:"),
@@ -347,7 +354,21 @@ LAERER = [
  ("bruger snit og sprængskitse og trykker på delene. Brug «Følg pakken» til gasvejen.", "bruger «Snit» og «Skil delene ad» og trykker på delene. Brug «Følg pakken» under «Gassen» til gasvejen."),
  ("De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave.", "De emner, der kan afsløre svaret, er skjult, mens eleven løser en opgave. På 6CTEU-50LK ligger der også <b>«Skift ventilplade»</b> under «Opgaver»."),
  ("<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen.</td>", "<td>Skift ventilpladen, og undersøg, om væskeslag var årsagen. På 6CTEU-50LK kan eleven se arbejdet trin for trin bagefter.</td>"),
- ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Elmotoren: start, strøm og en manglende fase</h2>
+ ("<h2>Gode spørgsmål til samtalen</h2>", """<h2>Køling: skru på overhedningen</h2>
+<p>På 6CTEU-50LK kan eleven under «Motoren» → «Køling» trække i overhedningen fra 2 til 30 K, vælge vejret ude og aflæse trykgastemperatur, kølemiddel og effekt.</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=koel">Åbn «Køling»</a>
+</div>
+<ul>
+  <li><b>Prøv ved 30 °C ude:</b> Gå fra 10 til 30 K. Trykgassen stiger fra 100 til 127 °C. Kompressoren flytter 13 % mindre kølemiddel, men bruger lige så meget effekt.</li>
+  <li><b>Prøv ved 40 °C ude:</b> Ved 10 K er trykgassen 128 °C. Ved hvilken overhedning advarer IQ-modulet (140 °C), og hvornår stopper kompressoren (150 °C)?</li>
+  <li><b>Prøv 5 K ved 10 °C ude:</b> Trykgassen er kun 51 °C. Den skal være mindst 55 °C, for CO₂ kondenserer ved 15 °C, og Bitzer kræver 40 grader mere.</li>
+  <li><b>Prøv under 5 K:</b> Der kommer væske med ind, og motorenden rimer til. Hvad sker der med olien?</li>
+  <li><b>Spørg eleverne:</b> Hvorfor falder mængden af kølemiddel, når gassen er varmere? (Varm gas fylder mere, så hvert stempelslag tager mindre med.) Hvad ville du kontrollere på anlægget?</li>
+  <li><b>Kilder:</b> Tallene er fra Bitzers software (foreløbige) ved 26,5 bar(a) sugegas og fuld last. Under 5 K er temperaturen skønnet. Mindst 10 K ved parallel drift, og trykgas på mindst 50 °C og mindst 40 grader over kondenseringen: KB-130-9.</li>
+</ul>
+
+<h2>Elmotoren: start, strøm og en manglende fase</h2>
 <p>På 6CTEU-50LK kan eleven starte motoren under «Motoren» → «Elmotor» og se feltet, rotoren og strømmen i de tre faser. Starten er vist meget langsomt.</p>
 <div class="kort">
   <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=motor">Åbn «Elmotor»</a>

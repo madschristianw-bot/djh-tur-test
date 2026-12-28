@@ -121,7 +121,7 @@ function nyStr(){ window.dispatchEvent(new Event('resize')); }
 var nav=el('nav','pnav'), under=el('div','punder'), nu=null, sidst=null, fejlTrykket={};
 nav.setAttribute('aria-label','Emner');
 ['olieFejlBtn','olieKoldBtn'].forEach(function(id){ $(id).addEventListener('click',function(){ fejlTrykket.olie=1; }); });
-['koelLavBtn','koelHojBtn'].forEach(function(id){ $(id).addEventListener('click',function(){ fejlTrykket.koel=1; }); });
+['koelLavBtn','koelHojBtn'].forEach(function(id){ $(id).addEventListener('click',function(){ fejlTrykket.koel=1; }); }); ['input','click'].forEach(function(h){ $('koelPanel').addEventListener(h,function(e){ if(e.target.closest('#koS,#koVj button')) fejlTrykket.koel=1; }); });
 $('olieFyldBtn').addEventListener('click',function(){ fejlTrykket.olie=0; }); $('koelNormBtn').addEventListener('click',function(){ fejlTrykket.koel=0; });
 
 /* rydder op efter det emne, man forlader, så modellen altid passer til det, der står i panelet. Aldrig midt i en opgave */
