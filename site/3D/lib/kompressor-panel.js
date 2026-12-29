@@ -38,7 +38,7 @@ var EMNER={
  olie:{navn:'Olien',sp:'Hvordan bliver den smurt?',kort:function(){ return seks()?'Pumpen for enden af akslen suger olie op fra bunden og trykker den ud til lejerne. Tryk på et trin for at se det tæt på.':'En skive på akslen slynger olien op, så den når ud til lejerne.'; }},
  koel:{navn:'Køling',sp:'Hvordan bliver motoren kølet?',kort:'Den kolde sugegas løber gennem motoren, før den når cylindrene. Det er gassen, der køler motoren.'},
  motor:{navn:'Elmotor',sp:'Hvad driver den?',kort:'Elmotoren sidder inde i kompressoren på samme aksel som stemplerne. Drejefeltet trækker rotoren med rundt.'},
- klem:{navn:'Klemkasse',sp:'Hvordan er den koblet?',kort:'Motoren er koblet i stjerne ved 400 V. Åbn klemkassen, og find lasken, der samler de tre viklinger.'},
+ klem:{navn:'Klemkasse',sp:'Hvordan er den koblet?',kort:function(){ return seks()?'Motoren er koblet i stjerne ved 400 V. Mål den igennem, som når motorværnet har slået fra.':'Motoren er koblet i stjerne ved 400 V. Åbn klemkassen, og find lasken, der samler de tre viklinger.'; }},
  laer:{navn:'Opgaver',sp:'Kan du finde fejlen?',kort:function(){ return iOpgave()||(L&&L.laer.mode==='log')?'':'Vælg en opgave. I «Fejlfinding» ringer en butik, og du skal finde fejlen med de værktøjer, en tekniker har med.'; }},
  skift:{navn:'Skift ventilplade',sp:'Hvordan skifter man ventilpladen?',kort:'Følg en tekniker trin for trin: fra kølemidlet pumpes ned, til kompressoren kører igen.'},
  data:{navn:'Data',sp:'Hvad står der i databladet?',kort:''}};

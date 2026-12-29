@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
 S6 = [
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
@@ -252,6 +252,11 @@ S6 += [
  ("CRII afkobler en cylinderbank ved at blokere sugegassen med et styrestempel.", "CRII kobler en cylinderbank fra ved at lade dens gas løbe tilbage til sugesiden."),
  ("cxs:cxs,dx:dx,hulD:hulD};", "cxs:cxs,dx:dx,hulD:hulD}; ms6Byg(); ko6Byg(); ga6Byg();"),
  ("  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100);", "  if(spiller) theta+=dt*Math.PI*2*(+document.getElementById('fart').value/100)*(ms6.paa?ST6.n*ST6.k:1);"),
+ # klemkassen: mål motoren igennem (klem6.js)
+ ("pos:pos,d:d};", "pos:pos,d:d,ptc:ptcP,pe:V(cx+0.058,y0+0.0295,-0.030)};"),
+ ("klemLbl.push({el:el,o:o}); });", "klemLbl.push({el:el,o:o}); }); if(T.cyl===6) km6Byg();"),
+ ("  klemT+=(klemMaal-klemT)*Math.min(1,dt*5);", "  klemT+=(klemMaal-klemT)*Math.min(1,dt*5); km6Frame(dt);"),
+ ("visMotor(); visCriiPanel(); visOlieData(); }", "visMotor(); visCriiPanel(); visOlieData(); km6Panel(komp.userData.T.cyl===6); }"),
  # to ekstra sager på 6-cyl (sag6.js)
  ("var DIAGNOSER=[", "fs6Sager(SAGER);\nvar DIAGNOSER=["),
  ("['olieT','Oliens temperatur under skueglasset'],", "['olieT','Oliens temperatur under skueglasset'],['oliep','To manometre på oliepumpen (11 og 12)',6],"),
@@ -270,7 +275,7 @@ S6 += [
  ("  if(v==='pe'||v==='pc'){ manoPaa(); manoKig(); return; }", "  fs6Ryd(); if(v==='pe'||v==='pc'){ manoPaa(); manoKig(); return; } if(v==='oliep'){ fs6Kig(); return; }"),
  ("else if(v==='strom'||v==='iq') mål=", "else if(v==='strom'||v==='iq'||v==='volt') mål="),
  ("  if(sag==='lavoh'){", "  if(sag==='si'||sag==='fase') return fs6Se(sag);\n  if(sag==='lavoh'){"),
- ("document.getElementById('play').onclick=function(){ ", "document.getElementById('play').onclick=function(){ if(fs6Start()) return; "),
+ ("document.getElementById('play').onclick=function(){ ", "document.getElementById('play').onclick=function(){ if(fs6Start()||km6Start()) return; "),
  ("  var ch=kilde(), lp=filt('lowpass',380,0.8)", "  if(type==='brum'){ fs6Brum(ud,ctx,gain,sek); return; }\n  var ch=kilde(), lp=filt('lowpass',380,0.8)"),
  ("if(olieFejl && !olieStop){ olieNiveau=", "ot6Frame(dt); if(olieFejl && !olieStop){ olieNiveau="),
  ("if(olieAlarm>2.5){ olieStop=true;", "if(olieAlarm>2.5&&!ot6Fri()){ olieStop=true;"),
@@ -411,6 +416,20 @@ LAERER = [
   <li><b>Prøv under 5 K:</b> Der kommer væske med ind, og motorenden rimer til. Hvad sker der med olien?</li>
   <li><b>Spørg eleverne:</b> Hvorfor falder mængden af kølemiddel, når gassen er varmere? (Varm gas fylder mere, så hvert stempelslag tager mindre med.) Hvad ville du kontrollere på anlægget?</li>
   <li><b>Kilder:</b> Tallene er fra Bitzers software (foreløbige) ved 26,5 bar(a) sugegas og fuld last. Under 5 K er temperaturen skønnet. Mindst 10 K ved parallel drift, og trykgas på mindst 50 °C og mindst 40 grader over kondenseringen: KB-130-9.</li>
+</ul>
+
+<h2>Klemkassen: mål motoren igennem</h2>
+<p>På 6CTEU-50LK kan eleven måle motoren igennem under «Motoren» → «Klemkasse». Kompressoren stopper, når klemkassen åbnes, for den må aldrig køre med åben klemkasse.</p>
+<div class="kort">
+  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=klem">Åbn «Klemkasse»</a>
+</div>
+<ul>
+  <li><b>Gå frem i rækkefølge:</b> Spænding (0 V), viklinger (samme tal i alle tre), isolation (mindst 50 MΩ til huset) og temperaturføler (typisk 150–650 Ω).</li>
+  <li><b>Prøv «Afbrudt vikling»:</b> U–V og V–W viser ∞. Lad eleven ræsonnere sig frem til, at fejlen er i vikling V–Y.</li>
+  <li><b>Prøv «Forbindelse til huset»:</b> Alle tre målinger er dårlige, fordi stjernelasken forbinder viklingerne. Tag lasken af, og mål igen. Så er det kun W.</li>
+  <li><b>Prøv «For varm motor»:</b> Føleren viser 6000 Ω, og modulet har låst. Viklingerne er stadig ens, men tallene er højere, fordi kobberet er varmt.</li>
+  <li><b>Spørg eleverne:</b> Hvorfor må isolationstesteren aldrig bruges på føleren eller under vakuum? Hvorfor er et almindeligt multimeter for upræcist til viklingerne?</li>
+  <li><b>Kilder:</b> BITZER KB-130-9 §5.5.2 (åben klemkasse, magneterne), §5.11 (højst 1000 V AC) og §6.4 (vakuum), KT-230-4 (modulet) og Bitzers servicemanual fra USA §6.6 (ens viklinger, 50 MΩ, 150–650 Ω). Viklingernes modstand og tallene ved fejl er skønnet.</li>
 </ul>
 
 <h2>Elmotoren: start, strøm og en manglende fase</h2>

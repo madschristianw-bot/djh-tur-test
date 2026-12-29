@@ -19,6 +19,7 @@ Tag dem skarpt og lige på. Det er de fotos, der løfter 3D-modellen mest.
 - [ ] **A8 Start af E-111:** Starter motoren direkte, eller sidder der en softstarter? Hvilket motorværn sidder der i tavlen, og hvad er det indstillet til? Mål også gerne strømmen i L1, L2 og L3 i drift, og skriv sugetryk, trykgastryk og kapacitet ved siden af. Modellen viser direkte start og Bitzers tal.
 - [ ] **A9 Overhedning og trykgastemperatur på E-111:** Aflæs dem på styringen under normal drift, og skriv sugetryk, trykgastryk, kapacitet og udetemperatur ved siden af. Modellen regner med 10 K og 100 °C ved 30 °C ude.
 - [ ] **A10 Olietryk på E-111:** Er der målt på 11 og 12 (Schrader-ventilerne ved oliepumpen), eller står trykket i en servicerapport? Modellen viser 2,4 bar som eksempel, og Bitzer kræver 1,4–3,5 bar.
+- [ ] **A11 Motormåling på E-111:** Er motoren målt igennem før, eller skal den måles? Vi mangler modstanden mellem U, V og W, isolationen til huset og temperaturfølerens modstand. Modellen viser 0,08 Ω, over 1000 MΩ og 320 Ω som eksempel.
 
 ## B. Hvis en 6-cylindret bliver åbnet
 
