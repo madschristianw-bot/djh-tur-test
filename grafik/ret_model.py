@@ -60,6 +60,8 @@ RET += [
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
 M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
+ # AI-mærkningen: velkomsten siger det fra første øjekast. Emnet «Kilder og AI» ligger i kompressor-panel.js
+ ("Modellen og læringsopgaverne afprøves med elever og lærere hos DJH.", "Modellen, teksterne og opgaverne er <b>lavet med AI</b> og afprøves med elever og lærere hos DJH."),
  # et tryk må kun ramme det, man kan se. En usynlig flade i olien fangede ellers tryk på hele modellen
  ("    if(!h.object.userData.del) return false;", "    if(!h.object.userData.del) return false; for(var sy=h.object;sy;sy=sy.parent) if(!sy.visible) return false; if(h.object.userData.del==='gasvolumen'&&h.object.material.opacity<.15) return false;"),
  ("function byg(navn){", M6 + "function byg(navn){"),
@@ -548,7 +550,25 @@ LAERER = [
 <p class="muted">Kilder: <a href="https://www.retsinformation.dk/eli/lta/2024/358">Bekendtgørelse nr. 358 af 8. april 2024</a>. Gæt før forsøg: <a href="https://works.swarthmore.edu/fac-physics/203">Crouch m.fl. 2004</a>, hvor studerende, der gættede først, forstod demonstrationen bedre end dem, der kun så på. Spørgsmål igen senere: <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger og Karpicke 2006</a>, hvor de, der blev testet, huskede mere efter en uge end de, der læste igen. Stien er ikke afprøvet på et hold endnu, så skriv gerne ned, hvor eleverne går i stå, og hvor lang tid trinnene tager.</p>
 
 <h2>Forslag til forløb</h2>
-<p>Forløbet her passer til alle fire kompressorer. Bruger I 6CTEU-50LK, kan læringsstien erstatte de to første punkter.</p>""")
+<p>Forløbet her passer til alle fire kompressorer. Bruger I 6CTEU-50LK, kan læringsstien erstatte de to første punkter.</p>"""),
+ ("""fejlfinding, mål og beregn, forudsig</span>""", """fejlfinding, mål og beregn, forudsig · <a href="#ai" style="color:inherit">lavet med AI</a></span>"""),
+ # AI i materialet (AI-forordningens artikel 50). Skal stå efter læringsstien, for den bruger samme overskrift som anker
+ ("""<h2>Forslag til forløb</h2>""", """<h2 id="ai" style="scroll-margin-top:90px">AI i materialet</h2>
+<p>3D-modellen, teksterne, opgaverne, lydene og denne vejledning er lavet med AI-værktøjet Claude. En underviser på DJH har styret arbejdet. «Lavet med AI» står øverst i modellen hele tiden. Et tryk på mærket viser, hvad der er lavet med AI, og hvor modellen er skønnet. Der kører ingen AI, mens eleverne bruger modellen, og «Lyt» er en computerstemme.</p>
+<h3>Øvelse: tjek AI’en</h3>
+<ol>
+  <li>Eleverne åbner <a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=ai">«Kilder og AI» på 6CTEU-50LK</a> og vælger ét af de seks skøn.</li>
+  <li>To og to aftaler de, hvordan de ville tjekke det på et rigtigt anlæg.</li>
+  <li>De trykker på skønnet, ser stedet på modellen og sammenligner med forslaget.</li>
+  <li>Ved anlægget læser de mærkningen på olieniveauregulatoren ved E-111. Har modellen ret?</li>
+</ol>
+<p>Pointen er, at AI kan lyde sikker, også når den gætter. En tekniker stoler mest på anlægget, mærkepladen og producentens egne papirer.</p>
+<h3>Hvad siger reglerne?</h3>
+<p>EU’s AI-forordning har gennemsigtighedskrav i artikel 50. De gælder fra den 2. august 2026. Den, der offentliggør indholdet, skal oplyse klart og synligt om to ting: deepfakes, altså billeder, lyd og video, der fejlagtigt ser ægte ud, og AI-tekster, der skal informere offentligheden om spørgsmål af offentlig interesse. Teksterne er undtaget, hvis et menneske har gennemgået dem, og nogen har det redaktionelle ansvar.</p>
+<p>En tydelig 3D-model til undervisning er efter vores vurdering ikke en deepfake. Mærket er derfor sat på, fordi eleverne skal vide det, og ikke kun på grund af kravet. Vurderingen er ikke juridisk rådgivning.</p>
+<p class="kilde">Kilder: <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/dan">AI-forordningen (EU) 2024/1689</a>, artikel 3, nr. 60, og artikel 50, og <a href="https://eur-lex.europa.eu/eli/reg/2026/1744/oj/dan">ændringen (EU) 2026/1744</a>.</p>
+
+<h2>Forslag til forløb</h2>"""),
 ]
 def ret_laerer(fil):
     t = pathlib.Path(fil).read_bytes(); n = 0

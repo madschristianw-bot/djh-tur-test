@@ -29,6 +29,7 @@ var IK={
  klem:'<path d="M12 12V4M12 12l-7 5M12 12l7 5"/><circle cx="12" cy="12" r="1.600"/><circle cx="12" cy="4" r="1.300"/><circle cx="5" cy="17" r="1.300"/><circle cx="19" cy="17" r="1.300"/>',
  laer:'<path d="M14.500 5.500a4 4 0 0 0-5.200 5.200L4 16v4h4l5.300-5.300a4 4 0 0 0 5.200-5.200l-2.700 2.700-2.500-.700-.700-2.500z"/>',
  skift:'<path d="M4 15.500l8 3.500 8-3.500M4 11.500l8 3.500 8-3.500M12 3v7M9 7.500l3 3 3-3"/>',
+ ai:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.500 15.500L21 21M7.800 10.600l2 2 3.500-4"/>',
  data:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.500M12 7.500v.1"/>'};
 function ikon(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IK[n]+'</svg>'; }
 
@@ -43,8 +44,9 @@ var EMNER={
  klem:{navn:'Klemkasse',sp:'Hvordan er den koblet?',kort:function(){ return seks()?'Motoren er koblet i stjerne ved 400 V. Mål den igennem, som når motorværnet har slået fra.':'Motoren er koblet i stjerne ved 400 V. Åbn klemkassen, og find lasken, der samler de tre viklinger.'; }},
  laer:{navn:'Opgaver',sp:'Kan du finde fejlen?',kort:function(){ return iOpgave()||(L&&L.laer.mode==='log')?'':'Vælg en opgave. I «Fejlfinding» ringer en butik, og du skal finde fejlen med de værktøjer, en tekniker har med.'; }},
  skift:{navn:'Skift ventilplade',sp:'Hvordan skifter man ventilpladen?',kort:'Følg en tekniker trin for trin: fra kølemidlet pumpes ned, til kompressoren kører igen.'},
- data:{navn:'Data',sp:'Hvad står der i databladet?',kort:''}};
-var GRUPPER=[['sti','Guide',['sti']],['ind','Se ind',['ind']],['gas','Gassen',['gas','crii']],['olie','Olien',['olie']],['motor','Motoren',['koel','motor','klem']],['laer','Opgaver',['laer','skift']],['data','Data',['data']]];
+ data:{navn:'Data',sp:'Hvad står der i databladet?',kort:''},
+ ai:{navn:'Kilder og AI',sp:'Hvad er lavet med AI?',kort:'3D-modellen, teksterne, opgaverne og lydene er lavet med AI.'}};
+var GRUPPER=[['sti','Guide',['sti']],['ind','Se ind',['ind']],['gas','Gassen',['gas','crii']],['olie','Olien',['olie']],['motor','Motoren',['koel','motor','klem']],['laer','Opgaver',['laer','skift']],['data','Data',['data','ai']]];
 
 /* ── byg emnerne af de knapper og tekster, der allerede findes ── */
 var ind=el('div','pind'), boks={}, tm=Object.create(null); aside.appendChild(ind);   /* skal ligge i siden hele tiden, ellers finder getElementById ikke delene */
@@ -127,13 +129,13 @@ $('oliePanel').addEventListener('click',function(e){ if(e.target.closest('#olieF
 $('olieFyldBtn').addEventListener('click',function(){ fejlTrykket.olie=0; }); $('koelNormBtn').addEventListener('click',function(){ fejlTrykket.koel=0; });
 
 /* rydder op efter det emne, man forlader, så modellen altid passer til det, der står i panelet. Aldrig midt i en opgave */
-function ryd(){ if(iOpgave()) return; if(fejlTrykket.olie) $('olieFyldBtn').click(); if(fejlTrykket.koel) $('koelNormBtn').click();
+function ryd(){ aiSlut(); if(iOpgave()) return; if(fejlTrykket.olie) $('olieFyldBtn').click(); if(fejlTrykket.koel) $('koelNormBtn').click();
   ['pakkeBtn','termoBtn','manoBtn','rontBtn','koelBtn','feltBtn','klemBtn','navnBtn','maalBtn','tilslBtn'].forEach(function(id){ saetPaa(id,false); });
   if(+$('kap').value<100&&!$('criiFindes').hidden) skyd('kap',100); }
 /* modellen stiller sig selv, så den viser emnet */
 var VIS={sti:function(){ $('nulstil').click(); },ind:function(){ $('nulstil').click(); skyd('snit',50); },gas:function(){ if(seks()&&$('ventilBtn')) $('ventilBtn').click(); else if(seks()) D.grafik.stempler(false); else { $('nulstil').click(); skyd('snit',50); } saetPaa('gasBtn',true); },
   crii:function(){ if(!$('criiFindes').hidden) $('criiBtn').click(); else $('nulstil').click(); },olie:function(){ $('olieBtn').click(); if(!seks()){ D.ctl.target.y+=0.06; D.cam.position.y+=0.06; D.ctl.update(); } },koel:function(){ saetPaa('koelBtn',true); },
-  motor:function(){ $('motorBtn').click(); },klem:function(){ $('nulstil').click(); saetPaa('klemBtn',true); },laer:function(){ $('nulstil').click(); },skift:function(){ $('skiftBtn').click(); return 'eget'; },data:function(){ $('nulstil').click(); saetPaa('maalBtn',true); if(window.__menneske) window.__menneske.visible=false; }};   /* målestokken er for stor til dette billede */
+  motor:function(){ $('motorBtn').click(); },klem:function(){ $('nulstil').click(); saetPaa('klemBtn',true); },laer:function(){ $('nulstil').click(); },skift:function(){ $('skiftBtn').click(); return 'eget'; },ai:function(){ $('nulstil').click(); },data:function(){ $('nulstil').click(); saetPaa('maalBtn',true); if(window.__menneske) window.__menneske.visible=false; }};   /* målestokken er for stor til dette billede */
 function stil(k){ if(!k||iOpgave()||laast(k)) return; if(VIS[k]()!=='eget') tilpas(); }     /* «eget»: visningen passer selv kameraet til pladsen */
 function naarKlar(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }      /* efter et typeskift skal den nye model være tegnet først */
 function laast(k){ if(k==='skift') return iOpgave(); var p={crii:'criiPanel',olie:'oliePanel',koel:'koelPanel',motor:'motorPanel',klem:'klemPanel'}[k]; return !!p&&$(p).hidden; }
@@ -148,10 +150,45 @@ function vis(k){ if(k!==null&&!findes(k)) k='ind'; var nyt=k!==null&&k!==sidst; 
   Object.keys(boks).forEach(function(x){ boks[x].hidden=x!==k; }); tekster(); ind.scrollTop=0;
   var g=k&&gruppeAf(k); [].forEach.call(nav.children,function(b){ var til=!!g&&b.dataset.g===g[0]; b.setAttribute('aria-pressed',String(til)); });
   under.textContent=''; var ug=g?g[2].filter(findes):[]; under.hidden=ug.length<2; if(!under.hidden) ug.forEach(function(x){ var b=knap('',EMNER[x].navn,function(){ vis(x); }); b.setAttribute('aria-pressed',String(x===k)); under.appendChild(b); });
-  stiTegn(); if(LS.i!==null&&k===STR[LS.i].e) under.hidden=true;
+  aiTegn(); stiTegn(); if(LS.i!==null&&k===STR[LS.i].e) under.hidden=true;
   if(k===null) H.classList.remove('pstor'); H.classList.toggle('paaben',k!==null); greb.textContent=H.classList.contains('pstor')?'Mindre panel':'Større panel';
   nyStr(); if(nyt) stil(k); if(k!==null){ kort.hidden=true; hint.hidden=true; }
   opgaveTegn(); requestAnimationFrame(maalAlle); }
+/* ── «Kilder og AI»: hvad der er lavet med AI, og hvor modellen er skønnet (AI-forordningens artikel 50: klart og synligt fra første øjekast) ──
+   Hvert skøn står også i delens egen tekst i siden. Ret begge steder, når anlægget har givet svar (SPOERGSMAAL_TIL_ANLAEGGET.md, A og B).
+   v: visningen · m: mærker i visningen, der får «skønnet» på · d: ellers delen, der får en prik */
+var AISK=[
+ {n:'Modulets plads',h:'Placeret efter et foto af en anden Bitzer-klemkasse.',t:'Kig efter, når låget alligevel er af, og strømmen er afbrudt og låst.',v:function(){ saetPaa('klemBtn',true); },d:'modul6'},
+ {n:'Oliepumpens tandhjul',h:'Tandhjulenes form og kanalerne er tegnet uden mål.',t:'Sammenlign med en oliepumpe, der er skilt ad.',v:function(){ $('pumpeBtn').click(); },m:['Sidder på akslen','Trækkes med rundt']},
+ {n:'Trykventilens løft',h:'Modellen regner med ca. 2 mm.',t:'Mål på en ventilplade, der er taget af. Bitzer skriver, at 1 mm forkert er nok til, at ventilen ikke virker rigtigt.',v:function(){ $('ventilBtn').click(); },m:['Trykventil']},
+ {n:'Modvægtene på rotoren',h:'De findes, men deres præcise plads er ukendt.',t:'Se på rotoren på en kompressor, der er åbnet i motorenden.',v:function(){ skyd('snit',85); },d:'balancevaegt',naer:0.42,fra:-1},
+ {n:'CRII-ventilen indeni',h:'Målene inde i ventilen er ikke fra Bitzer.',t:'Skil en kasseret CRII-ventil ad, og mål den.',v:function(){ $('criiBtn').click(); },m:['Styrestempel']},
+ {n:'Olieniveauregulatoren',h:'Typen på E-111 er vurderet ud fra 360-billederne.',t:'Læs mærkningen på regulatoren ved skueglasset.',v:function(){},d:'oliesensor',naer:0.5}];
+var ai={nr:-1,selv:false,o:null,p:el('div','aipkt','<u></u><span>Skønnet</span>')}, aiL=el('ol','nrliste aisk'), aiB=el('div','aitjek ctrl');
+ai.p.hidden=true; scene.appendChild(ai.p); aiL.setAttribute('aria-label','Dele, der er skønnet');
+boks.ai.appendChild(el('dl','aidl','<dt>AI-værktøjet</dt><dd>Claude. En underviser på DJH har styret arbejdet.</dd><dt>Fra virkeligheden</dt><dd>Udvendige mål og data fra Bitzer, Advansors komponentliste og fotos af anlægget.</dd><dt>Mens du bruger den</dt><dd>Der kører ingen AI. «Lyt» er en computerstemme.</dd>'));
+aiB.appendChild(el('h3','','Tjek AI’en')); aiB.appendChild(el('p','','AI kan lyde sikker, også når den gætter. Her er de vigtigste steder, hvor modellen er skønnet. Hvordan ville du tjekke dem? Tænk først, og tryk så.')); aiB.appendChild(aiL);
+aiB.appendChild(el('p','','<b>Tallene</b> er ikke målt på E-111. De kommer fra Bitzer, er beregnet eller er eksempler.')); boks.ai.appendChild(aiB);
+boks.ai.appendChild(el('p','airet','Er modellen og anlægget uenige, så har anlægget ret. Sig det til din lærer.'));
+AISK.forEach(function(q,i){ var li=el('li'), b=knap('','<i>'+(i+1)+'</i><span><b>'+q.n+'</b>'+q.h+'<em hidden><strong>Sådan tjekker du:</strong> '+q.t+'</em></span>',function(){ aiVis(i); }); b.setAttribute('aria-expanded','false'); li.appendChild(b); aiL.appendChild(li); });
+function aiTegn(){ aiB.hidden=!seks()||iOpgave(); if(nu!=='ai') aiSlut(); }
+function aiKnapper(){ [].forEach.call(aiL.querySelectorAll('button'),function(b,j){ var til=j===ai.nr; b.setAttribute('aria-expanded',String(til)); b.setAttribute('aria-pressed',String(til)); b.querySelector('em').hidden=!til; }); }
+function aiMaerk(L){ [].forEach.call(scene.querySelectorAll('.lbl'),function(l){ var s=l.querySelector('span'), til=!!s&&L.indexOf(s.textContent)>=0; l.classList.toggle('aiskoen',til); }); }
+function aiSlut(){ if(ai.nr<0||ai.selv) return; ai.nr=-1; ai.o=null; ai.p.hidden=true; aiMaerk([]); aiKnapper(); }
+/* den største synlige del med navnet d, som ikke er skåret væk. Kabler hører til samme del, men er lange, så de tæller ikke med */
+function aiFind(d){ var bedst=null, st=0, B=new THREE.Box3(), c=new THREE.Vector3(), s=new THREE.Vector3(); D.komp().traverse(function(o){ if(!o.isMesh||o.userData.del!==d) return; for(var q=o;q;q=q.parent) if(!q.visible) return; B.setFromObject(o); B.getCenter(c); B.getSize(s);
+    var m=Array.isArray(o.material)?o.material[0]:o.material; if((m.clippingPlanes||[]).some(function(p){ return p.distanceToPoint(c)<0; })) return; var a=s.x*s.y+s.y*s.z+s.x*s.z; if(Math.max(s.x,s.y,s.z)<0.16&&a>st*1.02){ st=a; bedst=o; } }); return bedst; }
+function aiSted(){ var g=ai.o.geometry; if(!g.boundingBox) g.computeBoundingBox(); ai.o.updateWorldMatrix(true,false); return ai.o.localToWorld(g.boundingBox.getCenter(new THREE.Vector3())); }      /* delen kan dreje med akslen */
+function aiVis(i){ var q=AISK[i], luk=ai.nr===i; ai.nr=-1; ai.o=null; ai.p.hidden=true; aiMaerk([]); if(luk){ aiKnapper(); return; }
+  ai.selv=true; saetPaa('klemBtn',false); $('nulstil').click(); q.v(); tilpas(); ai.selv=false; ai.nr=i; aiKnapper();
+  if(q.m) aiMaerk(q.m); if(q.d) naarKlar(function(){ if(ai.nr!==i) return; ai.o=aiFind(q.d); if(!ai.o) return; if(q.naer){ var v=D.cam.position.clone().sub(D.ctl.target).multiplyScalar(q.naer), m=aiSted(); if(q.fra) v.x*=q.fra; D.ctl.target.copy(m); D.cam.position.copy(m).add(v); D.ctl.update(); } aiFoelg(); }); }
+function aiFoelg(){ if(!ai.o) return; D.cam.updateMatrixWorld(); var v=aiSted().project(D.cam), r=cv.getBoundingClientRect(), s=scene.getBoundingClientRect(), x=(v.x+1)/2*r.width, y=(1-v.y)/2*r.height; ai.p.hidden=v.z>1||x<0||y<0||x>r.width||y>r.height; ai.p.style.left=Math.round(x+r.left-s.left)+'px'; ai.p.style.top=Math.round(y+r.top-s.top)+'px'; requestAnimationFrame(aiFoelg); }
+/* vælger man selv en anden visning, slipper mærkningen */
+document.addEventListener('click',function(e){ var b=e.target.closest&&e.target.closest('button'); if(ai.nr>=0&&!ai.selv&&b&&!aiL.contains(b)&&(b.id==='nulstil'||typer.contains(b))) aiSlut(); },true);
+$('snit').addEventListener('input',function(){ aiSlut(); }); $('spr').addEventListener('input',function(){ aiSlut(); });
+/* mærket i topbjælken: synligt hele tiden, også mens man løser opgaver */
+var aiM=knap('aimrk','<i>Lavet med </i>AI',function(){ vis('ai'); }); aiM.title='Lavet med AI. Se hvordan, og hvad der er skønnet'; aiM.setAttribute('aria-label','Lavet med AI. Se hvordan');
+
 /* ── læringsstien: et kort øverst i panelet styrer eleven gennem gæt, prøv, forklar og tjek. Indholdet ligger i sti6.js ──
    Mens eleven gætter og svarer, er emnets eget indhold skjult, så svaret ikke står der. LS.i er trinnet, LS.f er fasen, LS.g er det, der er gemt */
 var SJ=window.DJHSTI, STR=SJ?SJ.trin:[], LS={i:null,f:'g',gaet:null,rigtig:null,fejl:0,siden:0,fundet:[],rep:null,start:true,g:SJ&&SJ.hent('djh-komp-sti',{})||{}};
@@ -255,6 +292,7 @@ typer.addEventListener('click',function(e){ if(!e.target.closest('button')) retu
   if(sidst&&!findes(sidst)){ if(nu) vis('laer'); else sidst='laer'; }
   if(nu) vis(nu);
   if(sidst&&!iOpgave()){ ryd(); naarKlar(function(){ stil(sidst); maalAlle(); }); } else { tilpas(); requestAnimationFrame(maalAlle); } });
+$('betaBtn').parentNode.insertBefore(aiM,$('betaBtn').nextSibling); $('betaInfo').insertBefore(knap('','Hvad er lavet med AI?',function(){ $('betaLuk').click(); vis('ai'); }),$('betaLuk'));
 var til2d=hd.querySelector('.tools a.back'); if(til2d) til2d.innerHTML='← 2D<i>-tegningen</i>';
 if($('betaInfo')) scene.appendChild($('betaInfo'));
 /* «Lyt» læser det, der står fremme: forklaringen af en del eller emnets tekst */
@@ -272,6 +310,10 @@ var c=el('style'); c.textContent=[
 '.pn header,html.pn.indlejret header{padding:6px 12px!important;margin:0 -10px 8px!important;min-height:52px;flex-wrap:nowrap;gap:10px;border-radius:0} .pn header h1{font-size:19px!important;white-space:nowrap} .pn header h1 .ptit{font-weight:700} .pn header i{font-style:normal} .pn header h1 span{font-size:12.5px;overflow:hidden;text-overflow:ellipsis} .pn header h1{min-width:0;overflow:hidden}',
 '.pn header .tools{flex:none;flex-wrap:nowrap} .pn header .tools a,.pn header .tools button{display:inline-flex;align-items:center;box-sizing:border-box;min-height:40px;padding:4px 12px!important;line-height:1.2;white-space:nowrap}',
 '.pn .typer{flex:none;margin:0 0 0 auto;flex-wrap:nowrap;gap:4px} .pn .typer>b,.pn .typer small{display:none} .pn .typer>button{min-height:40px;padding:4px 11px;font-size:13.5px;white-space:nowrap;background:transparent;color:#fff;border-color:#ffffff40} .pn .typer>button[aria-pressed=true]{background:#fff;color:#14202B;border-color:#fff;font-weight:600}',
+/* mærket «Lavet med AI» og emnet bag det */
+'.pn header .aimrk{appearance:none;font:700 11.5px/1 "Segoe UI",system-ui,sans-serif;letter-spacing:.3px;color:#fff;background:none;border:1.5px solid #9fc3e6;border-radius:4px;padding:4px 7px;margin-left:8px;position:relative;top:-2px;cursor:pointer} .pn header .aimrk:hover{background:#ffffff1f} .pn header .aimrk::after{content:"";position:absolute;inset:-11px -4px}',
+'.aidl{margin:4px 0 0;display:grid;gap:2px} .aidl dt{font-weight:600;font-size:14px;margin-top:8px} .aidl dd{margin:0;font-size:14.5px;line-height:1.45} .aitjek{margin-top:18px;padding-top:14px;border-top:1px solid var(--ui-rule)} .aitjek h3{margin:0 0 4px;font-size:16px} .aitjek p{margin:0;font-size:14.5px;line-height:1.45} .aitjek p+ol{margin-top:8px} .aitjek ol+p{margin-top:10px} .pn .aisk button[aria-pressed=true]{background:#fdf6e3;color:var(--ui-ink,#14202B)} .aisk em{display:block;font-style:normal;margin-top:6px;padding:8px 10px;border-radius:6px;background:#fff;border:1px solid #F2B233} .airet{margin:14px 0 4px;font-size:14.5px;line-height:1.45;font-weight:600}',
+'.lbl.aiskoen span::after{content:" · skønnet"} .pn :is(.smal,.lavt) .lbl.ol6.aiskoen:not(.x) span{display:inline;font-size:0} :is(.smal,.lavt) .lbl.aiskoen span::after{content:"skønnet";font-size:12px;padding:0 4px} .pn .lbl.aiskoen{background:#F2B233;color:#14202B} .pn .lbl.aiskoen i{background:#14202B;color:#fff} .aipkt{position:absolute;z-index:3;pointer-events:none;width:0;height:0} .aipkt u{position:absolute;left:-13px;top:-13px;width:26px;height:26px;box-sizing:border-box;border:3px solid #F2B233;border-radius:50%;box-shadow:0 0 0 2px #14202bb0,inset 0 0 0 1px #14202b80} .aipkt span{position:absolute;left:20px;top:-14px;padding:5px 10px;border-radius:14px;background:#F2B233;color:#14202B;font-weight:600;font-size:13px;line-height:18px;white-space:nowrap;box-shadow:0 2px 8px #0004}',
 '.ptype{display:none;font:600 14px/1.2 "Segoe UI",system-ui,sans-serif;min-height:40px;min-width:0;padding:4px 6px;border-radius:6px;border:1px solid #ffffff55;background:#fff;color:#14202B}',
 /* grundplan: emner · model · panel */
 '.pn .rum{position:relative;display:grid;grid-template-columns:84px minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px} .pn.paaben .rum{grid-template-columns:84px minmax(0,1fr) 380px} .pn .pnav{grid-area:1/1} .pn .scene{grid-area:1/2;min-height:0;height:auto} .pn .pbar{grid-area:1/2} .pn .delkort{grid-area:1/2} .pn .pas{grid-area:1/3;margin:0}',
@@ -304,7 +346,7 @@ var c=el('style'); c.textContent=[
 ' .pn .rum,.pn.paaben .rum{display:flex;flex-direction:column;gap:0} .pn .scene{order:1;flex:1 1 0;height:auto;border-radius:0} .pn .pbar{order:2;flex:none;align-self:stretch;width:auto;margin:0;border-radius:0;box-shadow:none;background:#f4f7fa;border-top:1px solid var(--ui-rule);padding:6px 12px} .pn .pas{order:3;flex:0 0 47%;margin:0;border-width:1px 0 0;border-radius:0} .pn.pstor .pas{flex-basis:72%} .pnav{order:4;flex:none;flex-direction:row;border-radius:0;padding:4px 4px calc(4px + env(safe-area-inset-bottom));gap:2px} .pnav button{flex:1 1 0;min-width:0;min-height:54px;font-size:12px;padding:4px 0} .pnav svg{width:23px;height:23px}',
 ' .pn .hint,.pn .lydChip{bottom:10px} .pn .pgreb{display:block;appearance:none;border:0;background:none;font-family:inherit;font-size:13px;font-weight:600;color:var(--ui-accent);min-height:44px;padding:0 16px;text-align:left;flex:none} .pn .emne{padding-top:2px} .pn .eh{margin-right:0} .pn .punder{padding:0 16px 10px} .pigang{padding-right:16px}',
 ' .pn .delkort{position:absolute;left:8px;right:8px;bottom:calc(128px + env(safe-area-inset-bottom));width:auto;margin:0;max-height:46%;padding:12px 14px 6px} .pn.paaben .delkort{bottom:calc(70px + env(safe-area-inset-bottom))} .pn .delkort .eklip{max-height:7.4em} }',
-'@media (max-width:560px){ .pn header{gap:8px} .pn header h1 .ptit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .pn header h1{order:2;flex:none} .pn header h1 .beta{margin:0;top:-1px} .ptype{order:1;margin:0;font-size:16px;flex:0 1 auto} .pn header .tools{order:3;margin-left:auto} .pn header .djh-lyt{width:40px;padding:0 0 0 10px!important;overflow:hidden;justify-content:flex-start;letter-spacing:1em} }'
+'@media (max-width:560px){ .pn header{gap:8px} .pn header h1 .ptit{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)} .pn header h1{order:2;flex:none} .pn header h1 .beta{margin:0;top:-1px} .pn header .aimrk{margin-left:6px;top:-1px} .pn header .aimrk i{display:none} .ptype{order:1;margin:0;font-size:16px;flex:0 1 auto} .pn header .tools{order:3;margin-left:auto} .pn header .djh-lyt{width:40px;padding:0 0 0 10px!important;overflow:hidden;justify-content:flex-start;letter-spacing:1em} }'
 ].join('\n')+STICSS; document.head.appendChild(c);
 
 /* start: lukket panel, så modellen fylder. Direkte links til en opgave åbner den, og #emne=olie åbner et emne */
