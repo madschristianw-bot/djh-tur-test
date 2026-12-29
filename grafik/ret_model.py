@@ -58,8 +58,10 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
+ # et tryk må kun ramme det, man kan se. En usynlig flade i olien fangede ellers tryk på hele modellen
+ ("    if(!h.object.userData.del) return false;", "    if(!h.object.userData.del) return false; for(var sy=h.object;sy;sy=sy.parent) if(!sy.visible) return false; if(h.object.userData.del==='gasvolumen'&&h.object.material.opacity<.15) return false;"),
  ("function byg(navn){", M6 + "function byg(navn){"),
  ("var L=T.L/1000, B=T.B/1000, H=T.H/1000;", "var L=T.L/1000, B=T.B/1000, H=T.H/1000, S6=T.cyl===6; SG=S6?{x:0.4676,y:0.603,z:1}:{x:0.33,y:0.55,z:0.925};"),
  ("var Rk=B*0.40, ay=H*0.42;", "var Rk=S6?0.1488:B*0.40, ay=S6?0.145:H*0.42;"),
@@ -498,7 +500,55 @@ LAERER = [
  ('sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr>', 'sag=crii">åbn</a> (skifter til 6CTEU-50LK)</td></tr><tr><td><b>Tilstoppet si foran oliepumpen</b></td><td>Skueglasset er normalt, men olietrykket (11 minus 12) er kun 0,4 bar. Kravet er 1,4–3,5 bar. IQ-modulet melder «Olieforsyning» og låser.</td><td>Gør kompressoren trykløs, rens sien, og skift olien. Spørg: Hvorfor hjalp det ikke at fylde olie på?</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=si">åbn</a></td></tr><tr><td><b>En fase mangler</b></td><td>Motoren brummer, men går ikke i gang. L1 og L2 trækker 285 A og L3 0 A. Der er 400 V mellem L1 og L2, men 0 V til L3.</td><td>Afbryd og lås forsyningen, og find den manglende fase. Nye startforsøg skader rotorens magneter.</td><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;laer=fejl&amp;sag=fase">åbn</a></td></tr>'),
  ("«Viklingsfejl i motoren» og «For højt højtryk».", "«Viklingsfejl i motoren», «For højt højtryk» og på 6CTEU-50LK «Krumtappen sidder fast»."),
  ("«Hæv højtrykket», «Skift kompressoren».", "«Hæv højtrykket», «Skift kompressoren» og på 6CTEU-50LK «Nulstil alarmen, og prøv at starte igen»."),
- ("strøm ca. 70 % af max. driftsstrøm)", "strøm ca. 70 % af max. driftsstrøm; på 6CTEU-50LK 74,4 A fra BITZER Software)")
+ ("strøm ca. 70 % af max. driftsstrøm)", "strøm ca. 70 % af max. driftsstrøm; på 6CTEU-50LK 74,4 A fra BITZER Software)"),
+ # læringsstien (sti6.js)
+ ("""  <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>""", """  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti">Åbn læringsstien (6CTEU-50LK)</a>
+  <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>"""),
+ ("""<h2>Forslag til forløb</h2>""", """<h2>Læringsstien: ni trin fra rundtur til reparation</h2>
+<p>På 6CTEU-50LK samler «Lær» emnerne til en vej gennem kompressoren. Trinnene bygger på hinanden, men eleven kan springe frit, og du kan linke direkte til et trin. Fremgangen gemmes kun i elevens egen browser. Hvert klaret trin står i logbogen.</p>
+<div class="tabel"><table>
+  <tr><th>Trin</th><th>Eleven kan bagefter</th><th>Misforståelse, som gættet fanger</th><th>På det rigtige anlæg</th></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=dele"><b>1 Delene</b></a></td><td>finde de vigtigste dele</td><td>Motoren sidder uden på eller i den sorte kasse</td><td>Finde klemkasse, skueglas og de tre topstykker på E-111</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=ventil"><b>2 Gassen</b></a></td><td>forklare, hvad der åbner ventilerne</td><td>Ventilerne styres af en knastaksel eller en spole</td><td>Sammenligne afgangstrykket på en kold og en varm dag</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=olie"><b>3 Olietrykket</b></a></td><td>måle og vurdere olietrykket</td><td>Ét manometer er nok, for 26,6 bar er et højt tryk</td><td>Finde skueglasset og målested 11 og 12</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=koel"><b>4 Overhedningen</b></a></td><td>forudse trykgastemperaturen</td><td>10 graders højere overhedning giver 10 graders varmere trykgas</td><td>Regne overhedningen ud fra sugetryk og sugegastemperatur</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=kap"><b>5 Kapaciteten</b></a></td><td>forklare, hvad det koster at skrue ned</td><td>33 % kapacitet bruger 33 % effekt</td><td>Se, hvornår de to CRII-ventiler skifter</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=motor"><b>6 Elmotoren</b></a></td><td>genkende en manglende fase</td><td>Med to faser kører motoren bare langsommere</td><td>Finde det sted, hvor forsyningen afbrydes og låses</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=klem"><b>7 Motormålingen</b></a></td><td>finde den vikling, der har fejl</td><td>Én fejl giver én dårlig måling</td><td>Se klemkassen udefra. Den åbnes kun, når strømmen er låst, og du er med</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=fejl"><b>8 Fejlfinding</b></a></td><td>finde en fejl med få målinger</td><td>Mange målinger er grundigt arbejde</td><td>Spørge en tekniker om den seneste fejl</td></tr>
+  <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=skift"><b>9 Reparationen</b></a></td><td>forklare rækkefølgen i et skift</td><td>Skruerne kan løsnes lidt, så trykket slipper ud</td><td>Finde afspærringsventilerne på rørdiagrammet og på anlægget</td></tr>
+</table></div>
+<h3>Sådan er et trin bygget</h3>
+<ul>
+  <li><b>Gæt:</b> Eleven låser et svar og får ikke at vide, om det passer. Emnets tekst er skjult imens.</li>
+  <li><b>Prøv:</b> Eleven løser en opgave i modellen. Modellen ser selv, når den er løst.</li>
+  <li><b>Forklar:</b> Eleven siger sin egen forklaring højt til makkeren og sammenligner den med modellens.</li>
+  <li><b>Tjek:</b> Et nyt spørgsmål om det samme. Et forkert svar giver et hint, og eleven prøver igen. Det koster ikke noget.</li>
+  <li><b>Genopfrisk:</b> Efter to trin kan eleven få op til tre spørgsmål igen. Dem, der drillede, kommer først. Brug det som start på næste lektion.</li>
+</ul>
+<h3>Hjælpen falder undervejs</h3>
+<ul>
+  <li><b>Trin 1 og 2, lær den at kende:</b> Teksten siger præcis, hvad eleven skal gøre.</li>
+  <li><b>Trin 3 til 6, forstå, hvad der sker:</b> Teksten siger målet. «Vis mig hvor» peger på knappen, hvis eleven går i stå.</li>
+  <li><b>Trin 7 til 9, arbejd som tekniker:</b> Kun målet. Eleven finder selv vejen.</li>
+</ul>
+<h3>Din rolle</h3>
+<ul>
+  <li><b>Lad eleverne sidde to og to.</b> Forklaringen til makkeren er det vigtigste i hvert trin, og den kan modellen ikke høre.</li>
+  <li><b>Saml op på gættene, ikke på pointene.</b> Spørg: Hvem gættede noget andet? Hvad fik dig til at skifte mening?</li>
+  <li><b>Gå ud til E-111 efter hver etape.</b> Brug opgaverne i højre kolonne. Eleven ser dem også, når et trin er klaret.</li>
+</ul>
+<h3>Mål i uddannelsen</h3>
+<p>Koblingen er et forslag. Den bygger på kompetencemålene i § 4 i bekendtgørelsen om erhvervsuddannelsen til køletekniker (nr. 358 af 8. april 2024).</p>
+<ul>
+  <li><b>Trin 1, 3, 5 og 6:</b> grundlaget for mål 10 og 15 om fejlfinding og reparation.</li>
+  <li><b>Trin 2 og 4:</b> mål 12 om enkle køletekniske beregninger og kredsprocesser og mål 18 om at analysere kredsprocesser.</li>
+  <li><b>Trin 7, 8 og 9:</b> mål 15 om fejlfinding og reparation på kommercielle køleanlæg og mål 8 om sikkerhed.</li>
+</ul>
+<p class="muted">Kilder: <a href="https://www.retsinformation.dk/eli/lta/2024/358">Bekendtgørelse nr. 358 af 8. april 2024</a>. Gæt før forsøg: <a href="https://works.swarthmore.edu/fac-physics/203">Crouch m.fl. 2004</a>, hvor studerende, der gættede først, forstod demonstrationen bedre end dem, der kun så på. Spørgsmål igen senere: <a href="https://pubmed.ncbi.nlm.nih.gov/16507066/">Roediger og Karpicke 2006</a>, hvor de, der blev testet, huskede mere efter en uge end de, der læste igen. Stien er ikke afprøvet på et hold endnu, så skriv gerne ned, hvor eleverne går i stå, og hvor lang tid trinnene tager.</p>
+
+<h2>Forslag til forløb</h2>
+<p>Forløbet her passer til alle fire kompressorer. Bruger I 6CTEU-50LK, kan læringsstien erstatte de to første punkter.</p>""")
 ]
 def ret_laerer(fil):
     t = pathlib.Path(fil).read_bytes(); n = 0
