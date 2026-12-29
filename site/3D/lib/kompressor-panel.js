@@ -33,7 +33,7 @@ var IK={
 function ikon(n){ return '<svg viewBox="0 0 24 24" aria-hidden="true">'+IK[n]+'</svg>'; }
 
 var EMNER={
- sti:{navn:'Læringssti',sp:'Hvor skal jeg begynde?',kort:'Ni trin fra den første rundtur til en reparation. I hvert trin gætter du først, prøver i modellen, forklarer og tjekker.'},
+ sti:{navn:'Guide',sp:'Hvor skal jeg begynde?',kort:'Ni trin fra den første rundtur til en reparation. I hvert trin gætter du først, prøver i modellen, forklarer og tjekker. Du kan altid stoppe og udforske selv.'},
  ind:{navn:'Se ind',sp:'Hvordan ser den ud indeni?',kort:'Træk i «Snit» for at skære huset væk. Tryk på en del på modellen for at få den forklaret.'},
  gas:{navn:'Gassen',sp:'Hvad sker der med gassen?',kort:'Gassen suges ind ved lavt tryk, presses sammen af stemplerne og sendes ud ved højt tryk.'},
  crii:{navn:'Kapacitet',sp:'Hvordan skruer den ned?',kort:function(){ return seks()?'Når der er brug for mindre køling, kan en eller to af de tre cylinderbanker kobles fra, mens motoren kører videre.':''; }},
@@ -44,7 +44,7 @@ var EMNER={
  laer:{navn:'Opgaver',sp:'Kan du finde fejlen?',kort:function(){ return iOpgave()||(L&&L.laer.mode==='log')?'':'Vælg en opgave. I «Fejlfinding» ringer en butik, og du skal finde fejlen med de værktøjer, en tekniker har med.'; }},
  skift:{navn:'Skift ventilplade',sp:'Hvordan skifter man ventilpladen?',kort:'Følg en tekniker trin for trin: fra kølemidlet pumpes ned, til kompressoren kører igen.'},
  data:{navn:'Data',sp:'Hvad står der i databladet?',kort:''}};
-var GRUPPER=[['sti','Lær',['sti']],['ind','Se ind',['ind']],['gas','Gassen',['gas','crii']],['olie','Olien',['olie']],['motor','Motoren',['koel','motor','klem']],['laer','Opgaver',['laer','skift']],['data','Data',['data']]];
+var GRUPPER=[['sti','Guide',['sti']],['ind','Se ind',['ind']],['gas','Gassen',['gas','crii']],['olie','Olien',['olie']],['motor','Motoren',['koel','motor','klem']],['laer','Opgaver',['laer','skift']],['data','Data',['data']]];
 
 /* ── byg emnerne af de knapper og tekster, der allerede findes ── */
 var ind=el('div','pind'), boks={}, tm=Object.create(null); aside.appendChild(ind);   /* skal ligge i siden hele tiden, ellers finder getElementById ikke delene */
@@ -154,12 +154,16 @@ function vis(k){ if(k!==null&&!findes(k)) k='ind'; var nyt=k!==null&&k!==sidst; 
   opgaveTegn(); requestAnimationFrame(maalAlle); }
 /* ── læringsstien: et kort øverst i panelet styrer eleven gennem gæt, prøv, forklar og tjek. Indholdet ligger i sti6.js ──
    Mens eleven gætter og svarer, er emnets eget indhold skjult, så svaret ikke står der. LS.i er trinnet, LS.f er fasen, LS.g er det, der er gemt */
-var SJ=window.DJHSTI, STR=SJ?SJ.trin:[], LS={i:null,f:'g',gaet:null,rigtig:null,fejl:0,siden:0,fundet:[],rep:null,g:SJ&&SJ.hent('djh-komp-sti',{})||{}};
-var stiK=el('section','stikort ctrl'), stiT=knap('pigang','',function(){ vis(STR[LS.i].e); }), stiS=knap('stistart','',function(){ var n=stiNaeste(); if(stiAntal()) vis('sti'); else stiVis(n); });
+var SJ=window.DJHSTI, STR=SJ?SJ.trin:[], LS={i:null,f:'g',gaet:null,rigtig:null,fejl:0,siden:0,fundet:[],rep:null,start:true,g:SJ&&SJ.hent('djh-komp-sti',{})||{}};
+var stiK=el('section','stikort ctrl'), stiT=knap('pigang','',function(){ vis(STR[LS.i].e); }), stiS=el('div','stivalg ctrl','<p>Hvordan vil du lære kompressoren at kende?</p>');
+/* valget, når man åbner kompressoren: guide eller frit. Det forsvinder, når man vælger, eller når man åbner et emne */
+stiS.setAttribute('role','group'); stiS.setAttribute('aria-label','Vælg guide, eller udforsk selv');
+stiS.appendChild(knap('stig','',function(){ if(stiAntal()) vis('sti'); else stiVis(0); })); stiS.appendChild(knap('','<b>Udforsk selv</b><small>Vælg emner og opgaver frit</small>',function(){ LS.start=false; stiValgVis(); hint.hidden=false; }));
+function stiValgVis(){ var v=LS.start&&nu===null&&findes('sti'); stiS.hidden=!v; if(LS.start&&nu===null) hint.hidden=v; }
 stiK.hidden=stiT.hidden=stiS.hidden=true; stiK.tabIndex=-1; scene.appendChild(stiS);
 function stiAntal(){ return STR.filter(function(q){ return LS.g[q.id]; }).length; }
 function stiNaeste(){ for(var i=0;i<STR.length;i++) if(!LS.g[STR[i].id]) return i; return -1; }
-function navTegn(){ [].forEach.call(nav.children,function(b){ b.hidden=b.dataset.g==='sti'&&!findes('sti'); }); stiS.hidden=!findes('sti')||nu!==null||hint.hidden; }
+function navTegn(){ [].forEach.call(nav.children,function(b){ b.hidden=b.dataset.g==='sti'&&!findes('sti'); }); stiValgVis(); }
 function stiGem(){ SJ.gem('djh-komp-sti',LS.g); }
 /* begynder et trin forfra. Modellen ryddes altid, så opgaven ikke er løst på forhånd */
 function stiVis(i){ if(iOpgave()||L.laer.mode==='log') udf.click(); if(sidst!==null) ryd(); LS.i=i; LS.f='g'; LS.gaet=null; LS.fejl=0; LS.siden=0; LS.fundet=[]; LS.rep=null; sidst=null; vis(STR[i].e); if(STR[i].id==='dele') skyd('snit',0); }      /* lukket hus: ellers kan man se svaret på gættet */
@@ -172,7 +176,7 @@ function stiTjek(q,b,rigtigt,blandet){ var h=el('p','stih'); h.setAttribute('rol
   b.appendChild(stiValg(q.t,function(j,k){ if(j===q.t.r) return rigtigt(); LS.fejl++; k.disabled=true; k.classList.add('nej'); h.hidden=false; h.innerHTML='<b>Ikke helt.</b> '+q.t.n; h.scrollIntoView({block:'nearest'}); },blandet)); b.appendChild(h); }
 function stiFrem(b,t,f){ var k=knap('stifrem',t,f); b.appendChild(k); return k; }
 function stiTegn(){ var q=LS.i===null?null:STR[LS.i], rep=LS.rep&&nu==='sti', til=rep||!!q&&nu===q.e, aaben=til&&!rep&&(LS.f==='p'||LS.f==='h');
-  stiK.hidden=!til; aside.classList.toggle('stifuld',til&&!aaben); aside.classList.toggle('stihf',aaben&&LS.f==='h'); H.classList.toggle('stia',til); ind.classList.toggle('stiproev',aaben); if(nu!==null) stiS.hidden=true; if(nu==='sti'&&!rep) stiOversigt(); if(q) stiT.textContent='Tilbage til trin '+(LS.i+1)+' · '+q.navn; var n=stiAntal(); stiS.textContent=n?'Fortsæt læringsstien · '+n+' af '+STR.length+' trin klaret':'Begynd læringsstien';
+  stiK.hidden=!til; aside.classList.toggle('stifuld',til&&!aaben); aside.classList.toggle('stihf',aaben&&LS.f==='h'); H.classList.toggle('stia',til); ind.classList.toggle('stiproev',aaben); if(nu!==null){ LS.start=false; stiS.hidden=true; } if(nu==='sti'&&!rep) stiOversigt(); if(q) stiT.textContent='Tilbage til trin '+(LS.i+1)+' · '+q.navn; var n=stiAntal(); stiS.querySelector('.stig').innerHTML='<b>'+(n?'Fortsæt guiden':'Bliv guidet')+'</b><small>'+(n?n+' af '+STR.length+' trin klaret':'Ni trin, der bygger på hinanden')+'</small>';
   if(!til) return; stiK.textContent=''; var b=el('div','stib'), hd=el('div','stihd'), k;
   if(rep){ stiGenvis(hd,b); stiK.appendChild(hd); stiK.appendChild(b); return; }
   hd.appendChild(el('b','','Trin '+(LS.i+1)+' af '+STR.length+' · '+q.navn)); hd.appendChild(knap('stilink','Oversigt',function(){ vis('sti'); })); stiK.setAttribute('aria-label','Læringssti, trin '+(LS.i+1)+': '+q.navn);
@@ -195,6 +199,7 @@ function stiOversigt(){ var e=boks.sti, o=e.querySelector('.stiov'), n=stiAntal(
   var l=el('div','stimaal','<div class="bar" role="img" aria-label="'+n+' af '+STR.length+' trin klaret"><i style="width:'+n/STR.length*100+'%"></i></div><span>'+n+' af '+STR.length+'</span>'); o.appendChild(l);
   if(n>=2) o.appendChild(knap('','Genopfrisk '+Math.min(3,n)+' spørgsmål',stiGen));
   SJ.et.forEach(function(t,x){ o.appendChild(el('h3','egh',t)); var ol=el('ol','stil'); STR.forEach(function(q,j){ if(q.et!==x) return; var g=LS.g[q.id], li=el('li'), b=knap(g?'faerdig':'','<i aria-hidden="true">'+(g?'✓':j+1)+'</i><span><b>'+q.navn+'</b><small>'+q.maal.charAt(0).toUpperCase()+q.maal.slice(1)+'</small></span>',function(){ if(LS.i===j&&LS.f!=='s') vis(q.e); else stiVis(j); }); b.setAttribute('aria-label','Trin '+(j+1)+', '+q.navn+(g?', klaret':'')); li.appendChild(b); ol.appendChild(li); }); o.appendChild(ol); });
+  if(LS.i!==null) o.insertBefore(knap('','Stop guiden, og udforsk selv',function(){ LS.i=null; if(iOpgave()) udf.click(); vis(null); hint.hidden=false; }),l);
   if(n){ o.appendChild(knap('stilink','Begynd forfra',function(){ if(!confirm('Slet dine klarede trin på denne computer? Logbogen bliver stående.')) return; LS.g={}; LS.i=null; stiGem(); stiOversigt(); })); }
   e.appendChild(o); }
 /* genopfrisk: op til tre spørgsmål fra klarede trin. Dem, der var svære, og dem, der er længst siden, kommer først */
@@ -216,7 +221,8 @@ var STICSS='\n.stikort{flex:none;max-height:62%;overflow:auto;padding:12px 16px 
 '\n.stid{list-style:none;margin:0 0 10px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:14.5px} .stid li:before{content:"○";display:inline-block;width:20px;color:var(--ui-muted)} .stid li.faerdig{color:#1d6b40;font-weight:600} .stid li.faerdig:before{content:"✓";color:#1d6b40}'+
 '\n.stimaal{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--ui-muted);margin:10px 0;font-variant-numeric:tabular-nums} .stimaal .bar{flex:1 1 auto;height:8px;border-radius:4px;background:#dfe6ec;overflow:hidden;margin:0} .stimaal .bar i{display:block;height:100%;background:#2E8B57} .stiov .egh{margin:16px 0 6px}'+
 '\n.stil{list-style:none;margin:0;padding:0;display:grid;gap:4px} .pn .stil button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:7px 10px;min-height:48px;white-space:normal} .stil i{flex:none;width:26px;height:26px;border-radius:50%;background:#e4ebf2;display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13.5px} .stil .faerdig i{background:#2E8B57;color:#fff} .stil b{display:block;font-size:14.5px;font-weight:600} .stil small{display:block;font-size:13px;color:var(--ui-muted);line-height:1.3}'+
-'\n.stistart{position:absolute;left:50%;bottom:130px;transform:translateX(-50%);z-index:4;appearance:none;border:0;border-radius:24px;min-height:46px;padding:0 22px;background:#215E99;color:#fff;font:600 15px/1.2 "Segoe UI",system-ui,sans-serif;white-space:nowrap;cursor:pointer;box-shadow:0 4px 18px #14202b44} .stistart:hover{background:#1b4e80} .stistart:focus-visible{outline:3px solid #fff;outline-offset:-5px} @media (max-width:900px) and (orientation:portrait){ .stistart{bottom:54px} } @media (max-height:560px){ .stistart{bottom:100px} }'+
+'\n.stivalg{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:4;width:min(520px,calc(100% - 24px));box-sizing:border-box;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px 14px 14px;border-radius:12px;background:#fffffff2;box-shadow:0 4px 18px #14202b33} .stivalg p{grid-column:1/3;margin:0;font-size:15px;font-weight:600;text-align:center} .pn .stivalg button{display:block;text-align:center;min-height:56px;padding:8px 10px;white-space:normal;line-height:1.3} .stivalg b{display:block;font-size:15.5px;font-weight:600} .stivalg small{display:block;font-size:13px;color:var(--ui-muted)} .pn .stivalg .stig{background:#215E99;border-color:#215E99;color:#fff} .pn .stivalg .stig:hover{background:#1b4e80} .stivalg .stig small{color:#e3edf6} .pn .stiov>button:not(.stifrem):not(.stilink){margin-top:8px}'+
+'\n@media (max-width:900px) and (orientation:portrait){ .stivalg{bottom:12px} } @media (max-height:560px){ .stivalg{bottom:66px;padding:8px 10px 10px} .pn .stivalg button{min-height:44px} .stivalg small{display:none} }'+
 '\n@keyframes stiblink{0%,100%{box-shadow:0 0 0 0 #E58A0000}50%{box-shadow:0 0 0 5px #E58A00cc}} .stiblink{animation:stiblink .8s ease-in-out 4;border-radius:6px} @media (prefers-reduced-motion:reduce){.stiblink{animation:none;box-shadow:0 0 0 4px #E58A00}}';
 
 var igang=knap('pigang','Opgave i gang · tilbage til opgaven',function(){ vis('laer'); });
@@ -305,6 +311,6 @@ var c=el('style'); c.textContent=[
 var q0=/(?:^|[#&])emne=([a-z]+)/.exec(location.hash), st=iOpgave()||L.laer.mode==='log'?'laer':(q0&&EMNER[q0[1]]?q0[1]:null);
 aFoer=null; nyStr(); if(!/cam=/.test(location.hash)&&!iOpgave()) tilpas();
 if(st==='sti'&&!findes('sti')) st='ind'; navTegn(); var q1=/[#&]trin=([a-z]+)/.exec(location.hash), n1=q1&&st==='sti'?STR.map(function(q){ return q.id; }).indexOf(q1[1]):-1;
-if(st==='laer') sidst='laer'; if(st) naarKlar(function(){ if(n1>=0) stiVis(n1); else vis(st); }); else { vis(null); stiS.hidden=!findes('sti'); }
+if(st==='laer') sidst='laer'; if(st) naarKlar(function(){ if(n1>=0) stiVis(n1); else vis(st); }); else { vis(null); stiValgVis(); }
 window.DJHPANEL={vis:vis,nu:function(){ return nu; }};
 })();

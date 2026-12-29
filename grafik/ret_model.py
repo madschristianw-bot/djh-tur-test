@@ -502,10 +502,10 @@ LAERER = [
  ("«Hæv højtrykket», «Skift kompressoren».", "«Hæv højtrykket», «Skift kompressoren» og på 6CTEU-50LK «Nulstil alarmen, og prøv at starte igen»."),
  ("strøm ca. 70 % af max. driftsstrøm)", "strøm ca. 70 % af max. driftsstrøm; på 6CTEU-50LK 74,4 A fra BITZER Software)"),
  # læringsstien (sti6.js)
- ("""  <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>""", """  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti">Åbn læringsstien (6CTEU-50LK)</a>
+ ("""  <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>""", """  <a class="knap" href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti">Åbn guiden (6CTEU-50LK)</a>
   <a class="knap" href="kompressor-3d.html#laer=forudsig">Start med Forudsig</a>"""),
  ("""<h2>Forslag til forløb</h2>""", """<h2>Læringsstien: ni trin fra rundtur til reparation</h2>
-<p>På 6CTEU-50LK samler «Lær» emnerne til en vej gennem kompressoren. Trinnene bygger på hinanden, men eleven kan springe frit, og du kan linke direkte til et trin. Fremgangen gemmes kun i elevens egen browser. Hvert klaret trin står i logbogen.</p>
+<p>Når eleven åbner 6CTEU-50LK, kan eleven vælge «Bliv guidet» eller «Udforsk selv». Guiden er en vej gennem emnerne i menuen. Trinnene bygger på hinanden, men eleven kan springe frit, stoppe når som helst og fortsætte senere under «Guide». Du kan også linke direkte til et trin. Fremgangen gemmes kun i elevens egen browser. Hvert klaret trin står i logbogen.</p>
 <div class="tabel"><table>
   <tr><th>Trin</th><th>Eleven kan bagefter</th><th>Misforståelse, som gættet fanger</th><th>På det rigtige anlæg</th></tr>
   <tr><td><a href="kompressor-3d.html#type=6CTEU-50LK&amp;emne=sti&amp;trin=dele"><b>1 Delene</b></a></td><td>finde de vigtigste dele</td><td>Motoren sidder uden på eller i den sorte kasse</td><td>Finde klemkasse, skueglas og de tre topstykker på E-111</td></tr>
