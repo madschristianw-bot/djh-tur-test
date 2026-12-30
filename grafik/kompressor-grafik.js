@@ -208,6 +208,7 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
     if(del==='balancevaegt') return saet(o.rotation,'x',(o.position.x<ud.motor.mx?Math.PI:0)-Math.PI*0.1);
     if(g.userData.hel) return skiftGeo(o,g.userData.hel(bloed));
     if((g.userData.stoebt||(g.type==='ExtrudeGeometry'&&p.options&&p.options.bevelEnabled))&&aegte(o).isMeshStandardMaterial) bloed(g);
+    if(g.userData.fin) return skiftFast(o,g.userData.fin(24,36));
     if(del==='vikling'&&g.type==='TorusGeometry'&&p.tubularSegments===12&&!o.isInstancedMesh) skiftGeo(o,new THREE.TorusGeometry(p.radius,p.tube,24,36,p.arc).rotateY(Math.PI/2));
     else if(del==='statorkerne'&&g.type==='TorusGeometry'){ saet(o,'visible',false); } });
   /* mærkaterne (magnetfelt, pacemaker) på motordækslets lodrette side til højre for typeskiltet; placeringen er skønnet efter fotoene */
@@ -231,7 +232,7 @@ function drejning(fra,til){ var P=fra.attributes.position, Q=til.attributes.posi
 function rund(){ var set=new Map(); nuKomp.traverse(function(o){ if(!o.isMesh||o.isInstancedMesh||o.userData.indv||o.material.colorWrite===false) return; var g=o.geometry, p=g.parameters, R=p&&RUND[g.type]; if(!R||/^(cylinder|kompressionsrum|cylinderblok|gasvolumen|stempelring|vikling|statorkerne|krumtap|rotor|kortslutningsring|foring|trykkanal|oliekanal|stempelbolt)$/.test(o.userData.del)) return;
     var s=p[R[0]], r=R[2](p), til=Math.min(72,Math.max(16,2*Math.ceil(Math.PI/2/Math.acos(1-.00006/Math.max(r,.0009))))) /* højst 0,06 mm fra en rigtig cirkel */, ny=set.get(g); if(s<(g.type==='TubeGeometry'?5:10)||s>=til||r<.0009) return;
     if(ny===undefined){ var f=R[1](p,s), M=drejning(f,g); f.dispose(); ny=null; if(M){ ny=R[1](p,til,1); ny.applyMatrix4(M); } set.set(g,ny); }
-    if(ny) skiftFast(o,ny); }); }
+    if(ny){ skiftFast(o,ny); var L=o.userData.luk6; if(L) L.st.forEach(function(q,i){ var gl=q.geometry; q.geometry=i?L.st[0].geometry:L.f(ny); fortryd.push(function(){ if(!i) q.geometry.dispose(); q.geometry=gl; }); }); } }); }
 function geometriTilbage(doed){ geoSkift.forEach(function(g){ g[0].geometry=g[1]; g[2].dispose(); if(doed) g[1].dispose(); }); geoSkift=[]; fortryd.reverse().forEach(function(f){ f(); }); fortryd=[];
   ekstra.forEach(function(m){ if(m.parent) m.parent.remove(m); if(m.material.map) m.material.map.dispose(); m.material.dispose(); m.geometry.dispose(); }); ekstra=[]; }
 
@@ -402,7 +403,7 @@ var knap=document.createElement('button'); knap.type='button'; knap.id='grafikBt
 var stBtn=document.createElement('button'); stBtn.type='button'; stBtn.id='stempelBtn'; stBtn.textContent='Se stemplerne'; stBtn.title='Topstykket løftes, og snittet går gennem ventilpladens porte: du ser stempler, ventilplade og ventiler';
 /* Snittet ligger 11 mm foran akslen – midt gennem trykportene i den lodrette bank (snit 88). Længere inde skæres hele tryksiden af ventilpladen væk.
    aaben: topstykket er løftet, så ventilpladen ses fra oven. Ellers er det samlet (emnet Gassen, hvor gassen skal kunne følges gennem trykkammeret) */
-function stempler(aaben){ var n=document.getElementById('nulstil'), s=document.getElementById('snit'); if(trykket('rontBtn')) document.getElementById('rontBtn').click(); if(trykket('termoBtn')) document.getElementById('termoBtn').click(); n.click(); s.value=88; s.dispatchEvent(new Event('input'));
+function stempler(aaben){ if(!nuKomp) return; var n=document.getElementById('nulstil'), s=document.getElementById('snit'); if(trykket('rontBtn')) document.getElementById('rontBtn').click(); if(trykket('termoBtn')) document.getElementById('termoBtn').click(); n.click(); s.value=88; s.dispatchEvent(new Event('input'));
   var d=nuKomp.userData.dim, y=nuKomp.position.y+d.ay, x=(d.cxs[0]+d.cxs[1])/2, h=nuKomp.userData.spr.hoveder[1];
   if(aaben){ h.g.position.copy(h.u).multiplyScalar(0.075); if(!aktiv&&D.gas()) D.gas().pts.visible=false; }      /* «Nulstil» og «Skil delene ad» sætter det på plads igen */
   y+=aaben?0.156:0.115; D.ctl.target.set(x,y,0); if(aaben) cam.position.set(x+0.035,y+0.100,0.250); else cam.position.set(x+0.05,y+0.045,0.40); D.ctl.update(); }

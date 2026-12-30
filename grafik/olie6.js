@@ -17,12 +17,14 @@ function lomme6(){ var q=OP6, r=q.lom, m=q.c/2, a=0.0052, v=Math.acos((m-a)/r), 
   P.push([m+a,0.0143],[m-a,0.0143]); return P.map(function(k){ return new THREE.Vector2(k[0],k[1]); }); }
 function sinet6(){ var c=document.createElement('canvas'); c.width=c.height=32; var x=c.getContext('2d'); x.fillStyle='#4b545b'; x.fillRect(0,0,32,32); x.strokeStyle='#dfe5e9'; x.lineWidth=6; x.strokeRect(0,0,32,32); var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(34,17); t.encoding=THREE.sRGBEncoding; return t; }
 /* forvæggens plane yderside dækkede for pumpen: fladens trekanter deles i små stykker, og dem foran pumpehuset (radius 36,5 mm) tages væk. Kanten ligger skjult under dækslets ring */
-function aabn6(g,x0){ var P=g.attributes.position, N=g.attributes.normal, U=g.attributes.uv, L=g.attributes.lys, I=g.index.array, ny=[], p=[], n=[], u=[], l=[], cnt=P.count, C=new THREE.Vector3(x0,0,0), c=new THREE.Vector3(), T=new THREE.Triangle();
-  function del(a,b,d){ T.set(a[0],b[0],d[0]); T.closestPointToPoint(C,c); if(Math.hypot(c.y,c.z)>0.0365){ [a,b,d].forEach(function(q){ p.push(q[0].x,q[0].y,q[0].z); n.push(-1,0,0); u.push(q[1].x,q[1].y); l.push(q[2].x,q[2].y); ny.push(cnt++); }); return; }
+/* o: samme hul i en vandret flade – {C: midte, r: radius} */
+function aabn6(g,x0,o){ var P=g.attributes.position, N=g.attributes.normal, U=g.attributes.uv, L=g.attributes.lys, I=g.index.array, ny=[], p=[], n=[], u=[], l=[], cnt=P.count, C=o?o.C:new THREE.Vector3(x0,0,0), R=o?o.r:0.0365, c=new THREE.Vector3(), T=new THREE.Triangle();
+  function afs(){ return o?Math.hypot(c.x-C.x,c.z-C.z):Math.hypot(c.y,c.z); } function flade(i){ return o?Math.abs(P.getY(i)-C.y)<0.0002:P.getX(i)<x0+0.00005; }
+  function del(a,b,d){ T.set(a[0],b[0],d[0]); T.closestPointToPoint(C,c); if(afs()>R){ [a,b,d].forEach(function(q){ p.push(q[0].x,q[0].y,q[0].z); o?n.push(0,1,0):n.push(-1,0,0); u.push(q[1].x,q[1].y); l.push(q[2].x,q[2].y); ny.push(cnt++); }); return; }
     if(Math.max(a[0].distanceTo(b[0]),b[0].distanceTo(d[0]),d[0].distanceTo(a[0]))<0.003) return;
     function mid(k,l){ return [k[0].clone().lerp(l[0],.5),k[1].clone().lerp(l[1],.5),k[2].clone().lerp(l[2],.5)]; } var ab=mid(a,b), bd=mid(b,d), da=mid(d,a); del(a,ab,da); del(ab,b,bd); del(da,bd,d); del(ab,bd,da); }
   function v(i){ return [new THREE.Vector3().fromBufferAttribute(P,i),new THREE.Vector2().fromBufferAttribute(U,i),L?new THREE.Vector2(L.array[2*i],L.array[2*i+1]):new THREE.Vector2()]; }
-  for(var i=0;i<I.length;i+=3){ if(P.getX(I[i])<x0+0.00005&&P.getX(I[i+1])<x0+0.00005&&P.getX(I[i+2])<x0+0.00005){ T.set(v(I[i])[0],v(I[i+1])[0],v(I[i+2])[0]); T.closestPointToPoint(C,c); if(Math.hypot(c.y,c.z)<=0.0365){ del(v(I[i]),v(I[i+1]),v(I[i+2])); continue; } } ny.push(I[i],I[i+1],I[i+2]); }
+  for(var i=0;i<I.length;i+=3){ if(flade(I[i])&&flade(I[i+1])&&flade(I[i+2])){ T.set(v(I[i])[0],v(I[i+1])[0],v(I[i+2])[0]); T.closestPointToPoint(C,c); if(afs()<=R){ del(v(I[i]),v(I[i+1]),v(I[i+2])); continue; } } ny.push(I[i],I[i+1],I[i+2]); }
   var q=new THREE.BufferGeometry(); function saml(A,b,k){ var F=new Float32Array(A.count*k+b.length); for(var i=0;i<A.count;i++){ F[i*k]=A.getX(i); F[i*k+1]=A.getY(i); if(k>2) F[i*k+2]=A.getZ(i); } F.set(b,A.count*k); return new THREE.BufferAttribute(F,k); }
   q.setAttribute('position',saml(P,p,3)); q.setAttribute('normal',saml(N,n,3)); q.setAttribute('uv',saml(U,u,2)); if(L){ var la=new Uint8Array(L.array.length+l.length); la.set(L.array); la.set(l,L.array.length); q.setAttribute('lys',new THREE.BufferAttribute(la,2,true)); } q.setIndex(new THREE.BufferAttribute(new Uint32Array(ny),1)); return q; }
 /* sugevejen: fra sien ind i væggen og op gennem lejedækslet til pumpens sugelomme */
@@ -37,7 +39,7 @@ function pumpe6(g,x0,ay,tandhjul,boreM,krum){ var q=OP6, JERN=mat('#8f989f',{m:.
   var b=new THREE.Shape(); b.absarc(0,0,0.0353,0,Math.PI*2,false); b.holes.push(hul(0.0064));
   [[f,0.0004,q.xg],[b,q.xg,q.xh]].forEach(function(k){ var G=plade6(k[0],k[1],k[2]), o=ny(G,JERN,D,V(x0,ay,0)); stencil(o,G,'h4'); });
   /* olien i lommen: en tynd, mørk film på lommens bund, så hjulene ses mod den */
-  ol6.film=ny(plade6(new THREE.Shape(lomme6()),q.xg-0.0008,q.xg-0.0001),mat('#8a4f0a',{r:.25,klip:1}).clone(),D,V(x0,ay,0)); ol6.film.castShadow=false;
+  ol6.film=ny(plade6(new THREE.Shape(lomme6()),q.xg-0.0008,q.xg-0.0001),mat('#8a4f0a',{r:.25,klip:1}).clone(),D,V(x0,ay,0)); ol6.film.castShadow=false; ol6.film.material.clippingPlanes=[clip];
   var STAAL=mat('#eef2f5',{m:.35,r:.33}), STAAL2=mat('#eef2f5',{m:.35,r:.33,klip:1});
   tandhjul.push({m:ny(tandhjul6(false),STAAL,D,V(x0,ay,0)),s:1});                          /* sidder på akslens medbringertap */
   tandhjul.push({m:ny(tandhjul6(true),STAAL2,D,V(x0,ay,q.c)),s:-1});                       /* det drevne hjul på sin egen tap */

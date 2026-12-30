@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'snit6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
  # AI-mærkningen: velkomsten siger det fra første øjekast. Emnet «Kilder og AI» ligger i kompressor-panel.js
  ("Modellen og læringsopgaverne afprøves med elever og lærere hos DJH.", "Modellen, teksterne og opgaverne er <b>lavet med AI</b> og afprøves med elever og lærere hos DJH."),
@@ -80,6 +80,8 @@ S6 = [
  ("||d==='vikling'||d==='statorkerne') return 'motor';", "||/^(vikling|statorkerne|rotor|kortslutningsring|magnet|ptcfoler|motorledning)$/.test(d)) return 'motor';"),   # rotor og ledninger ligger i den kolde sugegas ligesom viklingerne
  ("  afspaerring(spr.ende,slP,V(1,0,0),V(-1,0,0),sl,'SL',V(0,1,0),lavKode);", "  var nV6=parts.length; afspaerring(spr.ende,slP,V(1,0,0),V(-1,0,0),sl,'SL',V(0,1,0),lavKode); if(S6) slSnit6(spr.ende,slP,parts.slice(nV6),sl);"),
  ("if(paa&&(GHOST_DELE[d]||", "if(paa&&(GHOST_DELE[d]||o.userData.pakning||"),
+ ("bygKoel(T,f); if(rontgen) saetRontgen(true);", "bygKoel(T,f); sn6Byg(); if(rontgen) saetRontgen(true);"),
+ ("m.position.copy(pos); m.quaternion.copy(q); }); }", "m.position.copy(pos); m.quaternion.copy(q); }); sn6Opd(pos,q,paa); }"),
  ("T.cyl===6?[-55,0,55]", "T.cyl===6?[-60,0,60]"),
  ("var vpl=Rk+0.046; ", "var vpl=S6?0.156:Rk+0.046; "),
  ("dx=Lc*0.36, nb=banker.length;", "dx=S6?0.096:Lc*0.36, nb=banker.length;"),
@@ -199,7 +201,7 @@ S6 += [
  ("add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer');", "add(komp,new THREE.TubeGeometry(kc,48,0.0032,8,false),KAB,'varmer'); if(S6) komp.userData.kab6.push(parts[parts.length-1]);"),
  ("tilsl.kabler.visible=e<0.02;", "tilsl.kabler.visible=e<0.02; (komp.userData.kab6||[]).forEach(function(k){ k.visible=e<0.02; }); (komp.userData.kant6||[]).forEach(function(k){ k.visible=e>0.001; });"),
  ('''  if(d==='fod'||d==='ramme'||''', '''  if(d==='fod'&&komp.userData.T.cyl===6) return o.parent===komp?'kappe':'motor';\n  if(d==='fod'||d==='ramme'||'''),
- ("  hu=stencil(me,me.geometry,'h5');", "  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); return; }\n  hu=stencil(me,me.geometry,'h5');"),
+ ("  hu=stencil(me,me.geometry,'h5');", "  if(komp.userData.T.cyl===6){ me.userData.hul=stencil(me,luk6(me.geometry),'h5'); var ivM=me.userData.ivM||(me.userData.ivM=new THREE.MeshStandardMaterial({color:'#c0392b',roughness:.72,metalness:.04,side:THREE.BackSide,clippingPlanes:[clip].concat((me.material.clippingPlanes||[]).slice(1,2).map(function(q){ return new THREE.Plane(q.normal,q.constant+0.0026); })),envMapIntensity:.38})), iv=new THREE.Mesh(me.geometry,ivM); iv.userData.indv=1; iv.userData.del='trykkanal'; iv.raycast=function(){}; me.add(iv); snitObj.push(iv); me.userData.hul.push(iv); return; }\n  hu=stencil(me,me.geometry,'h5');"),
 ]
 S6 += [
  # cylinderblokkens overside lå som et låg over boringerne (set, når topstykke og ventilplade er løftet)

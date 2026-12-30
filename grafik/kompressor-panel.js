@@ -51,7 +51,9 @@ var GRUPPER=[['sti','Guide',['sti']],['ind','Se ind',['ind']],['gas','Gassen',['
 /* ── byg emnerne af de knapper og tekster, der allerede findes ── */
 var ind=el('div','pind'), boks={}, tm=Object.create(null); aside.appendChild(ind);   /* skal ligge i siden hele tiden, ellers finder getElementById ikke delene */
 Object.keys(EMNER).forEach(function(k){ var e=boks[k]=el('section','emne'); e.dataset.e=k; e.hidden=true; e.setAttribute('aria-label',EMNER[k].navn);
-  e.appendChild(el('h2','eh',ikon(k)+'<span>'+EMNER[k].sp+'</span>')); var p=el('p','ekort'); p.dataset.kort=k; e.appendChild(p); ind.appendChild(e); });
+  e.appendChild(el('h2','eh',ikon(k)+'<span>'+EMNER[k].sp+'</span>')); var p=el('p','ekort'); p.dataset.kort=k; e.appendChild(p);
+  if(k==='ind') e.appendChild(el('ul','efarv',[['#ecd25a','Støbegods'],['#b7c2cc','Stål'],['#d98a55','Kobber'],['#3b4249','Plast']].map(function(q){ return '<li><i style="background:'+q[0]+'"></i>'+q[1]+'</li>'; }).join(''))).setAttribute('aria-label','Farver, hvor delene er skåret over');   /* gælder snitfladerne på den 6-cylindrede (snit6.js) */
+  ind.appendChild(e); });
 function gruppe(titel,noder){ var g=el('div','egr ctrl'); if(titel) g.appendChild(el('h3','egh',titel)); var rk=el('div','rk');
   noder.forEach(function(n){ if(n) rk.appendChild(n); }); g.appendChild(rk); return g; }
 function fold(titel,noder){ var d=el('details','efold'), s=el('summary',null,titel); d.appendChild(s); noder.forEach(function(n){ if(n) d.appendChild(n); }); return d; }
@@ -140,7 +142,7 @@ function stil(k){ if(!k||iOpgave()||laast(k)) return; if(VIS[k]()!=='eget') tilp
 function naarKlar(f){ requestAnimationFrame(function(){ requestAnimationFrame(f); }); }      /* efter et typeskift skal den nye model være tegnet først */
 function laast(k){ if(k==='skift') return iOpgave(); var p={crii:'criiPanel',olie:'oliePanel',koel:'koelPanel',motor:'motorPanel',klem:'klemPanel'}[k]; return !!p&&$(p).hidden; }
 function tekster(){ Object.keys(EMNER).forEach(function(k){ var p=boks[k].querySelector('.ekort'), t=EMNER[k].kort; t=typeof t==='function'?t():t;
-    if(laast(k)) t='Skjult, mens du løser en opgave, så svaret ikke bliver afsløret.'; p.hidden=!t; if(p.textContent!==t) p.textContent=t; }); }
+    if(laast(k)) t='Skjult, mens du løser en opgave, så svaret ikke bliver afsløret.'; p.hidden=!t; if(p.textContent!==t) p.textContent=t; }); boks.ind.querySelector('.efarv').hidden=!seks()||laast('ind'); }
 function findes(k){ return k==='sti'?seks()&&!!SJ:k!=='skift'||seks()&&!!$('skiftBox'); }
 function gruppeAf(k){ return GRUPPER.filter(function(g){ return g[2].indexOf(k)>=0; })[0]; }
 function maalAlle(){ Object.keys(tm).forEach(function(k){ tm[k].maal(); }); }
@@ -325,7 +327,7 @@ var c=el('style'); c.textContent=[
 /* panelet */
 '.pas{display:none!important} .paaben .pas{display:flex!important;flex-direction:column;gap:0!important;position:relative;background:var(--ui-panel);border:1px solid var(--ui-rule);border-radius:8px;overflow:hidden!important}',
 '.pind{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain} .emne{padding:14px 16px 20px} .emne .panel{border:0;padding:0;background:none} .emne .panel>h3{display:none} .emne[data-e=data] .panel>h3{display:block}',
-'.eh{display:flex;align-items:center;gap:10px;margin:0 34px 4px 0;font-size:19px;line-height:1.25} .eh svg{width:26px;height:26px;flex:none;color:var(--ui-accent)} .ekort{margin:0 0 12px;font-size:15px;line-height:1.5;max-width:60ch}',
+'.eh{display:flex;align-items:center;gap:10px;margin:0 34px 4px 0;font-size:19px;line-height:1.25} .eh svg{width:26px;height:26px;flex:none;color:var(--ui-accent)} .ekort{margin:0 0 12px;font-size:15px;line-height:1.5;max-width:60ch} .efarv{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px} .efarv[hidden]{display:none} .efarv li{display:flex;align-items:center;gap:6px} .efarv i{width:14px;height:14px;border-radius:3px;border:1px solid #0003}',
 '.punder{display:flex;gap:4px;padding:10px 52px 0 16px;flex:none} .punder button{appearance:none;flex:1;border:1px solid var(--ui-rule);background:#fff;font:inherit;font-size:14px;min-height:42px;border-radius:8px;cursor:pointer} .punder button[aria-pressed=true]{background:#e4eef8;border-color:var(--ui-accent);color:#143f6b;font-weight:600} .punder:not([hidden])~.pind .eh{margin-right:0}',
 '.pn .ctrl button{min-height:44px;border-radius:8px} .pn .ctrl label{margin:0 0 2px;font-size:14px} .pn .ctrl button:disabled{opacity:.45;cursor:default} .egr{margin-top:14px} .egh{margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--ui-muted)} .egr .rk{margin-top:0;align-items:center} .elink{font-size:14px;color:var(--ui-accent);padding:12px 6px}',
 '.eskyd{margin-top:14px} .eskyd input{height:28px} .eboks{background:#f4f7fa;border-radius:8px;padding:10px 12px;margin-top:12px} .eboks .takt{margin:0;min-height:3em} .emne>.gas{margin-top:12px} .efejl{align-items:center} .efl{font-size:13.5px;color:var(--ui-muted);flex:1 0 100%;font-weight:600;margin-top:4px}',
