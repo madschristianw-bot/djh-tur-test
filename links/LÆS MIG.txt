@@ -81,7 +81,7 @@ ai-maerke.csv  (mærket «Lavet med AI» på siderne – AI-forordningens artike
   oev        ja = henvis også til øvelsen på kompressoren i 3D
   Skriv kun det, der passer. Tomme felter bliver ikke vist. Er kun teksterne ændret, er
   python -I ai_maerke.py  nok. Den siger OBS, hvis en side mangler en række.
-  Kompressoren i 3D og dens vejledning har deres eget mærke. Tavle 5 har intet mærke endnu.
+  Kompressoren i 3D og dens vejledning har deres eget mærke. Tavle 5 skal ikke have et mærke: En underviser har selv lavet den uden AI.
 
 Mapper på hjemmesiden (site/)
   tur/   3DVista-turen

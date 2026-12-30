@@ -8,7 +8,7 @@ import csv, fnmatch, html, json, pathlib, re, shutil, sys
 HER = pathlib.Path(__file__).resolve().parent
 SITE = HER / 'site'
 # sider uden mærket: kompressoren i 3D og dens vejledning har deres eget, QR-siderne er kun koder og henvisninger.
-# Tavle 5 er en færdig fil, som en underviser har leveret: den mærkes først, når det er oplyst, om der er brugt AI.
+# Tavle 5 har en underviser selv lavet uden AI (oplyst 30.12.2026), så den skal ikke have et mærke.
 UDEN = ('3D/kompressor-3d.html', '3D/kompressor-laerer.html', 'qr/*', 'tur/lib/*', 'h2-koel/tavle5/*')
 GL = re.compile(r'<script src="[^"]*ai-maerke\.js"[^>]*></script>\n?')
 
