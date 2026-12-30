@@ -128,6 +128,9 @@ function hus6(T,c){ komp.userData.ay6=c.ay; komp.userData.kab6=[]; komp.userData
   /* sokkel og pakflange under klemkassen, med åbning til motorledningerne */
   (function(){ stoeb(spr.motor,prX6([[0.152,-0.084],[0.152,0.084],[0.1685,0.084],[0.1685,-0.084]],X(412),X(577),0.003),'motorhus');
     stoeb(spr.motor,prX6([[0.168,-0.090],[0.168,0.090],[0.174,0.090],[0.174,-0.090]],X(410),X(579),0.0015),'motorhus');
+    /* pakning mellem flange og klemkasse (de 3 mm stod åbne, så man så klemmerne nedefra) */
+    var ps=new THREE.Shape(), px=0.0825, pz=0.088, pk=0.005, ph=new THREE.Path(); ps.moveTo(-px+pk,-pz); ps.lineTo(px-pk,-pz); ps.absarc(px-pk,-pz+pk,pk,-Math.PI/2,0,false); ps.lineTo(px,pz-pk); ps.absarc(px-pk,pz-pk,pk,0,Math.PI/2,false); ps.lineTo(-px+pk,pz); ps.absarc(-px+pk,pz-pk,pk,Math.PI/2,Math.PI,false); ps.lineTo(-px,-pz+pk); ps.absarc(-px+pk,-pz+pk,pk,Math.PI,Math.PI*1.5,false);
+    ph.absarc(0,0,0.040,0,Math.PI*2,true); ps.holes.push(ph); add(spr.motor,new THREE.ExtrudeGeometry(ps,{depth:0.0029,bevelEnabled:false,curveSegments:20}).rotateX(-Math.PI/2),mat('#1b1e21',{r:.8,klip:1}),'klemkasse',V(X(494.5),ay+0.17405,0)).userData.pakning=1;
     var g=new THREE.CylinderGeometry(0.040,0.040,0.0625,40,1,true), h=new THREE.Mesh(g,indMat(HVI)); h.position.set(0.119,ay+0.1445,0); h.userData.del='motorhus'; h.userData.indv=1; spr.motor.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(0.040,0.040,0.0625,40),'h6'); })();
   /* løfteøje */
   add(spr.motor,new THREE.TorusGeometry(0.0203,0.0052,16,48),M.staal,'loefteoeje',P(377.5,180.5)); 
@@ -140,11 +143,11 @@ function hus6(T,c){ komp.userData.ay6=c.ay; komp.userData.kab6=[]; komp.userData
     var hp=new THREE.Path(); hp.absarc(0,0,r,0,Math.PI*2,true); q.holes.push(hp);
     function fl(d,x,m,del){ var g=new THREE.ExtrudeGeometry(q,{depth:d-0.002,bevelEnabled:true,bevelThickness:0.001,bevelSize:0.001,bevelOffset:-0.001,bevelSegments:2,curveSegments:24}); g.rotateY(Math.PI/2); g.translate(x+0.001,ay+0.010,0); g.userData.stoebt=1; return fast(add(spr.ende,g,m,del)); }
     fl(0.0195,xe+0.0105,M.gron,'motorhus');                                              /* kompressorens flange: 94 × 94 mm, ydersiden er tegningens X 743 */
-    add(spr.ende,new THREE.BoxGeometry(0.0012,0.092,0.092),mat('#4c545c',{r:.6,m:.2,klip:1}),'pakning',V(xe+0.0304,ay+0.010,0));
+    add(spr.ende,new THREE.ExtrudeGeometry(q,{depth:0.0012,bevelEnabled:false,curveSegments:24}).translate(0,0,-0.0006).rotateY(Math.PI/2).scale(1,0.985,0.985),mat('#4c545c',{r:.6,m:.2,klip:1}),'SL',V(xe+0.0304,ay+0.010,0)).userData.pakning=1;
     fl(0.0115,xe+0.0308,M.gron,'SL');                                                    /* ventilens flange */
     [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(w){ skrue6(spr.ende,V(xe+0.0423,ay+0.010+w[0]*0.0345,w[1]*0.0345),V(1,0,0),0.0085,0.0095,'SL',1); });
     /* sugeåbningen gennem motordækslet */
-    var g=new THREE.CylinderGeometry(r,r,0.0575,32,1,true).rotateZ(Math.PI/2), h=new THREE.Mesh(g,indMat('#aab4bc',1)); h.position.set(xe+0.0135,ay+0.010,0); h.userData.indv=1; h.userData.del='SL'; spr.ende.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r,r,0.0575,32).rotateZ(Math.PI/2),'h6'); })();
+    var g=new THREE.CylinderGeometry(r,r,0.0575,32,1,true).rotateZ(Math.PI/2), h=new THREE.Mesh(g,indMat('#aab4bc',1)); h.position.set(xe+0.0135,ay+0.010,0); h.userData.indv=1; h.userData.del='SL'; spr.ende.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r,r,0.0755,32).rotateZ(Math.PI/2).translate(-0.009,0,0),'h6'); })();   /* støbegodsets egen boring går 18 mm længere ind end væggen; uden forlængelsen blev det stykke gult */
 
   /* typeskiltet er en hvid mærkat til højre for olieproppen (tilslutning 5), som på fotoene af rackets BITZER-kompressorer. Teksten på E-111's eget skilt er ikke aflæst */
   var ts=tekstPlan([{t:'BITZER',y:.17,s:.2,b:1},{t:'6CTEU-50LK',y:.42,s:.17,b:1},{t:'CO₂ · R744',y:.64,s:.12},{t:'400 V 3~ 50 Hz',y:.83,s:.1}],0.080,0.036,{bg:'#eef1f2',kant:'#b9c1c6',m:.02,r:.4,klip:1});
@@ -155,7 +158,7 @@ function dl6(xH,ay,dl){ var r=dl/2, D='DL', b=0.040;
   var s=new THREE.Shape(), k=0.011; s.moveTo(-b+k,-b); s.lineTo(b-k,-b); s.absarc(b-k,-b+k,k,-Math.PI/2,0,false); s.lineTo(b,b-k); s.absarc(b-k,b-k,k,0,Math.PI/2,false); s.lineTo(-b+k,b); s.absarc(-b+k,b-k,k,Math.PI/2,Math.PI,false); s.lineTo(-b,-b+k); s.absarc(-b+k,-b+k,k,Math.PI,Math.PI*1.5,false);
   function op(y0,y1,m,del){ var g=klods6(s,y0,y1,0.0015); g.userData.stoebt=1; g.translate(xH,ay,0); return fast(add(komp,g,m,del)); }
   op(0.1375,0.191,M.gron,'trykbro'); op(0.1916,0.2095,M.gron,D);
-  add(komp,new THREE.BoxGeometry(0.076,0.0008,0.076),mat('#4c545c',{r:.6,m:.2,klip:1}),'pakning',V(xH,ay+0.1913,0));
+  add(komp,new THREE.ExtrudeGeometry(s,{depth:0.0008,bevelEnabled:false,curveSegments:16}).translate(0,0,-0.0004).rotateX(-Math.PI/2).scale(0.975,1,0.975),mat('#4c545c',{r:.6,m:.2,klip:1}),D,V(xH,ay+0.1913,0)).userData.pakning=1;   /* hører til ventilen: samme forklaring og temperatur */
   [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(w){ skrue6(komp,V(xH+w[0]*0.028,ay+0.2095,w[1]*0.028),V(0,1,0),0.0082,0.0095,D,1); });
   /* lodret boring op gennem sokkel og flange */
   var g=new THREE.CylinderGeometry(r*0.9,r*0.9,0.0935,28,1,true), h=new THREE.Mesh(g,indMat('#c0392b')); h.position.set(xH,ay+0.18375,0); h.userData.indv=1; h.userData.del='trykbro'; komp.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r*0.9,r*0.9,0.0935,28),'h5');
@@ -165,13 +168,50 @@ function dl6(xH,ay,dl){ var r=dl/2, D='DL', b=0.040;
   function tv(r1,r2,z0,z1,n,m){ return add(komp,new THREE.CylinderGeometry(r2,r1,z1-z0,n).rotateX(Math.PI/2),m,D,V(xH,yV,(z0+z1)/2)); }
   fast(tv(0.0225,0.0225,-0.046,0.050,40,M.gron));
   /* gennemløb og spindel inde i ventilen */
-  (function(){ var L=0.092, g2=new THREE.CylinderGeometry(r*0.9,r*0.9,L,28,1,true).rotateX(Math.PI/2), b2=new THREE.Mesh(g2,indMat('#c0392b')); b2.position.set(xH,yV,0.026); b2.userData.indv=1; b2.userData.del=D; komp.add(b2); snitObj.push(b2); stencil(b2,new THREE.CylinderGeometry(r*0.9,r*0.9,L,28).rotateX(Math.PI/2),'h6');
-    tv(0.0055,0.0055,-0.058,-0.016,20,st); tv(0.0120,0.0120,-0.019,-0.0155,28,st); })(); tv(0.0205,0.0225,-0.049,-0.046,40,M.gron); tv(0.0225,0.0195,0.050,0.053,40,M.gron); fast(tv(r+0.0045,r+0.0045,0.053,0.070,32,M.gron)); tv(r+0.0045,r+0.0030,0.070,0.072,32,M.gron);
+  (function(){ var L=0.096, g2=new THREE.CylinderGeometry(r*0.9,r*0.9,L,28,1,true).rotateX(Math.PI/2), b2=new THREE.Mesh(g2,indMat('#c0392b')); b2.position.set(xH,yV,0.024);   /* bunden ligger bag det dybeste snit (z −20 mm); før faldt de sammen, og fladen flimrede */
+    var bb=new THREE.Mesh(new THREE.CircleGeometry(r*0.9,28),mat('#c0392b',{r:.72,klip:1})); bb.position.z=-L/2; bb.userData.indv=1; b2.add(bb); snitObj.push(bb); b2.userData.indv=1; b2.userData.del=D; komp.add(b2); snitObj.push(b2); stencil(b2,new THREE.CylinderGeometry(r*0.9,r*0.9,L,28).rotateX(Math.PI/2),'h6');
+    staal6(tv(0.0055,0.0055,-0.058,-0.019,20,st)); staal6(tv(0.0120,0.0120,-0.019,-0.0155,28,st)); })(); tv(0.0205,0.0225,-0.049,-0.046,40,M.gron); tv(0.0225,0.0195,0.050,0.053,40,M.gron); fast(tv(r+0.0045,r+0.0045,0.053,0.070,32,M.gron)); tv(r+0.0045,r+0.0030,0.070,0.072,32,M.gron);
   tv(0.0155,0.0155,-0.061,-0.049,6,st); tv(0.0125,0.0125,-0.092,-0.061,24,st); tv(0.0105,0.0125,-0.095,-0.092,24,st);
   /* serviceport (TX: én foroven) med messinghætte */
   add(komp,new THREE.CylinderGeometry(0.0045,0.0045,0.014,16),st,D,V(xH,yV+0.028,-0.030)); add(komp,new THREE.CylinderGeometry(0.0062,0.0062,0.009,6),me,D,V(xH,yV+0.038,-0.030));
   var o=new THREE.Object3D(); o.position.set(xH,yV+0.043,-0.030); komp.add(o); komp.userData.port=komp.userData.port||{}; komp.userData.port.DL={o:o,dir:V(0,1,0),kode:'TX'}; }
 /* indstøbt trykkanal fra hvert topstykkes trykkammer til boringen under DL (forløbet er skønnet) */
+/* stålgrå snitflade på en ståldel, også inde i en boring (tegnes efter at boringerne er renset) */
+function staal6(me,g){ stencil(me,g||me.geometry,'h4').forEach(function(q){ q.renderOrder=1.92; }); return me; }
+/* rør med endeflader: som en cylinder, men åben i midten (ri) */
+function ring6(r1,r2,ri,h){ var A=[], Q=[], U=[], I=[]; [new THREE.CylinderGeometry(r1,r2,h,72,1,true),new THREE.RingGeometry(ri,r1,72).rotateX(-Math.PI/2).translate(0,h/2,0),new THREE.RingGeometry(ri,r2,72).rotateX(Math.PI/2).translate(0,-h/2,0)].forEach(function(g){ var n=A.length/3, t=g.attributes; [[A,t.position],[Q,t.normal],[U,t.uv]].forEach(function(k){ for(var i=0;i<k[1].array.length;i++) k[0].push(k[1].array[i]); }); for(var i=0;i<g.index.count;i++) I.push(n+g.index.array[i]); });
+  var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(A,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2)); g.setIndex(I); return g; }
+/* samme form uden de stykker, hvor inde(x,y,z) er sand: fladerne deles i små trekanter (højst 4 mm), og dem i hullet udelades */
+function aaben6(hel,inde){ var g=hel.index?hel.toNonIndexed():hel, P=g.attributes.position.array, Q=g.attributes.normal.array, U=g.attributes.uv.array, A=[], B=[], C=[];
+  function hj(i){ return [P[3*i],P[3*i+1],P[3*i+2],Q[3*i],Q[3*i+1],Q[3*i+2],U[2*i],U[2*i+1]]; } function mi(a,b){ return a.map(function(v,k){ return (v+b[k])/2; }); } function la(a,b){ return Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]); }
+  function del(a,b,c){ var x=la(a,b), y=la(b,c), z=la(c,a), m=Math.max(x,y,z); if(m>0.004){ if(m===x){ m=mi(a,b); del(a,m,c); del(m,b,c); } else if(m===y){ m=mi(b,c); del(a,b,m); del(a,m,c); } else { m=mi(c,a); del(a,b,m); del(m,b,c); } return; }
+    if([a,b,c].some(function(q){ return inde(q[0],q[1],q[2]); })) return; [a,b,c].forEach(function(q){ A.push(q[0],q[1],q[2]); B.push(q[3],q[4],q[5]); C.push(q[6],q[7]); }); }
+  for(var i=0;i<P.length/3;i+=3) del(hj(i),hj(i+1),hj(i+2));
+  var h=new THREE.BufferGeometry(); h.setAttribute('position',new THREE.Float32BufferAttribute(A,3)); h.setAttribute('normal',new THREE.Float32BufferAttribute(B,3)); h.setAttribute('uv',new THREE.Float32BufferAttribute(C,2)); h.userData.hel=function(udglat){ udglat(hel); return aaben6(hel,inde); }; return h; }   /* den nye grafik udglatter kanterne på den hele form og skærer hullerne bagefter */
+/* SL-ventilen i snit: gult gods, gennemløb i en vinkel fra røret og ind i motordækslet, og spindel med ventiltallerken trukket helt tilbage (åben).
+   Det indvendige er skønnet; udvendigt er alt som før */
+function slSnit6(par,P,dele,sl){ var r=sl/2-0.002, bw=0.044+sl*0.35, B=bw/2, x0=-B-0.0085, x1=0.0168, top=B+0.0176, N=48, A=[], Q=[], I=[], i, st=mat('#c8d0d6',{m:.85,r:.22,klip:1});
+  dele.forEach(function(d){ var g=d.geometry, p=g.parameters, q=d.position, u, re, vandret; if(g.type==='ExtrudeGeometry'){ fast(d); d.geometry=aaben6(g,function(x,y,z){ return (x<0&&y*y+z*z<(r+0.0003)*(r+0.0003))||(y>0&&x*x+z*z<(r+0.0003)*(r+0.0003)); }); return; }
+    if(d.material===M.gron){ vandret=q.x<P.x-B; if(!vandret&&q.x>P.x+B){ fast(d); return; }      /* nakke mod flangen og muffe til røret: åbne ringe */
+      re=function(h){ return vandret?h.rotateZ(Math.PI/2):h; }; stencil(d,re(new THREE.CylinderGeometry(p.radiusTop,p.radiusBottom,p.height,72)),'+'); d.geometry=re(ring6(p.radiusTop,p.radiusBottom,r,p.height)); return; }
+    if(p.height<0.002) return;      /* gevindgangene ligger uden på spindelhalsen */
+    u=p.height===0.016?[15.5/16,0.00025]:p.height===0.012?[11/12,-0.0005]:null; staal6(d,u?new THREE.BufferGeometry().copy(g).scale(u[0],1,1).translate(u[1],0,0):null); });      /* delene overlapper lidt; i snittet må de kun røre hinanden */
+  /* to lige store boringer, der mødes på gering. Hver væg stopper, hvor den anden boring er åben */
+  function felt(a,b,c,d,na,nb){ var n=A.length/3; [a,b,c,d].forEach(function(q){ A.push(q[0],q[1],q[2]); }); [na,nb,nb,na].forEach(function(q){ Q.push(q[0],q[1],q[2]); }); I.push(n,n+1,n+2,n,n+2,n+3); }
+  for(i=0;i<N;i++){ var v=i/N*2*Math.PI, w=(i+1)/N*2*Math.PI, c1=Math.cos(v), s1=Math.sin(v), c2=Math.cos(w), s2=Math.sin(w), n1=[0,c1,s1], n2=[0,c2,s2], m1=[s1,0,c1], m2=[s2,0,c2];
+    function va(x,c,s){ return [x,r*c,r*s]; } function lo(y,s,c){ return [r*s,y,r*c]; }
+    if(c1>1e-6||c2>1e-6){ var e1=Math.max(0,c1)*r, e2=Math.max(0,c2)*r; felt(va(x0,c1,s1),va(x0,c2,s2),va(-e2,c2,s2),va(-e1,c1,s1),n1,n2); felt(va(e1,c1,s1),va(e2,c2,s2),va(x1,c2,s2),va(x1,c1,s1),n1,n2); }
+    else felt(va(x0,c1,s1),va(x0,c2,s2),va(x1,c2,s2),va(x1,c1,s1),n1,n2);
+    felt(lo(Math.abs(r*s1),s1,c1),lo(Math.abs(r*s2),s2,c2),lo(top,s2,c2),lo(top,s1,c1),m1,m2);
+    var k=A.length/3; A.push(x1,0,0, x1,r*c1,r*s1, x1,r*c2,r*s2); Q.push(1,0,0,1,0,0,1,0,0); I.push(k,k+1,k+2); }
+  var g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(A,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3)); g.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(A.length/3*2),2)); g.setIndex(I);
+  /* alle flader skal vende udad (materialet viser bagsiden) */
+  for(i=0;i<I.length;i+=3){ var a=I[i]*3, b=I[i+1]*3, c=I[i+2]*3, ab=[A[b]-A[a],A[b+1]-A[a+1],A[b+2]-A[a+2]], ac=[A[c]-A[a],A[c+1]-A[a+1],A[c+2]-A[a+2]];
+    if((ab[1]*ac[2]-ab[2]*ac[1])*Q[a]+(ab[2]*ac[0]-ab[0]*ac[2])*Q[a+1]+(ab[0]*ac[1]-ab[1]*ac[0])*Q[a+2]<0){ var t=I[i+1]; I[i+1]=I[i+2]; I[i+2]=t; } } g.setIndex(I);
+  var h=new THREE.Mesh(g,indMat('#aab4bc',1)); h.position.copy(P); h.userData.indv=1; h.userData.del='SL'; par.add(h); snitObj.push(h);
+  stencil(h,new THREE.CylinderGeometry(r,r,x1-x0,N).rotateZ(Math.PI/2).translate((x0+x1)/2,0,0),'h6'); stencil(h,new THREE.CylinderGeometry(r,r,top,N).translate(0,top/2,0),'h5');
+  function rd(r1,r2,a,b){ return staal6(add(par,new THREE.CylinderGeometry(r1,r2,b-a,36).rotateZ(-Math.PI/2),st,'SL',P.clone().add(V((a+b)/2,0,0)))); }
+  rd(0.0128,0.0108,0.0115,0.0148); rd(0.0055,0.0055,0.0148,B+0.0075); }
 /* mærkning på SL- og DL-røret: ét stykke tape om røret med to bånd i trykfarven og tre pile, der viser strømmens retning */
 function tape6(farve,r,h,ned){ var c=document.createElement('canvas'), x=c.getContext('2d'), k; c.width=768; c.height=256; x.fillStyle=farve; x.strokeStyle=farve; x.fillRect(0,0,768,44); x.fillRect(0,212,768,44);
   for(k=0;k<3;k++){ x.save(); x.translate(128+k*256,128); if(ned) x.scale(1,-1); x.beginPath(); x.moveTo(0,-72); x.lineTo(62,4); x.lineTo(24,4); x.lineTo(24,72); x.lineTo(-24,72); x.lineTo(-24,4); x.lineTo(-62,4); x.closePath(); x.fill(); x.restore(); }

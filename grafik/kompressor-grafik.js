@@ -193,7 +193,7 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
   K.traverse(function(o){ if(!o.isMesh) return; var g=o.geometry, p=g.parameters||{}, del=o.userData.del;
     if(o.material.colorWrite===false) return;                    /* stencil-kopier følger deres del */
     if(g.type==='ExtrudeGeometry'&&del==='plejlstang') return skiftFast(o,p.shapes.holes.length?former.ramme:former.krop);
-    if(del==='pakning'&&o.material.isMeshStandardMaterial) saet(o.material,'side',THREE.DoubleSide);      /* overskåret pakning: en mørk streg i stedet for en åben sprække */
+    if((del==='pakning'||o.userData.pakning)&&o.material.isMeshStandardMaterial) saet(o.material,'side',THREE.DoubleSide);      /* overskåret pakning: en mørk streg i stedet for en åben sprække */
     /* kravens huller i blokken faldt sammen med boringens væg og gav hvide streger: 1 mm større */
     if(g.type==='ExtrudeGeometry'&&del==='cylinderblok'&&o.userData.indv&&p.shapes&&p.shapes.holes&&p.shapes.holes.length){ var f=new THREE.Shape(p.shapes.getPoints()); p.shapes.holes.forEach(function(q){ var m=new THREE.Box2().setFromPoints(q.getPoints()).getCenter(new THREE.Vector2()), n=new THREE.Path(); n.absarc(m.x,m.y,G.hulD/2+0.0022,0,Math.PI*2,true); f.holes.push(n); });
       return skiftGeo(o,new THREE.ExtrudeGeometry(f,{depth:p.options.depth,bevelEnabled:false,curveSegments:48}).rotateX(-Math.PI/2)); }
@@ -206,6 +206,7 @@ function geometri(){ var K=nuKomp, ud=K.userData, d=ud.dim, Lc=d.Lc, x0=d.x0, va
     if(del==='magnet'&&!o.userData.snit6) return saet(o.rotation,'x',o.rotation.x-Math.PI/2);
     /* kontravægtene skal vende modsat krumtappenes vippemoment: 180° ved krumtapenden og 0° ved motorenden */
     if(del==='balancevaegt') return saet(o.rotation,'x',(o.position.x<ud.motor.mx?Math.PI:0)-Math.PI*0.1);
+    if(g.userData.hel) return skiftGeo(o,g.userData.hel(bloed));
     if((g.userData.stoebt||(g.type==='ExtrudeGeometry'&&p.options&&p.options.bevelEnabled))&&aegte(o).isMeshStandardMaterial) bloed(g);
     if(del==='vikling'&&g.type==='TorusGeometry'&&p.tubularSegments===12&&!o.isInstancedMesh) skiftGeo(o,new THREE.TorusGeometry(p.radius,p.tube,24,36,p.arc).rotateY(Math.PI/2));
     else if(del==='statorkerne'&&g.type==='TorusGeometry'){ saet(o,'visible',false); } });
@@ -228,7 +229,7 @@ function drejning(fra,til){ var P=fra.attributes.position, Q=til.attributes.posi
   function akser(A,o,e){ var x=e.clone().normalize(), z=e.clone().cross(d(A,k).sub(o)).normalize(); return new THREE.Matrix4().makeBasis(x,z.clone().cross(x),z).setPosition(o); }
   var M=akser(Q,q0,q1).multiply(akser(P,p0,p1).invert()); for(i=0;i<n;i++) if(a.fromBufferAttribute(P,i).applyMatrix4(M).distanceTo(d(Q,i))>2e-5) return null; return M; }
 function rund(){ var set=new Map(); nuKomp.traverse(function(o){ if(!o.isMesh||o.isInstancedMesh||o.userData.indv||o.material.colorWrite===false) return; var g=o.geometry, p=g.parameters, R=p&&RUND[g.type]; if(!R||/^(cylinder|kompressionsrum|cylinderblok|gasvolumen|stempelring|vikling|statorkerne|krumtap|rotor|kortslutningsring|foring|trykkanal|oliekanal|stempelbolt)$/.test(o.userData.del)) return;
-    var s=p[R[0]], r=R[2](p), til=r>.010?72:r>.005?44:r>.0025?28:16, ny=set.get(g); if(s<(g.type==='TubeGeometry'?5:10)||s>=til||r<.0009) return;
+    var s=p[R[0]], r=R[2](p), til=Math.min(72,Math.max(16,2*Math.ceil(Math.PI/2/Math.acos(1-.00006/Math.max(r,.0009))))) /* højst 0,06 mm fra en rigtig cirkel */, ny=set.get(g); if(s<(g.type==='TubeGeometry'?5:10)||s>=til||r<.0009) return;
     if(ny===undefined){ var f=R[1](p,s), M=drejning(f,g); f.dispose(); ny=null; if(M){ ny=R[1](p,til,1); ny.applyMatrix4(M); } set.set(g,ny); }
     if(ny) skiftFast(o,ny); }); }
 function geometriTilbage(doed){ geoSkift.forEach(function(g){ g[0].geometry=g[1]; g[2].dispose(); if(doed) g[1].dispose(); }); geoSkift=[]; fortryd.reverse().forEach(function(f){ f(); }); fortryd=[];
