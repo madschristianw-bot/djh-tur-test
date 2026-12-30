@@ -37,7 +37,7 @@ function pumpe6(g,x0,ay,tandhjul,boreM,krum){ var q=OP6, JERN=mat('#8f989f',{m:.
   var b=new THREE.Shape(); b.absarc(0,0,0.0353,0,Math.PI*2,false); b.holes.push(hul(0.0064));
   [[f,0.0004,q.xg],[b,q.xg,q.xh]].forEach(function(k){ var G=plade6(k[0],k[1],k[2]), o=ny(G,JERN,D,V(x0,ay,0)); stencil(o,G,'h4'); });
   /* olien i lommen: en tynd, mørk film på lommens bund, så hjulene ses mod den */
-  ny(plade6(new THREE.Shape(lomme6()),q.xg-0.0008,q.xg-0.0001),mat('#8a4f0a',{r:.25,klip:1}),D,V(x0,ay,0)).castShadow=false;
+  ol6.film=ny(plade6(new THREE.Shape(lomme6()),q.xg-0.0008,q.xg-0.0001),mat('#8a4f0a',{r:.25,klip:1}).clone(),D,V(x0,ay,0)); ol6.film.castShadow=false;
   var STAAL=mat('#eef2f5',{m:.35,r:.33}), STAAL2=mat('#eef2f5',{m:.35,r:.33,klip:1});
   tandhjul.push({m:ny(tandhjul6(false),STAAL,D,V(x0,ay,0)),s:1});                          /* sidder på akslens medbringertap */
   tandhjul.push({m:ny(tandhjul6(true),STAAL2,D,V(x0,ay,q.c)),s:-1});                       /* det drevne hjul på sin egen tap */

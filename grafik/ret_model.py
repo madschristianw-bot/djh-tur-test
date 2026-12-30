@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
  # AI-mærkningen: velkomsten siger det fra første øjekast. Emnet «Kilder og AI» ligger i kompressor-panel.js
  ("Modellen og læringsopgaverne afprøves med elever og lærere hos DJH.", "Modellen, teksterne og opgaverne er <b>lavet med AI</b> og afprøves med elever og lærere hos DJH."),
@@ -381,8 +381,9 @@ S6 += [
  ("  var C=Math.max(cr.min,kapacitet), d1=0,", "  var C=Math.max(cr.min,kapacitet); if(C>=66&&C<66.67) C=66.67;       /* trinnet «66 %»: én bank er koblet helt fra */\n  var d1=0,"),
  ("document.getElementById('criiBtn').onclick=function(){", "document.getElementById('criiBtn').onclick=function(){ if(cr6Vis(typeof laer!=='undefined'&&laer.mode==='fejl'?1:2)) return;"),
  ("styrestempel:['CRII-styrestempel','Stempel i skillevæggen under magnetspolen. Ved fuld last dækker det bypassportene. Når spolen får strøm, løfter det sig, og portene mellem trykkammer og sugekammer åbnes – banken arbejder så i tomgang.'],", "styrestempel:['CRII-styrestempel','Stemplet sidder under magnetspolen og hviler på et hult sæde. Ved fuld last holder det lukket. Når spolen får strøm, løfter det sig, og gassen løber fra trykkammeret ned gennem sædet til sugekammeret. Så arbejder banken i tomgang (KT-101-3). Målene er skønnet.'],"),
- ("O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; });", "O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; }); opdPumpe6(dt,flow,ff); ol6Frame();"),
- ("x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0};", "x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0}; ol6Byg(x0,ay); cr6Byg();"),
+ ("O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; });", "O.boreMs.forEach(function(m){ m.opacity=0.25+0.7*flow; }); opdPumpe6(dt,flow,ff); os6Frame(dt,flow,ff,koer,andel); ol6Frame();"),
+ ("x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0};", "x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0}; ol6Byg(x0,ay); os6Byg(x0,ay); cr6Byg();"),
+ ("    if(sd.p[i*3+1]<top||sd.liv[i]>2.5){", "    if(os6&&sd.p[i*3+1]<top) os6Dryp(sd.p[i*3],sd.p[i*3+2]); if(sd.p[i*3+1]<top||sd.liv[i]>2.5){"),   # dråben laver ringe i olien
  ("vis=visGas&&!pakke.aktiv, O=olie;", "vis=(visGas||ol6.paa)&&!pakke.aktiv, O=olie;"),
  ("R.render(S,cam); placerLabels(labels);", "R.render(S,cam); placerLabels(labels); if(ol6.lbl.length) placerLabels(ol6.lbl); cr6Maerk();"),
  ("document.getElementById('olieBtn').onclick=function(){", "document.getElementById('olieBtn').onclick=function(){ if(ol6Vis(0)) return;"),

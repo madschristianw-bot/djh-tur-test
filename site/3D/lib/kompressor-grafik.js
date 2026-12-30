@@ -70,12 +70,14 @@ var SLAGS={
   /* oliens overflade: langsomme krusninger, der følger krumtappens gang */
   olie:  'float o=smoothstep(0.6,0.95,vGN.y); vec2 p=vGP.xz; float T=gTid; vec2 d=vec2(0.0);'+
          ' d+=vec2(0.92,0.39)*cos(dot(p,vec2(0.92,0.39))*95.0+T*1.0)*0.5; d+=vec2(-0.55,0.83)*cos(dot(p,vec2(-0.55,0.83))*140.0+T*1.37)*0.4; d+=vec2(0.2,-0.98)*cos(dot(p,vec2(0.2,-0.98))*60.0+T*0.71)*0.6;'+
+         ' for(int i=0;i<10;i++){ vec2 e=p-gDryp[i].xy; float a=gDTid-gDryp[i].z, q=length(e)+1e-5, w=q-a*0.055; if(a<1.5) d+=e/q*sin(w*620.0)*exp(-w*w*2.2e4-a*2.4)*6.5; }'+
          ' g=vec3(d.x,0.0,d.y)*0.026*o; cG=g;'
 };
+var drypU={value:[]}, drypT={value:0}, drypNr=0; for(var dr=0;dr<10;dr++) drypU.value.push(new THREE.Vector3(0,0,-9));   /* dråber, der rammer olien: x, z og tid */
 function tilfoej(m,slags){ var kode=SLAGS[slags];
-  m.onBeforeCompile=function(sh){ sh.uniforms.gStoej={value:stoej}; sh.uniforms.gTid=tid; sh.uniforms.gLys=lysU;
+  m.onBeforeCompile=function(sh){ sh.uniforms.gStoej={value:stoej}; sh.uniforms.gTid=tid; if(slags==='olie'){ sh.uniforms.gDryp=drypU; sh.uniforms.gDTid=drypT; } sh.uniforms.gLys=lysU;
     sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vGP; varying vec3 vGN; varying float vGX; attribute vec2 lys; varying vec2 vLys;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLys=lys; vGP=position; vGN=normal; vGX=(modelMatrix*vec4(position,1.0)).x;');
-    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+FAELLES)
+    sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\n'+(slags==='olie'?'uniform vec3 gDryp[10]; uniform float gDTid;\n':'')+FAELLES)
       .replace('#include <map_fragment>','#include <map_fragment>\nvec3 g=vec3(0.0), cG=vec3(0.0); float rA=0.0, fF=1.0; { vec3 gW=pow(abs(vGN),vec3(4.0)); gW/=max(gW.x+gW.y+gW.z,1e-4); '+kode+' }\ndiffuseColor.rgb*=fF;')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+rA,0.04,1.0);')
       .replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=gBuk(normal,g);')
@@ -152,13 +154,15 @@ function stangFormer(G){ var ro=G.Re+0.0062, so=G.hulD*0.145+0.0042, lr=G.lr, zb
 /* i røntgen ligger delens rigtige materiale i userData.orgM */
 function aegte(o){ return o.userData.orgM||o.material; }
 function bytMat(o,m){ var gl=aegte(o); function s(x){ if(o.userData.orgM) o.userData.orgM=x; else o.material=x; } s(m); fortryd.push(function(){ s(gl); }); }
-function olieSnit(K,d){ var sump=null, ov=null; K.traverse(function(o){ if(o.isMesh&&o.userData.del==='olie'){ if(o.geometry.type==='BoxGeometry') sump=o; else if(o.geometry.type==='PlaneGeometry') ov=o; } }); if(!sump||!ov||!snit) return;
+var olieFlade=null, olieOv=null;
+function olieTx(){ var c=document.createElement('canvas'), x, g; c.width=4; c.height=128; x=c.getContext('2d'); g=x.createLinearGradient(0,0,0,128); [[0,'#f2c869'],[.03,'#e2a139'],[.25,'#d18d25'],[1,'#8a540d']].forEach(function(k){ g.addColorStop(k[0],k[1]); }); x.fillStyle=g; x.fillRect(0,0,4,128); var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; fortryd.push(function(){ t.dispose(); }); return t; }
+function olieSnit(K,d){ var sump=null, ov=null; K.traverse(function(o){ if(o.isMesh&&o.userData.del==='olie'){ if(o.geometry.type==='BoxGeometry') sump=o; else if(o.geometry.type==='PlaneGeometry') ov=o; } }); olieOv=ov; if(!sump||!ov||!snit) return;
   /* sumpens overside lå i samme plan som bølgenettet og gav pletter: fladen udelades */
   var g=sump.geometry.clone(), ix=[].slice.call(g.index.array); ix.splice(12,6); g.setIndex(ix); g.clearGroups(); skiftGeo(sump,g);
   var w=sump.geometry.parameters.width, dyb=sump.geometry.parameters.depth, h=sump.geometry.parameters.height, xa=d.x0+0.0358, xb=sump.position.x+w/2;
   [sump,ov].forEach(function(o){ saet(o.scale,'x',(xb-xa)/w); saet(o.position,'x',(xa+xb)/2); saet(o.material,'clippingPlanes',[snit]); o.material.needsUpdate=true; });
-  var c=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({color:'#d08a22',roughness:.25,transparent:true,opacity:.93,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
-  c.userData.del='olie'; c.userData.djhSnit=1; sump.parent.add(c); ekstra.push(c);
+  var c=new THREE.Mesh(new THREE.PlaneGeometry(1,1),new THREE.MeshStandardMaterial({map:olieTx(),emissive:'#f3e2b0',emissiveIntensity:0,roughness:.25,transparent:true,opacity:.93,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
+  c.userData.del='olie'; c.userData.djhSnit=1; sump.parent.add(c); ekstra.push(c); olieFlade=c; fortryd.push(function(){ olieFlade=null; });
   oliesnit=function(){ var z=snit.constant, H=h*sump.scale.y, hv=sump.userData.halv||[dyb/2,dyb/2], y0=H*Math.max(0,(Math.abs(z)-hv[0])/(hv[1]-hv[0]||1)); c.visible=sump.visible&&snit.normal.z<-0.999&&Math.abs(z)<hv[1]&&y0<H; if(c.visible){ c.position.set((xa+xb)/2,sump.position.y+(y0+H)/2,z-0.0002); c.scale.set(xb-xa,H-y0,1); } }; }
 /* bløde normaler: støbte kasser har afrundede kanter i få flader. Flader, der mødes i en flad vinkel (under ca. 40°), får fælles normal,
    så rundingen ser glat ud, mens skarpe kanter bliver ved med at være skarpe. Selve formen (og dermed snittet) ændres ikke */
@@ -224,12 +228,14 @@ var sForkl=document.createElement('div'); sForkl.id='stregForkl'; sForkl.classNa
 sForkl.innerHTML='<span><svg width="24" height="8" viewBox="0 0 24 8" aria-hidden="true" style="flex:none;margin:0"><path d="M0 4L20.5 1A3 3 0 0 1 20.5 7Z" style="fill:#1F5FA8;stroke:none"/></svg>Gassens vej. Lang streg = hurtig gas</span><span><i style="background:linear-gradient(90deg,#D6282822,#D62828)"></i>Tæt tåge = højt tryk</span><span><i style="background:#D99A1C;border-radius:50%;width:9px;height:9px"></i>Olie</span>';
 function visForkl(){ var f=document.getElementById('gasForkl'); if(f&&f.nextSibling!==sForkl) f.parentNode.insertBefore(sForkl,f.nextSibling); sForkl.hidden=!aktiv; sForkl.style.display=aktiv?'':'none'; }
 function gasPynt(){ nuKomp.traverse(function(o){ if(!o.isPoints||!o.material.isPointsMaterial||o.material.map===kugle) return;
-  if(o.material.vertexColors||o.userData.gas6){ stroem(o); return; }
+  if(o.userData.gas6&&o.userData.gas6.boble){ luft(o); return; } if(o.material.vertexColors||o.userData.gas6){ stroem(o); return; }
   saet(o.material,'map',kugle); saet(o.material,'alphaToCoverage',GL2); saet(o.material,'toneMapped',false); saet(o.material,'clippingPlanes',[gasPlan,gasLoft]); saet(o.material,'size',o.material.size*1.12); o.material.needsUpdate=true; }); }
 
 /* ───────── gas ─────────
-   Olie og væskedråber er kugler. Gassen er strømstreger i en tåge: stregen peger dér, hvor gassen løber hen, og er længst, hvor den løber hurtigst.
+   Væskedråber er kugler, og olien er blanke, gyldne dråber. Gassen er strømstreger i en tåge: stregen peger dér, hvor gassen løber hen, og er længst, hvor den løber hurtigst.
    Tågen er tættest, hvor gassen er tættest. Modellen regner stadig pladsen ud; her måles kun, hvor langt hver prik har flyttet sig siden sidste billede */
+/* gas og olie må ikke blive mørke af kontaktskyggerne: dækningen skrives i billedets alfakanal, og dér dæmpes skyggen, når billedet samles */
+function udenSkygge(m){ m.blending=THREE.CustomBlending; m.blendEquation=THREE.AddEquation; m.blendSrc=THREE.SrcAlphaFactor; m.blendDst=THREE.OneMinusSrcAlphaFactor; m.blendSrcAlpha=THREE.ZeroFactor; m.blendDstAlpha=THREE.OneMinusSrcAlphaFactor; return m; }
 var gasser=[], gasTid=0, gasU={skala:{value:1},skaerm:{value:new THREE.Vector2(1,1)},tau:{value:.25},snitV:{value:new THREE.Vector4(0,0,0,9)}};
 var GASV='attribute vec3 fart; attribute float liv, plads; uniform vec4 snitV; uniform vec2 skaerm; uniform float skala, tau, bred, lang; varying vec3 vC; varying vec2 vD; varying float vR, vA;\n#include <clipping_planes_pars_vertex>\n'+
   '#ifndef USE_COLOR\nuniform vec3 farve;\n#endif\n'+
@@ -244,11 +250,36 @@ var DISF='uniform float styrke; varying vec3 vC; varying float vA;\n#include <cl
 /* DISV: gløden om stregerne. Den ligger lidt længere væk end stregen selv, så den ikke dækker snitfladerne og ventilpladen */
 var DISV='attribute float liv; uniform float skala, bred; varying vec3 vC; varying float vA;\n#include <clipping_planes_pars_vertex>\n#ifndef USE_COLOR\nuniform vec3 farve;\n#endif\n'+
   'void main(){ vec4 mvPosition=modelViewMatrix*vec4(position,1.0); gl_Position=projectionMatrix*mvPosition; vec4 bag=projectionMatrix*vec4(mvPosition.xyz*(1.0+bred*0.45/length(mvPosition.xyz)),1.0); gl_Position.z=bag.z/bag.w*gl_Position.w; gl_PointSize=bred*skala/-mvPosition.z; vA=liv;\n#ifdef USE_COLOR\n vC=color;\n#else\n vC=farve;\n#endif\n#include <clipping_planes_vertex>\n}';
-function gasMat(o,vs,fs,un){ return new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:Object.assign({skala:gasU.skala,skaerm:gasU.skaerm,snitV:gasU.snitV,tau:gasU.tau,farve:{value:o.material.color}},un),vertexColors:!!o.material.vertexColors,transparent:true,depthWrite:false,toneMapped:false,clipping:true,clippingPlanes:[gasPlan,gasLoft]}); }
-function stroem(o){ var g=o.geometry, n=g.attributes.position.count, q=o.userData.gas6||{}, st=gasMat(o,GASV,GASF,{bred:{value:q.b||0.0042},lang:{value:q.l||0.018},styrke:{value:.95}}), di=gasMat(o,DISV,DISF,{bred:{value:q.d||0.024},styrke:{value:q.s||.13}});
+function gasMat(o,vs,fs,un){ return udenSkygge(new THREE.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:Object.assign({skala:gasU.skala,skaerm:gasU.skaerm,snitV:gasU.snitV,tau:gasU.tau,farve:{value:o.material.color}},un),vertexColors:!!o.material.vertexColors,transparent:true,depthWrite:false,toneMapped:false,clipping:true,clippingPlanes:[gasPlan,gasLoft]})); }
+/* olien: en blank dråbe, som bliver trukket ud, når den løber hurtigt */
+var OLIEF='uniform float styrke; varying vec3 vC; varying vec2 vD; varying float vR, vA;\n#include <clipping_planes_pars_fragment>\n'+
+  'void main(){\n#include <clipping_planes_fragment>\n vec2 p=vec2(gl_PointCoord.x-0.5,0.5-gl_PointCoord.y)*2.0, q=vec2(-vD.y,vD.x); float s=dot(p,vD), t=dot(p,q), h=1.0-vR, u=h>0.001?clamp((s+h)/(2.0*h),0.0,1.0):1.0;\n'+
+  ' vec2 e=vec2(s-clamp(s,-h,h),t)/(vR*mix(0.30,1.0,u)); float r=length(e); if(r>1.0) discard; vec3 n=vec3(vD*e.x+q*e.y,sqrt(1.0-r*r)); float l=max(0.0,dot(n,vec3(-0.45,0.62,0.64))), sp=pow(max(0.0,dot(n,vec3(-0.27,0.37,0.89))),36.0);\n'+
+  ' vec3 f=linearToOutputTexel(vec4(vC,1.0)).rgb; gl_FragColor=vec4(f*(0.50+0.68*l)+vec3(0.30,0.17,0.02)*(1.0-l)*n.z+sp*0.85,smoothstep(1.0,0.78,r)*mix(0.20,1.0,smoothstep(0.0,0.55,u))*styrke*vA); }';
+/* bobler: tynd, lys kant og en lille refleks. LUFT: gas, som pumpen suger med op. SKUM: skummet oven på kold olie. STIG: CO₂, der koger ud og stiger op */
+var BOBV='uniform float skala; varying float vA;\n#include <clipping_planes_pars_vertex>\n#ifdef LUFT\nattribute float liv; uniform float bred;\n#else\nattribute vec4 r; uniform vec4 kasse; uniform vec2 dyb; uniform float skum, ur, plan;\n#endif\n'+
+  'void main(){ vec3 p=position; float b;\n#ifdef LUFT\n b=bred; vA=liv;\n#else\n float x=mix(kasse.x,kasse.y,r.x), z=mix(-dyb.x,dyb.x,r.y);\n'+
+  '#ifdef STIG\n float f=fract(ur*(0.22+0.30*r.z)+r.w); b=(0.0016+0.0030*r.z*r.z)*(0.45+0.55*f); p=vec3(x+sin(ur*3.0+r.w*40.0)*0.0015,mix(kasse.z+0.003,kasse.w-0.001,f),plan<0.06?plan+0.0010-0.012*step(0.72,r.y)*r.y:z); vA=skum*smoothstep(0.0,0.12,f)*step(r.w,0.25+skum);\n'+
+  '#else\n if(z>plan) z=plan-(z-plan)*0.22; float f=fract(ur*(0.05+0.10*r.z)+r.w), h=fract(r.w*7.3+r.x*3.1); b=(0.0030+0.0062*r.z*r.z)*smoothstep(0.0,0.10,f)*(1.0-smoothstep(0.95,1.0,f))*mix(0.55,1.0,skum); p=vec3(x,kasse.w+dyb.y*skum*h*(0.75+0.25*sin(x*70.0+ur))-0.0008,z); vA=smoothstep(0.03,0.30,skum)*step(h*0.75,skum+0.1);\n#endif\n#endif\n'+
+  ' vec4 mvPosition=modelViewMatrix*vec4(p,1.0); gl_Position=projectionMatrix*mvPosition; gl_PointSize=max(2.0,b*skala/-mvPosition.z);\n#include <clipping_planes_vertex>\n}';
+var BOBF='uniform vec3 farve; uniform float fyld; varying float vA;\n#include <clipping_planes_pars_fragment>\n'+
+  'void main(){\n#include <clipping_planes_fragment>\n vec2 p=vec2(gl_PointCoord.x-0.5,0.5-gl_PointCoord.y)*2.0; float r=length(p); if(r>1.0||vA<0.01) discard; float k=smoothstep(0.55,0.88,r)*smoothstep(1.0,0.93,r), g=smoothstep(0.34,0.10,length(p-vec2(-0.36,0.40))), s=0.86+0.16*p.y-0.10*k;\n'+
+  ' gl_FragColor=vec4(mix(farve*s,vec3(1.0),max(g,0.35*k)),vA*max(fyld*smoothstep(1.0,0.9,r),max(0.85*k,g))); }';
+function bobMat(def,un){ return udenSkygge(new THREE.ShaderMaterial({vertexShader:BOBV,fragmentShader:BOBF,defines:def,uniforms:Object.assign({skala:gasU.skala},un),transparent:true,depthWrite:false,toneMapped:false,clipping:true,clippingPlanes:[gasPlan]})); }
+function luft(o){ var g=o.geometry, n=g.attributes.position.count, m=bobMat({LUFT:1},{bred:{value:o.userData.gas6.b},farve:{value:new THREE.Vector3(.80,.90,.98)},fyld:{value:.42}}); g.setAttribute('fart',new THREE.BufferAttribute(new Float32Array(n*3),3)); g.setAttribute('liv',new THREE.BufferAttribute(new Float32Array(n),1)); saet(o,'material',m);
+  var e={o:o,g:g,n:n,q:o.userData.gas6,foer:new Float32Array(g.attributes.position.array)}; gasser.push(e); fortryd.push(function(){ m.dispose(); gasser.splice(gasser.indexOf(e),1); }); }
+var skummet=null;
+function lommeOlie(){ var L=nuKomp.userData.olie6, m=L&&L.film; if(!m||m.blending===THREE.CustomBlending) return; ['transparent','opacity','blending','blendSrc','blendDst','blendEquation','blendSrcAlpha','blendDstAlpha'].forEach(function(k){ saet(m,k,m[k]); }); udenSkygge(m); m.transparent=true; m.opacity=.985; m.needsUpdate=true; }
+function skumPynt(){ var L=nuKomp.userData.olie6, far=olieFlade&&olieFlade.parent; if(!L||!far||skummet) return; var u={farve:{value:new THREE.Vector3(.985,.93,.79)},kasse:{value:new THREE.Vector4()},dyb:{value:new THREE.Vector2(.05,.016)},skum:{value:0},ur:drypT,plan:{value:9}};
+  function lag(n,def,fyld,orden){ var g=new THREE.BufferGeometry(), a=new Float32Array(n*4), i; for(i=0;i<n*4;i++) a[i]=Math.random(); g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(n*3),3)); g.setAttribute('r',new THREE.BufferAttribute(a,4)); var m=bobMat(def,Object.assign({fyld:{value:fyld}},u)), p=new THREE.Points(g,m); if(snit&&!def.STIG) m.clippingPlanes=[snit]; p.frustumCulled=false; p.raycast=function(){}; p.renderOrder=orden; p.visible=false; far.add(p); fortryd.push(function(){ far.remove(p); g.dispose(); m.dispose(); skummet=null; }); return p; }
+  skummet={u:u,L:[lag(170,{STIG:1},.16,8),lag(mobil?800:1300,{},.72,9)]}; }
+/* hvert billede: skummets højde, boblerne og ringene efter dråberne */
+function oliePynt(dt,koer){ var L=nuKomp.userData.olie6; if(!L) return; if(koer) drypT.value+=dt; while(L.dryp.length){ var d=L.dryp.shift(), v=drypU.value[drypNr=(drypNr+1)%10], o=olieOv; if(o) v.set((d[0]-o.position.x)/o.scale.x,(d[1]-o.position.z)/o.scale.z,drypT.value); }
+  if(olieFlade) olieFlade.material.emissiveIntensity=.30*L.skum; if(!skummet) return; var u=skummet.u, til=L.skum>.02&&!trykket('termoBtn'); skummet.L.forEach(function(p){ p.visible=til; }); if(!til) return; u.kasse.value.set(L.xa+.002,L.xb-.002,L.yb,L.top); u.dyb.value.x=L.hz*.96; u.skum.value=Math.min(1,L.skum); u.plan.value=snit&&snit.normal.z<-.99?snit.constant:9; skummet.L[0].visible=u.plan.value<.06; }
+function stroem(o){ var g=o.geometry, n=g.attributes.position.count, q=o.userData.gas6||{}, st=gasMat(o,GASV,q.olie?OLIEF:GASF,{bred:{value:q.b||0.0042},lang:{value:q.l||0.018},styrke:{value:.95}}), di=gasMat(o,DISV,DISF,{bred:{value:q.d||0.024},styrke:{value:q.s||.13}});
   g.setAttribute('fart',new THREE.BufferAttribute(new Float32Array(n*3),3)); g.setAttribute('liv',new THREE.BufferAttribute(new Float32Array(n),1));
-  var t=new THREE.Points(g,di); t.frustumCulled=false; t.renderOrder=o.renderOrder+4; t.raycast=function(){}; o.add(t); saet(o,'renderOrder',o.renderOrder+5); saet(o,'material',st);
-  var e={o:o,g:g,n:n,foer:new Float32Array(g.attributes.position.array)}; gasser.push(e); fortryd.push(function(){ o.remove(t); di.dispose(); st.dispose(); gasser.splice(gasser.indexOf(e),1); }); }
+  var t=new THREE.Points(g,di); t.frustumCulled=false; t.renderOrder=o.renderOrder+4; t.raycast=function(){}; if(!q.olie&&!q.kundis) o.add(t); saet(o,'renderOrder',o.renderOrder+(q.olie?1:5)); saet(o,'material',q.kundis?di:st);
+  var e={o:o,g:g,n:n,q:q,foer:new Float32Array(g.attributes.position.array)}; gasser.push(e); fortryd.push(function(){ o.remove(t); di.dispose(); st.dispose(); gasser.splice(gasser.indexOf(e),1); }); }
 /* tågen: regnes gennem rummet fra snittet til bagvæggen. Den tegnes på bagvæggen, så ventiler og stempler foran står rent */
 var gasStoej=null, taager=[], TAAGE={value:0};
 function lavStoej(){ if(gasStoej||!GL2) return; var N=32, d=new Uint8Array(N*N*N), G=[8,16], T=G.map(function(n){ var a=new Float32Array(n*n*n); for(var i=0;i<a.length;i++) a[i]=Math.random(); return a; }), i=0;
@@ -267,7 +298,7 @@ var RV='varying vec2 vU; varying vec3 vN, vP; void main(){ vU=uv; vN=normalMatri
 var RF='varying vec2 vU; varying vec3 vN, vP; uniform vec3 farve; uniform float tat, uro, langde, rad, vej;\n#ifdef STOEJ\nuniform highp sampler3D st;\n#endif\n'+
   'void main(){ float k=abs(dot(normalize(vN),normalize(vP))), s=0.5;\n#ifdef STOEJ\n float a=vU.y*6.2831853; vec3 q=vec3(vU.x*langde-vej*uro,cos(a)*rad,sin(a)*rad)*22.0; s=0.6*texture(st,q).r+0.4*texture(st,q*2.1+0.37).r;\n#endif\n'+
   ' gl_FragColor=vec4(mix(linearToOutputTexel(vec4(farve,1.0)).rgb,vec3(1.0),0.05+0.22*s),1.0-exp(-tat*2.0*rad*k*mix(0.35,1.65,s))); }';
-function taage(o,m,un){ m.transparent=true; m.depthWrite=false; m.toneMapped=false; if(gasStoej){ m.defines.STOEJ=1; m.uniforms.st={value:gasStoej}; } m.uniforms.uro=TAAGE; var t=new THREE.Mesh(un.g||o.geometry,m); t.raycast=function(){}; t.renderOrder=4; t.frustumCulled=o.frustumCulled; o.add(t);
+function taage(o,m,un){ udenSkygge(m); m.transparent=true; m.depthWrite=false; m.toneMapped=false; if(gasStoej){ m.defines.STOEJ=1; m.uniforms.st={value:gasStoej}; } m.uniforms.uro=TAAGE; var t=new THREE.Mesh(un.g||o.geometry,m); t.raycast=function(){}; t.renderOrder=4; t.frustumCulled=o.frustumCulled; o.add(t);
   var e={o:o,t:t,m:m,kammer:un.kammer,bank:un.bank}; taager.push(e); fortryd.push(function(){ o.remove(t); m.dispose(); if(un.g) un.g.dispose(); taager.splice(taager.indexOf(e),1); }); return e; }
 function gasTaage(){ lavStoej(); nuKomp.traverse(function(o){ if(!o.isMesh||o.userData.taage6) return; var d=o.userData.del, p=o.geometry.parameters||{}, m=o.material, kam=d==='sugekammer'||d==='trykkammer';
     if(d==='kompressionsrum'||kam){ if(!m.isMeshStandardMaterial) return; o.userData.taage6=1; fortryd.push(function(){ o.userData.taage6=0; }); saet(m,'visible',false);
@@ -277,12 +308,12 @@ function gasTaage(){ lavStoej(); nuKomp.traverse(function(o){ if(!o.isMesh||o.us
         u.tat.value=rund?5.2*Math.exp((m.opacity-.06)/.5*2.639):d==='trykkammer'?5.2+7.1*(1-(o.userData.af||0)):5.2;      /* 12,3 mod 5,2: trykgassen er 2,4 gange så tæt som sugegassen */ sm.uniformsNeedUpdate=true; }; }
     else if((d==='tilsl:SL'||d==='tilsl:DL')&&o.geometry.type==='TubeGeometry'&&p.path){ o.userData.taage6=1; fortryd.push(function(){ o.userData.taage6=0; }); var sl=d==='tilsl:SL', r=p.radius*.82;
       taage(o,new THREE.ShaderMaterial({vertexShader:RV,fragmentShader:RF,defines:{},uniforms:{farve:{value:new THREE.Color(sl?nuKomp.userData.geo.f.sug:nuKomp.userData.geo.f.tryk)},tat:{value:sl?7:16},langde:{value:p.path.getLength()},rad:{value:r},vej:{value:sl?-1:.42}}}),{g:new THREE.TubeGeometry(p.path,64,r,16,false)}); } }); }
-function gasFart(){ var nu=performance.now(), dt=Math.min(.1,(nu-gasTid)/1000), koer=trykket('play'), hop=.6*Math.max(1,(+document.getElementById('fart').value||60)/60); if(dt<.004) return; gasTid=nu; if(koer) TAAGE.value+=dt*.075*Math.max(.25,(+document.getElementById('fart').value||60)/60);
+function gasFart(){ var nu=performance.now(), dt=Math.min(.1,(nu-gasTid)/1000), koer=trykket('play'), hop=.6*Math.max(1,(+document.getElementById('fart').value||60)/60); if(dt<.004) return; gasTid=nu; oliePynt(dt,koer); if(koer) TAAGE.value+=dt*.075*Math.max(.25,(+document.getElementById('fart').value||60)/60);
   var synlig=trykket('gasBtn')&&!trykket('termoBtn'), paaPlads=lysU.value.y>.5; taager.forEach(function(e){ e.t.visible=synlig&&(!e.kammer||paaPlads); }); R.getDrawingBufferSize(gasU.skaerm.value); gasU.skala.value=gasU.skaerm.value.y*.5*cam.projectionMatrix.elements[5];
   gasU.tau.value=.25/Math.max(.25,(+document.getElementById('fart').value||60)/60);
-  gasser.forEach(function(e){ var vis=true, k; for(k=e.o;k;k=k.parent) if(!k.visible) vis=false; if(!vis){ e.sov=true; return; } var P=e.g.attributes.position.array, F=e.g.attributes.fart, L=e.g.attributes.liv, f=F.array, l=L.array, p=e.foer, i, j, dx, dy, dz, d; if(e.sov){ p.set(P); e.sov=false; }
+  gasser.forEach(function(e){ var vis=true, k; for(k=e.o;k;k=k.parent) if(!k.visible) vis=false; if(!vis){ e.sov=true; return; } var P=e.g.attributes.position.array, F=e.g.attributes.fart, L=e.g.attributes.liv, f=F.array, l=L.array, p=e.foer, i, j, dx, dy, dz, d; if(e.sov){ p.set(P); e.sov=false; } var graense=e.q.hop?hop*e.q.hop/.6:hop, blod=e.q.olie?.55:.3, frem=e.q.olie?14:4;
     for(i=0,j=0;i<e.n;i++,j+=3){ dx=P[j]-p[j]; dy=P[j+1]-p[j+1]; dz=P[j+2]-p[j+2]; d=Math.sqrt(dx*dx+dy*dy+dz*dz)/dt; if(P[j+1]<-9){ l[i]=0; f[j]=f[j+1]=f[j+2]=0; continue; }
-      if(d>hop){ l[i]=0; f[j]=f[j+1]=f[j+2]=0; } else if(koer){ f[j]+=(dx/dt-f[j])*.3; f[j+1]+=(dy/dt-f[j+1])*.3; f[j+2]+=(dz/dt-f[j+2])*.3; } l[i]=Math.min(1,l[i]+dt*4); }
+      if(d>graense){ l[i]=0; f[j]=f[j+1]=f[j+2]=0; } else if(koer){ f[j]+=(dx/dt-f[j])*blod; f[j+1]+=(dy/dt-f[j+1])*blod; f[j+2]+=(dz/dt-f[j+2])*blod; } l[i]=Math.min(1,l[i]+dt*frem); }
     p.set(P); F.needsUpdate=L.needsUpdate=true; }); }
 
 /* ───────── 4) kontaktskygger ─────────
@@ -306,7 +337,7 @@ function lavPost(){ var q=new THREE.Mesh(new THREE.PlaneGeometry(2,2)), sc=new T
     ' float occ=1.0-clamp(s*3.6/float(N),0.0,0.92); occ=mix(occ,1.0,smoothstep(2.5,6.0,z)); gl_FragColor=vec4(occ,occ,occ,1.0); }',{dy:dy,pr:pr,px:px,rad:{value:0.06}});
   var sl=sm(DYB+'uniform sampler2D ao; uniform vec2 re; void main(){ float z=zv(u), s=0.0, w=0.0; for(int i=-3;i<=3;i++){ vec2 c=u+re*px*float(i); float g=exp(-float(i*i)*0.14)*max(0.0,1.0-abs(zv(c)-z)/(0.006+z*0.012)); s+=texture2D(ao,c).x*g; w+=g; } gl_FragColor=vec4(vec3(s/max(w,1e-4)),1.0); }',{dy:dy,pr:pr,px:px,ao:{value:null},re:{value:new THREE.Vector2()}});
   var slut=sm('uniform sampler2D bi; uniform sampler2D ao; uniform float til; varying vec2 u; float h(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }\n'+
-    'void main(){ vec3 c=texture2D(bi,u).rgb; float a=mix(1.0,texture2D(ao,u).x,til); c*=mix(vec3(0.16,0.19,0.23),vec3(1.0),a);\n'+
+    'void main(){ vec4 b=texture2D(bi,u); vec3 c=b.rgb; float a=mix(1.0,texture2D(ao,u).x,til*b.a); c*=mix(vec3(0.16,0.19,0.23),vec3(1.0),a);\n'+
     ' vec2 e=u-0.5; c*=1.0-dot(e,e)*0.16*til; c+=(h(gl_FragCoord.xy)-0.5)/255.0; gl_FragColor=vec4(c,1.0); }',{bi:{value:bil.texture},ao:{value:null},til:{value:1}});
   return {q:q,sc:sc,oc:oc,bil:bil,a:a,b:b,ao:ao,sl:sl,slut:slut,pr:pr,px:px,w:0,h:0}; }
 var tegn=R.render, str=new THREE.Vector2(), ude=false;
@@ -326,7 +357,7 @@ function medPost(){ R.getDrawingBufferSize(str); var w=str.x, h=str.y; if(w<2||h
 
 /* ───────── 5) til/fra ───────── */
 function trykket(id){ var b=document.getElementById(id); return !!b&&b.getAttribute('aria-pressed')==='true'; }
-function scan(){ nuKomp.traverse(function(o){ if(o.isMesh){ if(Array.isArray(o.material)) o.material.forEach(anvendMat); else anvendMat(o.userData.orgM||o.userData.termoOrg||o.material); if(o.userData.orgM&&o.material.isMeshStandardMaterial) anvendMat(o.material); } }); gasPynt(); gasTaage(); visForkl(); }
+function scan(){ nuKomp.traverse(function(o){ if(o.isMesh){ if(Array.isArray(o.material)) o.material.forEach(anvendMat); else anvendMat(o.userData.orgM||o.userData.termoOrg||o.material); if(o.userData.orgM&&o.material.isMeshStandardMaterial) anvendMat(o.material); } }); gasPynt(); gasTaage(); skumPynt(); lommeOlie(); visForkl(); }
 /* færre tegnekald: stencil-kopierne bruges kun, når der er et snit, og helt små dele kaster ikke skygge */
 var stencilDele=[], skyggeNoegle='', skyggeTael=0;
 function findStencil(){ stencilDele=[]; nuKomp.traverse(function(o){ if(o.isMesh&&o.material.colorWrite===false&&o.material.stencilWrite) stencilDele.push(o); }); }
