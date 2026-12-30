@@ -51,9 +51,11 @@ function kmFlyt(){ KM.fra=KM.til&&KM.g[0].visible?KM.g.map(function(q){ return q
 function kmVaelg(k){ if(!klemMaal) document.getElementById('klemBtn').click(); KM.inst=k; if(!KM.kig){ KM.kig=true; kmKig(); } kmStart(); }
 function kmKig(){ var a=klem.g.localToWorld(klem.pos.X.clone()), f=1.15/Math.min(1.15,Math.max(.5,host.clientWidth/Math.max(1,host.clientHeight))); ctl.target.copy(a).add(V(.012,0,.004)); cam.position.copy(ctl.target).add(V(.085,.34,.215).multiplyScalar(f)); ctl.update(); }
 /* hvert billede: spidserne flytter sig fra klemme til klemme, lasken løftes af, og kompressoren står stille, mens kassen er åben */
+/* lukker kassen, rydder målingen og lader kompressoren køre videre med det samme, hvis det var klemkassen, der stoppede den */
+function km6Luk(){ if(!km6()||!(klemMaal||KM.stod||KM.inst||KM.fejl)) return; var igen=KM.stod; KM.stod=false; if(klemMaal) document.getElementById('klemBtn').click(); KM.inst=''; KM.fejl=''; KM.lask=true; KM.kig=false; KM.til=null; kmVis(); if(igen&&!spiller&&!olieStop&&!koelStop) document.getElementById('play').click(); }
 function km6Frame(dt){ if(!km6()){ if(KM.stod){ KM.stod=false; if(!spiller) document.getElementById('play').click(); } return; }
   if(klemMaal&&spiller&&!KM.stod){ KM.stod=true; document.getElementById('play').click(); kmVis(); }
-  if(!klemMaal&&(KM.stod||KM.inst||KM.fejl)){ var igen=KM.stod; KM.stod=false; KM.inst=''; KM.fejl=''; KM.lask=true; KM.kig=false; KM.til=null; kmVis(); if(igen&&!spiller&&!olieStop&&!koelStop) document.getElementById('play').click(); }
+  if(!klemMaal) km6Luk();
   KM.lf+=((KM.lask?0:1)-KM.lf)*Math.min(1,dt*4); var b=klem.broY; b.position.set(0,-.0135*KM.lf+.05*Math.sin(Math.PI*KM.lf),.105*KM.lf);
   var paa=!!KM.inst&&klemT>.6; KM.g.forEach(function(q){ q.visible=paa&&!!KM.til; }); if(!paa||!KM.til) return;
   KM.t+=dt; var k=Math.min(1,KM.t/.7), e=k*k*(3-2*k); KM.g.forEach(function(q,i){ var t=KM.til[i]; if(KM.fra) q.position.copy(KM.fra[i]).lerp(t,e); else q.position.copy(t); q.position.y+=KM.fra?.030*Math.sin(Math.PI*k):.06*(1-e); });

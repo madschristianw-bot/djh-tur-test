@@ -91,8 +91,8 @@ function sk6Dele(bi){ var B=sk6.B; if(B&&B.bi===bi&&B.komp===komp) return B; if(
 function hulR6(d){ return d/2+0.0015; }
 
 /* ── mærkater: [trin, tekst, del, mærkets plads, punktet, farve] i delens egne akser ── */
-function sk6Maerker(B){ S.updateMatrixWorld(true); var z=B.zF, ud=komp.userData, kb=new THREE.Box3().setFromObject(ud.spr.klem), km=komp.worldToLocal(kb.getCenter(new THREE.Vector3())), top=B.cr.top, sl=ud.slP, dl=ud.dlP; km.y=komp.worldToLocal(kb.max.clone()).y;
-  [[1,'De andre kompressorer suger videre',komp,sl.clone().add(V(-0.02,0.15,0)),sl.clone().add(V(0,0.02,0))],[1,'Kompressoren er stoppet',komp,km.clone().add(V(0.02,0.06,0)),km.clone().add(V(0,-0.01,0))],
+function sk6Maerker(B){ var hr=klem.hinge.rotation.x; klem.hinge.rotation.x=0; S.updateMatrixWorld(true); var z=B.zF, ud=komp.userData, kb=new THREE.Box3().setFromObject(ud.spr.klem), km=komp.worldToLocal(kb.getCenter(new THREE.Vector3())), top=B.cr.top, sl=ud.slP, dl=ud.dlP; km.y=komp.worldToLocal(kb.max.clone()).y; klem.hinge.rotation.x=hr;      /* mål kassen med lukket låg, også når den lige har været åben */
+  [[1,'De andre suger videre',komp,sl.clone().add(V(-0.02,0.15,0)),sl.clone().add(V(0,0.02,0))],[1,'Kompressoren er stoppet',komp,km.clone().add(V(0.02,0.06,0)),km.clone().add(V(0,-0.01,0))],
    [2,'Strømmen er afbrudt og låst',komp,km.clone().add(V(0.02,0.06,0)),km.clone().add(V(0,-0.01,0))],[2,'Spolen er løftet af',B.cr.SP,V(0,0.110,CR6.z),V(0,0.066,CR6.z)],
    [3,'SL er lukket',komp,sl.clone().add(V(-0.02,0.13,0)),sl.clone().add(V(0,0.02,0))],[3,'DL er lukket',komp,dl.clone().add(V(0.05,0.09,0)),dl.clone()],
    [4,'3 skruer i CRII-flangen',B.rod,V(-0.02*B.fl,0.105,CR6.z+0.030),V(0,0.064,0.0235)],[4,'13 skruer med sekskanthoved',B.rod,V(0.075*B.fl,0.100,-0.050),V(0.0535*B.fl,0.058,-0.0475)],
@@ -105,10 +105,17 @@ function sk6Maerker(B){ S.updateMatrixWorld(true); var z=B.zF, ud=komp.userData,
    [12,'Spolen er på igen: 5 Nm',B.cr.SP,V(0,0.110,CR6.z),V(0,0.074,CR6.z)]
   ].forEach(function(q){ var l=maerke6(q[2],'',q[1],q[3],q[4]); l.el.classList.add('sk6'); if(q[5]) l.el.classList.add(q[5]); l.trin=q[0]; sk6.lbl.push(l); }); }
 
-/* mærket står med en streg ind til punktet. Det holdes inden for billedet og væk fra boksen øverst og knapperne nederst */
-function sk6Maerk(){ var W=cv.clientWidth, H=cv.clientHeight, a=new THREE.Vector3(), b=new THREE.Vector3(), bk=sk6.boks, bw=bk.offsetLeft+bk.offsetWidth+8, bh=bk.offsetTop+bk.offsetHeight+8, bund=document.documentElement.classList.contains('pn')?76:8;
-  sk6.lbl.forEach(function(l){ if(l.el.hidden) return; l.o.getWorldPosition(a).project(cam); l.o2.getWorldPosition(b).project(cam); var w=l.el.offsetWidth/2+8, h=l.el.offsetHeight/2+6, x=Math.max(w,Math.min(W-w,(a.x+1)/2*W)), y=(1-a.y)/2*H, px=(b.x+1)/2*W, py=(1-b.y)/2*H, s=l.el.firstChild.style; if(x-w<bw) y=Math.max(y,bh+h); y=Math.max(h,Math.min(H-bund-h,y));
-    l.el.style.left=(cv.offsetLeft+x)+'px'; l.el.style.top=(cv.offsetTop+y)+'px'; l.el.style.display=''; s.width=Math.hypot(px-x,py-y)+'px'; s.transform='rotate('+Math.atan2(py-y,px-x)+'rad)'; }); }
+/* mærket står med en streg ind til punktet. Det holdes inden for billedet og væk fra boksen øverst og knapperne nederst.
+   Dækker det et punkt eller et andet mærke, flytter det sig til den nærmeste ledige plads, helst på samme side af sit eget punkt */
+var SK6FLYT=(function(){ var L=[], x, y; for(x=-90;x<=90;x+=15) for(y=-60;y<=60;y+=10) L.push([x,y]); return L.sort(function(a,b){ return Math.hypot(a[0],a[1])-Math.hypot(b[0],b[1]); }); })();
+function sk6Maerk(){ var W=cv.clientWidth, H=cv.clientHeight, a=new THREE.Vector3(), b=new THREE.Vector3(), bk=sk6.boks, bw=bk.offsetLeft+bk.offsetWidth+8, bh=bk.offsetTop+bk.offsetHeight+8, bund=document.getElementById('play').getBoundingClientRect().top<cv.getBoundingClientRect().bottom?76:8, sat=[];      /* på mobil står knapperne under billedet */
+  var L=sk6.lbl.filter(function(l){ return !l.el.hidden; }).map(function(l){ l.el.style.display=''; l.o.getWorldPosition(a).project(cam); l.o2.getWorldPosition(b).project(cam); return {l:l,hw:l.el.offsetWidth/2,hh:l.el.offsetHeight/2,x:(a.x+1)/2*W,y:(1-a.y)/2*H,px:(b.x+1)/2*W,py:(1-b.y)/2*H}; });
+  L.forEach(function(q){ var w=q.hw+8, h=q.hh+6, X=Math.max(w,Math.min(W-w,q.x)), Y=q.y, n=SK6FLYT.length, over=q.y<q.py, i, x, y, fri; if(X-w<bw) Y=Math.max(Y,bh+h); Y=Math.max(h,Math.min(H-bund-h,Y)); x=X; y=Y;
+    for(i=0;i<2*n;i++){ x=X+SK6FLYT[i%n][0]; y=Y+SK6FLYT[i%n][1]; if(i<n&&(y<q.py)!==over||x<w||x>W-w||y<h||y>H-bund-h||x-w<bw&&y<bh+h) continue;
+      fri=L.every(function(p){ return Math.abs(p.px-x)>q.hw+10||Math.abs(p.py-y)>q.hh+10; })&&sat.every(function(p){ return Math.abs(p.x-x)>p.hw+q.hw+4||Math.abs(p.y-y)>p.hh+q.hh+4; }); if(fri) break; }
+    if(!fri){ x=X; y=Y; } sat.push({x:x,y:y,hw:q.hw,hh:q.hh});
+    var s=q.l.el.firstChild.style, dx=q.px-x, dy=q.py-y, t=Math.min(1,q.hw/Math.max(1e-6,Math.abs(dx)),q.hh/Math.max(1e-6,Math.abs(dy)));      /* stregen begynder ved mærkets kant, så den ikke går hen over teksten */
+    q.l.el.style.left=(cv.offsetLeft+x)+'px'; q.l.el.style.top=(cv.offsetTop+y)+'px'; s.left='calc(50% + '+(dx*t)+'px)'; s.top='calc(50% + '+(dy*t)+'px)'; s.width=Math.hypot(dx,dy)*(1-t)+'px'; s.transform='rotate('+Math.atan2(dy,dx)+'rad)'; }); }
 
 /* ── hver dels plads ud fra T ── */
 /* flyt en gruppe, der er tegnet i kompressorens akser: du ud ad banken, dF mod beskueren, dx langs akslen, v = hældning om punktet p */
@@ -168,7 +175,7 @@ function sk6Frame(dt){ if(!sk6.paa) return; dt=Math.min(dt,0.1); sk6.ur=(sk6.ur|
   sk6Pose(); sk6Skjul(false); sk6Skilt(); }
 /* gassen er ude af maskinen, mens der arbejdes */
 function sk6Skjul(vis){ anim.pistons.forEach(function(p){ p.gas.visible=vis; }); sk6.B.h.g.children.forEach(function(e){ if(/^(suge|tryk)kammer$/.test(e.userData.del)) e.visible=vis; }); sk6.B.kanal.forEach(function(m){ m.visible=vis; }); if(!vis&&gas){ gas.pts.visible=false; if(cylGas) cylGas.pts.visible=false; } }
-function sk6Vis(){ if(!sk6.klar||typeof laer!=='undefined'&&laer.mode==='fejl') return false; if(sk6.paa) sk6Slut(); sk6.selv=true; tilbage6(); sk6.selv=false; if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();
+function sk6Vis(){ if(!sk6.klar||typeof laer!=='undefined'&&laer.mode==='fejl') return false; if(sk6.paa) sk6Slut(); km6Luk(); sk6.selv=true; tilbage6(); sk6.selv=false; if(fokusBank!==null) fokus(false); ol6Slut(); cr6Slut(); ms6Slut(); ko6Slut(); ga6Slut();
   var bi=sk6.valgt===null?1:sk6.valgt, B; sk6.valgt=null; sk6.spil=spiller; sk6.gas=visGas; sk6.selv=true; if(visGas) document.getElementById('gasBtn').click(); sk6.selv=false; B=sk6Dele(bi); if(!sk6.boks) sk6.boks=boks6(); sk6.boks.setAttribute('aria-live','off'); sk6.boks.hidden=false;
   B.vm=B.ventil.material; B.pak.forEach(function(p){ B.rod.add(p); }); B.rod.visible=true; sk6.paa=true; sk6.skK=''; host.classList.add('nrvis'); sk6Til(sk6.start||1); sk6.start=0; return true; }
 function sk6Slut(){ if(!sk6.paa) return; var B=sk6.B; sk6.paa=false; sk6.kam=null; sk6.T=0; sk6Pose(); sk6Skjul(true); B.rod.visible=false; B.h.g.position.set(0,0,0); B.h.vg.position.set(0,0,0); B.h.g.quaternion.identity(); B.h.vg.quaternion.identity(); B.h.vg.visible=true; B.doed.visible=false; B.tv.visible=true; B.ventil.material=B.vm;

@@ -40,7 +40,7 @@ function fs6Strom(s,af){ if(s==='motor') return {t:'L1: 285 A<br>L2: 0 A<br>L3: 
 /* viklinger og isolation måles i klemkassen med spidserne fra klem6.js. Kompressoren stopper, mens kassen er åben, og kører videre bagefter */
 function fs6Motor(v,s){ var f=s==='motor', b=laer.niveau==='begynder'; return {t:(v==='vikl'?'U–V: '+(f?'∞ Ω':'0,08 Ω')+'<br>V–W: '+(f?'∞ Ω':'0,08 Ω')+'<br>U–W: 0,08 Ω'+(b?'<br>krav: samme tal i alle tre':''):'U, V og W til huset:<br>over 1000 MΩ'+(b?'<br>krav: mindst 50 MΩ':''))+'<br>strømmen er afbrudt og låst'}; }
 function fs6Klem(v){ fs6Ryd(); if(typeof mano!=='undefined'&&mano&&mano.paa) manoAf(); if(fokusBank!==null) fokus(false); KM.fejl=laer.sag==='motor'?'brud':''; KM.lask=true; KM.kig=false; kmVaelg(v); }
-function fs6KlemLuk(){ if(!km6()||!klemMaal) return; var igen=KM.stod; KM.stod=false; document.getElementById('klemBtn').click(); KM.inst=''; KM.fejl=''; KM.lask=true; KM.kig=false; KM.til=null; kmVis(); if(igen&&!spiller&&!olieStop&&!koelStop) document.getElementById('play').click(); }
+function fs6KlemLuk(){ if(klemMaal) km6Luk(); }
 function fs6Tegning(el,sag){ var d=document.getElementById('fs6Tegn'); if(d) d.remove(); if(sag!=='motor') return; var i=KM.i; d=document.createElement('div'); d.id='fs6Tegn'; KM.i=1; d.className='skema'; d.innerHTML=kmSvg(); KM.i=i; el.parentNode.insertBefore(d,el.nextSibling); }
 /* «Afspil» og «Lyt», når motoren mangler en fase eller har en afbrudt vikling: den brummer, men drejer ikke */
 function fs6Start(){ if(!(fs6Sag('fase')||fs6Sag('motor'))||spiller||ms6.paa) return false; fs6KlemLuk(); lydSpil('brum',3); visChip('Motoren brummer, men kommer ikke i gang'); if(!lyd.stopT) lyd.stopT=setTimeout(lydStop,3000); return true; }
