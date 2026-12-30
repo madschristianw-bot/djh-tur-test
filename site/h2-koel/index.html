@@ -16,7 +16,7 @@
   nav button{flex:0 0 auto;border:0;background:var(--teal-50);color:var(--teal-900);font-weight:700;padding:8px 13px;border-radius:999px;cursor:pointer;font-size:.92rem}
   nav button.on{background:var(--teal-700);color:#fff}
   main{max-width:1400px;margin:0 auto;padding:14px 12px 40px;display:grid;grid-template-columns:minmax(0,2.2fr) minmax(280px,1fr);gap:16px;align-items:start}
-  @media (max-width:900px){main{grid-template-columns:1fr}}
+  @media (max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
   .stage{position:relative;background:#14202B;border-radius:14px;overflow:hidden;aspect-ratio:4/3;touch-action:pan-y;user-select:none}
   .stage.pano{cursor:grab} .stage.pano:active{cursor:grabbing}
   .track{position:absolute;inset:0}
@@ -181,5 +181,6 @@ if (rediger) $('stage').addEventListener('click', e => {
   c.textContent = `"x": ${x.toFixed(1)}, "y": ${y.toFixed(1)}`;
 });
 </script>
+<script src="../ai-maerke.js" data-ai="{&quot;maerke&quot;: &quot;Delvist AI&quot;, &quot;ai&quot;: &quot;Forklaringerne, tjeklisterne og 3D-modellerne.&quot;, &quot;fra&quot;: &quot;Fotoene af anlægget og rørdiagrammet «H2 anlæg 2017».&quot;, &quot;tjek&quot;: &quot;Find en komponent på anlægget ud fra dens R-nummer. Passer forklaringen?&quot;}"></script>
 </body>
 </html>

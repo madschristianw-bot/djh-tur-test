@@ -296,6 +296,10 @@ h1{{font-size:26px;margin:0 0 4px}} h2{{font-size:19px;margin:24px 0 4px}} ul{{m
 <p class="kilde">Bygget {datetime.date.today().strftime("%d-%m-%Y")}.</p></main></body></html>
 ''', encoding='utf8')
 
+    # ── AI-mærket på alle sider (links/ai-maerke.csv). Til sidst, så forsiden, turen, spillet og H2 køl også er med ──
+    am = subprocess.run([sys.executable, '-I', str(HER / 'ai_maerke.py')], capture_output=True, text=True, encoding='utf-8', errors='replace')
+    print((am.stdout or am.stderr).strip())
+
     mb = sum(f.stat().st_size for f in SITE.rglob('*') if f.is_file()) / 1e6
     print(f'2D: {len(navne2d)} filer ({n3} med 3D-knap) · 3D: {len(navne3d)} filer · QR: {len(koder)} koder · rørdiagram til tur: {len(tur_map)} komponenter')
     print(f'tur: {sum(1 for _ in dt.rglob("*") if _.is_file())} filer, {nstub} 2D-sider henviser til 2D-mappen')

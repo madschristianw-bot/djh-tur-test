@@ -96,7 +96,9 @@
       ud.onclick=function(e){ e.preventDefault(); igen=true; status('Gemmer …');
         send().then(function(){ stop=true; ryd(); return B.logud(); }).then(function(){ location.reload(); }); };
     }
-    document.body.appendChild(boks); }
+    if(!tur && window.matchMedia && matchMedia('(max-width:640px)').matches){   /* mobil: øverst på siden i stedet for oven på overskriften */
+      boks.style.position='static'; boks.style.margin='8px 10px'; boks.style.maxWidth='none'; document.body.insertBefore(boks,document.body.firstChild); }
+    else document.body.appendChild(boks); }
   function visFejl(t){ if(!boks) tegn(); var s=boks.querySelector('.st'); if(s){ s.textContent=t; s.style.color='#B42318'; } }
 
   function start(){

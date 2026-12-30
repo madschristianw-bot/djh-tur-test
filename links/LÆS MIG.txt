@@ -70,6 +70,19 @@ panoramaer.csv  (navnetabellen – bruges ved flytning til den ægte tur, se FLY
   drej       grader, hvis billedet er drejet: ny yaw = gammel yaw + drej. Tom = 0
   Alle andre tabeller oversættes automatisk. Tjek med:  python -I flyttetjek.py "<eksportmappe>"
 
+ai-maerke.csv  (mærket «Lavet med AI» på siderne – AI-forordningens artikel 50)
+  side       siden i site/, fx 2D/kompressor.html. * dækker flere sider (2D/info-*.html).
+             Den første række, der passer, gælder. Derfor står 2D/*.html efter de enkelte sider.
+  maerke     teksten på mærket: Lavet med AI, Delvist AI eller Kun siden er AI
+  ai         hvad AI har lavet
+  fra        hvad der kommer fra virkeligheden (fotos, datablade, andres tekster)
+  husk       hvad der er skønnet eller forenklet
+  tjek       en lille opgave: sådan tjekker eleven det selv på anlægget
+  oev        ja = henvis også til øvelsen på kompressoren i 3D
+  Skriv kun det, der passer. Tomme felter bliver ikke vist. Er kun teksterne ændret, er
+  python -I ai_maerke.py  nok. Den siger OBS, hvis en side mangler en række.
+  Kompressoren i 3D og dens vejledning har deres eget mærke. Tavle 5 har intet mærke endnu.
+
 Mapper på hjemmesiden (site/)
   tur/   3DVista-turen
   2D/    2D-modellerne og rørdiagrammet

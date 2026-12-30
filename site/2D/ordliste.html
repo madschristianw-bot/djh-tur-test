@@ -20,4 +20,5 @@ dt{font-weight:700;color:var(--teal);margin-top:12px} dd{margin:2px 0 0}
 <script>
 var inp=document.querySelector('input'), dts=[].slice.call(document.querySelectorAll('dt'));
 inp.addEventListener('input',function(){ var q=inp.value.trim().toLowerCase(); dts.forEach(function(dt){ var dd=dt.nextElementSibling, ja=!q||(dt.textContent+' '+dd.textContent).toLowerCase().indexOf(q)>=0; dt.hidden=dd.hidden=!ja; }); });
-</script></body></html>
+</script><script src="../ai-maerke.js" data-ai="{&quot;maerke&quot;: &quot;Lavet med AI&quot;, &quot;ai&quot;: &quot;Siden og forklaringerne.&quot;, &quot;husk&quot;: &quot;Temperaturer markeret «skønnet» er typiske værdier.&quot;, &quot;tjek&quot;: &quot;Slå ordet op i din lærebog, og sammenlign.&quot;}"></script>
+</body></html>

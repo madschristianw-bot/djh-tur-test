@@ -11,7 +11,8 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 │   ├─ rordiagram-til-tur.csv komponent i rørdiagrammet → sted i turen
 │   ├─ plantegning.csv        punkterne på plantegningen (navn og placering)
 │   ├─ gaa-pile.csv           egne gå-pile i turen (fra punkt → til punkt, retning)
-│   └─ opgaver.csv            opgaveboksen: én linje pr. trin
+│   ├─ opgaver.csv            opgaveboksen: én linje pr. trin
+│   └─ ai-maerke.csv          mærket «Lavet med AI»: hvad der er AI, og hvad der er ægte, side for side
 ├─ kilder/                ← det, siden bygges af, og som ikke laves her
 │   ├─ tur/                   kopi af 3DVista-turen (bygges fra – kræver ikke 3DVista)
 │   └─ plantegning-videncenter.jpg  plantegningen fra videncentrets tur
@@ -22,6 +23,7 @@ Test af hele konceptet: **QR-kode eller rørdiagram → 360-turen ved komponente
 │   ├─ qr/                    QR-adresser (qr/<kode>/) og udskriftsark (qr/index.html)
 │   └─ index.html             forside
 ├─ byg_test.py            ← bygger site/ ud fra modellerne, turen og links/
+├─ ai_maerke.py           ← sætter AI-mærket på siderne (byg_test.py kører den til sidst)
 ├─ azure/                ← login med skolekonto via Azure: konto.js, lærerside, opsætning, mock-server
 ├─ api/                  ← API til Azure (Python): gemmer forløb, lærerens holdoversigt
 ├─ AZURE_OPSAETNING.md   ← sådan sættes login op i Azure

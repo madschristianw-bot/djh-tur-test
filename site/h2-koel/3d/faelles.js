@@ -88,7 +88,7 @@ H2D.start = function(o){
   addEventListener('resize', stoerrelse); stoerrelse();
   var sidst=performance.now(), v3=new THREE.Vector3();
   V.loop = function(fn){
-    (function tik(nu){ var dt=Math.min(.05,(nu-sidst)/1000); sidst=nu; if(!V.spiller) dt=0; dt*=V.fart; V.tid+=dt;
+    (function tik(nu){ var dt=Math.max(0,Math.min(.05,(nu-sidst)/1000)); sidst=nu; if(!V.spiller) dt=0; dt*=V.fart; V.tid+=dt;
       if(fn) fn(dt, V.tid);
       V.opd.forEach(function(f){ f(dt); });
       ctl.update(); R.render(S, cam);
