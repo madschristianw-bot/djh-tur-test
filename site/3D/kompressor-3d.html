@@ -804,6 +804,10 @@ function dl6(xH,ay,dl){ var r=dl/2, D='DL', b=0.040;
   add(komp,new THREE.CylinderGeometry(0.0045,0.0045,0.014,16),st,D,V(xH,yV+0.028,-0.030)); add(komp,new THREE.CylinderGeometry(0.0062,0.0062,0.009,6),me,D,V(xH,yV+0.038,-0.030));
   var o=new THREE.Object3D(); o.position.set(xH,yV+0.043,-0.030); komp.add(o); komp.userData.port=komp.userData.port||{}; komp.userData.port.DL={o:o,dir:V(0,1,0),kode:'TX'}; }
 /* indstøbt trykkanal fra hvert topstykkes trykkammer til boringen under DL (forløbet er skønnet) */
+/* mærkning på SL- og DL-røret: ét stykke tape om røret med to bånd i trykfarven og tre pile, der viser strømmens retning */
+function tape6(farve,r,h,ned){ var c=document.createElement('canvas'), x=c.getContext('2d'), k; c.width=768; c.height=256; x.fillStyle=farve; x.strokeStyle=farve; x.fillRect(0,0,768,44); x.fillRect(0,212,768,44);
+  for(k=0;k<3;k++){ x.save(); x.translate(128+k*256,128); if(ned) x.scale(1,-1); x.beginPath(); x.moveTo(0,-72); x.lineTo(62,4); x.lineTo(24,4); x.lineTo(24,72); x.lineTo(-24,72); x.lineTo(-24,4); x.lineTo(-62,4); x.closePath(); x.fill(); x.restore(); }
+  var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,72,1,true),new THREE.MeshStandardMaterial({map:t,roughness:.5,alphaTest:.5})); }
 function kanal6(bi,a,xH,ay,vpl,broer,broData,glasM6){ var u=V(0,Math.cos(a),Math.sin(a)), t=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(-FL6[bi]), xc=-0.159+XO6[bi], r=0.0085, sg=bi===0?-1:1, pk;
   function B(x,h,s){ return V(x,ay,0).addScaledVector(u,h).addScaledVector(t,s); }
   if(bi===1) pk=[B(xc-0.066,vpl+0.024,0.029),B(xc-0.070,vpl+0.006,0.031),B(xc-0.075,0.136,0.030),V(-0.238,ay+0.1215,0.024),V(-0.262,ay+0.1225,0.008),V(xH+0.0128,ay+0.150,0)];
@@ -2160,7 +2164,7 @@ function byg(navn){
   if(S6){ komp.position.y=RH+0.0208; parts.forEach(function(o){ if(o.userData.del==='ramme') o.position.y-=0.0208; else if(o.geometry===gummiG||o.geometry===skiveG) o.position.y-=0.0090; }); }
 
   /* cylinderbanker: 4 cyl = 2 banker (V), 6 cyl = 3 banker */
-  var banker=T.cyl===6?[-55,0,55]:[-45,45], prBank=2;
+  var banker=T.cyl===6?[-60,0,60]:[-45,45], prBank=2;
   /* boring og slag: beregnet af Bitzers slagvolumen ved 1450 min⁻¹ (KP-130-11 / KP-120-8). Boringen følger bogstavet i typebetegnelsen:
      «C» = 55 mm som 4CES, «M» = 38 mm som 4GTE (skønnet). HB er topstykkets/blokkens kropsmål, som ikke følger boringen */
   var HB=T.cyl===6?0.072:0.064, hulD=T.bor/1000, rc=T.slag/2000, Re=T.ecc/2000, rJ=Re*0.635;   /* Re: excenterskivens radius (Bitzer-plejlstangens storende Ø58,3 mm i C-størrelsen; M skønnet), rJ: hovedlejetappens radius (forhold som 4NC: Ø45/Ø70) */
@@ -3184,8 +3188,9 @@ function bygTilsl(T,f,spr){
     var yd=nr==='SL'?r+0.0115:r+0.0012;
     /* tape-bånd i trykfarven og en pil i strømningsretningen (sugegas ind mod kompressoren, trykgas ud) */
     var TM=new THREE.MeshStandardMaterial({color:farve,roughness:.5}), lige=pts[pts.lige||1];
-    [-0.035,0.035].forEach(function(dy){ var b=new THREE.Mesh(new THREE.CylinderGeometry(yd,yd,0.012,24,1,true),TM); b.position.copy(lige).add(V(0,dy,0)); b.userData.del='tilsl:'+nr; par.add(b); parts.push(b); });
-    var pil=new THREE.Mesh(new THREE.ConeGeometry(0.009,0.022,3),TM); pil.position.copy(lige).add(roerUd(nr).clone().multiplyScalar(yd+0.002)); if(ind) pil.rotation.z=Math.PI; pil.userData.del='tilsl:'+nr; par.add(pil); parts.push(pil);
+    if(komp.userData.T.cyl===6){ var tp=tape6(farve,yd,nr==='SL'?0.043:0.052,ind); tp.position.copy(lige).add(V(0,nr==='SL'?0.0265:-0.006,0)); tp.rotation.y=Math.PI/2; tp.userData.del='tilsl:'+nr; par.add(tp); parts.push(tp); }
+    else [-0.035,0.035].forEach(function(dy){ var b=new THREE.Mesh(new THREE.CylinderGeometry(yd,yd,0.012,24,1,true),TM); b.position.copy(lige).add(V(0,dy,0)); b.userData.del='tilsl:'+nr; par.add(b); parts.push(b); });
+    if(komp.userData.T.cyl!==6){ var pil=new THREE.Mesh(new THREE.ConeGeometry(0.009,0.022,3),TM); pil.position.copy(lige).add(roerUd(nr).clone().multiplyScalar(yd+0.002)); if(ind) pil.rotation.z=Math.PI; pil.userData.del='tilsl:'+nr; par.add(pil); parts.push(pil); }
     /* rørbærer: bøjle om røret med en gevindstang op mod racket */
     var hb=pts[pts.length-2], bo=new THREE.Mesh(new THREE.TorusGeometry(yd+0.003,0.0025,8,24),mat('#9aa4ac',{m:.8,r:.35})); bo.position.copy(hb); bo.lookAt(hb.clone().add(roerUd(nr))); bo.userData.del='roerbaerer'; par.add(bo); parts.push(bo);
     var st=new THREE.Mesh(new THREE.CylinderGeometry(0.003,0.003,0.12,10),mat('#9aa4ac',{m:.8,r:.35})); st.position.copy(hb).add(V(0,yd+0.063,0)); st.userData.del='roerbaerer'; par.add(st); parts.push(st);

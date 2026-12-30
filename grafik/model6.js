@@ -172,6 +172,10 @@ function dl6(xH,ay,dl){ var r=dl/2, D='DL', b=0.040;
   add(komp,new THREE.CylinderGeometry(0.0045,0.0045,0.014,16),st,D,V(xH,yV+0.028,-0.030)); add(komp,new THREE.CylinderGeometry(0.0062,0.0062,0.009,6),me,D,V(xH,yV+0.038,-0.030));
   var o=new THREE.Object3D(); o.position.set(xH,yV+0.043,-0.030); komp.add(o); komp.userData.port=komp.userData.port||{}; komp.userData.port.DL={o:o,dir:V(0,1,0),kode:'TX'}; }
 /* indstøbt trykkanal fra hvert topstykkes trykkammer til boringen under DL (forløbet er skønnet) */
+/* mærkning på SL- og DL-røret: ét stykke tape om røret med to bånd i trykfarven og tre pile, der viser strømmens retning */
+function tape6(farve,r,h,ned){ var c=document.createElement('canvas'), x=c.getContext('2d'), k; c.width=768; c.height=256; x.fillStyle=farve; x.strokeStyle=farve; x.fillRect(0,0,768,44); x.fillRect(0,212,768,44);
+  for(k=0;k<3;k++){ x.save(); x.translate(128+k*256,128); if(ned) x.scale(1,-1); x.beginPath(); x.moveTo(0,-72); x.lineTo(62,4); x.lineTo(24,4); x.lineTo(24,72); x.lineTo(-24,72); x.lineTo(-24,4); x.lineTo(-62,4); x.closePath(); x.fill(); x.restore(); }
+  var t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,72,1,true),new THREE.MeshStandardMaterial({map:t,roughness:.5,alphaTest:.5})); }
 function kanal6(bi,a,xH,ay,vpl,broer,broData,glasM6){ var u=V(0,Math.cos(a),Math.sin(a)), t=V(0,-Math.sin(a),Math.cos(a)).multiplyScalar(-FL6[bi]), xc=-0.159+XO6[bi], r=0.0085, sg=bi===0?-1:1, pk;
   function B(x,h,s){ return V(x,ay,0).addScaledVector(u,h).addScaledVector(t,s); }
   if(bi===1) pk=[B(xc-0.066,vpl+0.024,0.029),B(xc-0.070,vpl+0.006,0.031),B(xc-0.075,0.136,0.030),V(-0.238,ay+0.1215,0.024),V(-0.262,ay+0.1225,0.008),V(xH+0.0128,ay+0.150,0)];

@@ -74,7 +74,9 @@ S6 = [
  ("var fx=[x0+Lc*0.35, x0+Lc*0.35+T.fodL/1000]", "var fx=S6?[-0.2805,-0.2805+T.fodL/1000]:[x0+Lc*0.35, x0+Lc*0.35+T.fodL/1000]"),
  ("  fx.forEach(function(x){ [-fz,fz].forEach(function(z){\r\n    add(komp,rboks(0.072", "  (S6?[]:fx).forEach(function(x){ [-fz,fz].forEach(function(z){\n    add(komp,rboks(0.072"),
  ("komp.add(fodBase);", "if(!S6) komp.add(fodBase);"),
- ("[-55,0,55]", "[-60,0,60]"),
+ ("    [-0.035,0.035].forEach(function(dy){ var b=new THREE.Mesh(new THREE.CylinderGeometry(yd,yd,0.012,24,1,true),TM);", "    if(komp.userData.T.cyl===6){ var tp=tape6(farve,yd,nr==='SL'?0.043:0.052,ind); tp.position.copy(lige).add(V(0,nr==='SL'?0.0265:-0.006,0)); tp.rotation.y=Math.PI/2; tp.userData.del='tilsl:'+nr; par.add(tp); parts.push(tp); }\n    else [-0.035,0.035].forEach(function(dy){ var b=new THREE.Mesh(new THREE.CylinderGeometry(yd,yd,0.012,24,1,true),TM);"),
+ ("    var pil=new THREE.Mesh(new THREE.ConeGeometry(0.009,0.022,3),TM); pil.position.copy(lige).add(roerUd(nr).clone().multiplyScalar(yd+0.002)); if(ind) pil.rotation.z=Math.PI; pil.userData.del='tilsl:'+nr; par.add(pil); parts.push(pil);", "    if(komp.userData.T.cyl!==6){ var pil=new THREE.Mesh(new THREE.ConeGeometry(0.009,0.022,3),TM); pil.position.copy(lige).add(roerUd(nr).clone().multiplyScalar(yd+0.002)); if(ind) pil.rotation.z=Math.PI; pil.userData.del='tilsl:'+nr; par.add(pil); parts.push(pil); }"),
+ ("T.cyl===6?[-55,0,55]", "T.cyl===6?[-60,0,60]"),
  ("var vpl=Rk+0.046; ", "var vpl=S6?0.156:Rk+0.046; "),
  ("dx=Lc*0.36, nb=banker.length;", "dx=S6?0.096:Lc*0.36, nb=banker.length;"),
  ("cxs.push(x0+Lc*0.32+(j-0.5)*dx);", "cxs.push((S6?-0.159:x0+Lc*0.32)+(j-0.5)*dx);"),
@@ -392,13 +394,17 @@ for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y}
 RET += [('6CTEU ' + a.strip()[:46].replace('\r\n', ' '), a, ny) for a, ny in S6]
 
 def ret(fil):
-    b = pathlib.Path(fil).read_bytes(); n = 0
+    b = pathlib.Path(fil).read_bytes(); n = 0; sprunget = []
     for navn, a, ny in RET:
         a, ny = a.encode('utf8'), ny.replace('\n', '\r\n').encode('utf8')   # filen har Windows-linjeskift
-        if ny in b: continue
+        if ny in b:
+            if a in b.replace(ny, b''): sprunget.append((navn, a.decode()[:60]))
+            continue
         if b.count(a) != 1: print(f'  OBS: rettelsen «{navn}» blev ikke lavet (fandt {b.count(a)} steder i {pathlib.Path(fil).name})'); continue
         b = b.replace(a, ny); n += 1
     if n: pathlib.Path(fil).write_bytes(b)
+    # den nye tekst må ikke stå i filen i forvejen (fx i et modul, der er sat ind først), for så bliver rettelsen ikke lavet
+    for navn, a in sprunget if n else []: print(f'  OBS: rettelsen «{navn}» blev sprunget over, fordi den nye tekst allerede stod i filen: {a}')
     return n
 
 # lærervejledningen beskriver det nye panel (grafik/kompressor-panel.js)
