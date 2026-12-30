@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
  # AI-mærkningen: velkomsten siger det fra første øjekast. Emnet «Kilder og AI» ligger i kompressor-panel.js
  ("Modellen og læringsopgaverne afprøves med elever og lærere hos DJH.", "Modellen, teksterne og opgaverne er <b>lavet med AI</b> og afprøves med elever og lærere hos DJH."),
@@ -327,15 +327,22 @@ S6 += [
  ("    if(afkoblet){ k=0; sAaben=!op&&s<0.97;", "    var fe=!afkoblet&&ga6.paa&&i===ga6.i?pvFejlNu(theta+p.fase-p.a):null; if(fe){ k=fe.k; sAaben=fe.a===1; tAaben=fe.a===2; takt=fe.t; }\n    if(afkoblet){ k=0; sAaben=!op&&s<0.97;"),
  ("    p.m=mm;", "    if(fe) mm=fe.m; p.m=mm;"),
  # gassen i cylinderen tegnes ikke oven på ventilpladens metal i cylindersnittet
- ("S.pos[o+2]=vC.z; saet(vC.x,vC.y,vC.z,tmpC);", "S.pos[o+2]=vC.z; saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,tmpC);"),
+ ("S.pos[o+2]=vC.z; saet(vC.x,vC.y,vC.z,tmpC);", "S.pos[o+2]=vC.z; if(S.pl) S.pl[gi]=S.age[gi]<.45?0:Math.max(.0004,p.op?h*gap:(1-h)*gap); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,tmpC);"),
  (".lerp(ut,t4); saet(vC.x,vC.y,vC.z,cT); }", ".lerp(ut,t4); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,cT); }"),
  # skydere for sugegas og trykgas (drift6.js). Normal drift for MT følger Bitzers software: 100 °C (4CTEU-30LK: 99 °C)
  ("   og trykgas ved afgangstrykket efter kompression med isentropisk virkningsgrad 0,7 */", "   og trykgas ved afgangstrykket. MT: trykgassen er 100 °C efter BITZER Software v7.2.1.6 ved 26,5/80,5 bar(a) og 10 K (6CTEU-50LK 100,2 °C, 4CTEU-30LK 99,0 °C). IT og LT: kompression med isentropisk virkningsgrad 0,7 */"),
  ("TAETHED={MT:{sl:65,sug:60,tryk:130,tdl:119}", "TAETHED={MT:{sl:65,sug:60,tryk:142,tdl:100}"),
  ("var TDL={MT:119,IT:91,LT:57};          /* trykgastemperatur i normal drift: beregnet med CoolProp (ηis 0,7) – eksempel */", "var TDL={MT:100,IT:91,LT:57};          /* trykgastemperatur i normal drift: MT efter BITZER Software, IT og LT beregnet med CoolProp (ηis 0,7) – eksempel */"),
  ("var T=komp.userData.T, pr=PTRYK[T.fn], f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve", "var T=komp.userData.T, pr=drPr(T.fn), f=FN[T.fn], p=pr[0]+k*(pr[1]-pr[0]), farve"),
- ("var NC=44, NI=8, NO=10, nP", "var NC=komp.userData.T.cyl===6?60:44, NI=8, NO=10, nP"),   # plads til tættere sugegas
- ("var n=Math.round(cylGas.NC*p.m), S=cylGas;", "var n=Math.round(44*p.m*DR.ro), S=cylGas;"),
+ ("var NC=44, NI=8, NO=10, nP", "var S6g=komp.userData.T.cyl===6, NC=S6g?92:44, NI=S6g?20:8, NO=S6g?24:10, nP"),   # plads til tættere sugegas, og på 6-cyl flere streger gennem ventilerne (gassen er tegnet som streger, se kompressor-grafik.js)
+ ("var ph=P.ph[i], fq=tryk?9:6, am=tryk?0.0028:0.0022;", "var ph=P.ph[i], fq=tryk?9:6, am=(tryk?0.0028:0.0022)*(komp.userData.T.cyl===6?.2:1);"),   # stregerne skal pege med strømmen, så gassen dirrer mindre
+ ("'Derfor sidder trykgassens molekyler tættere og bevæger sig langsommere frem, mens de dirrer mere, fordi gassen er varmere. Der kommer lige så mange molekyler ud, som der suges ind. <span", "(komp.userData.T.cyl===6?'Derfor er trykgassen tættere og løber langsommere gennem røret. Der kommer lige så meget gas ud, som der suges ind. ':'Derfor sidder trykgassens molekyler tættere og bevæger sig langsommere frem, mens de dirrer mere, fordi gassen er varmere. Der kommer lige så mange molekyler ud, som der suges ind. ')+'<span"),
+ ("gange tættere. Se, hvordan molekylerne pakkes tættere i trykkammeret.'", "gange tættere. Se, hvordan '+(komp.userData.T.cyl===6?'gassen bliver tættere og rødere, når stemplet presser den sammen.':'molekylerne pakkes tættere i trykkammeret.')"),
+ ("var d=komp.userData.dim, N=760,", "var d=komp.userData.dim, N=T.cyl===6?1080:760,"),
+ # er banken koblet fra, har gassen ud af cylinderen kun sugetryk. Den fik altid trykgassens farve
+ (".lerp(ut,t4); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,cT); }", ".lerp(ut,t4); saet(vC.x,ga6Over(vC,base,p,gap)?-50:vC.y,vC.z,tmpC); }"),
+ ("addScaledVector(e2,-g.hulD*0.2+Math.sin(ph3)*rr3); saet(vC.x,vC.y,vC.z,cT); }", "addScaledVector(e2,-g.hulD*0.2+Math.sin(ph3)*rr3); saet(vC.x,vC.y,vC.z,tmpC); }"),
+ ("var n=Math.round(cylGas.NC*p.m), S=cylGas;", "var n=Math.round((komp.userData.T.cyl===6?68:44)*p.m*DR.ro), S=cylGas; if(komp.userData.T.cyl===6){ if(!S.pl){ S.pl=new Float32Array(A.length/3); S.pts.geometry.setAttribute('plads',new THREE.BufferAttribute(S.pl,1)); } S.pts.geometry.attributes.plads.needsUpdate=true; }"),   # plads: så lang må en streg højst være. Halen skal stoppe ved stemplet eller ventilpladen
  # fejlen «For høj overhedning» på MT: 30 K giver kun ca. 130 °C ved 80,5 bar(a). Den når 150 °C på en varm dag: 24,9/100 bar(a), 30 K → BITZER Software 155,1 °C (6CTEU-50LK) og 153,8 °C (4CTEU-30LK)
  ("/* trykgastemperatur ved fejl: MT (trykforhold ca. 3) når stopgrænsen 150 °C ved høj overhedning.", "/* trykgastemperatur ved fejl: MT når stopgrænsen 150 °C ved 30 K overhedning på en varm dag: 24,9/100 bar(a) giver 155 °C (BITZER Software v7.2.1.6)."),
  ("function hojMaal(){ return koel.fn==='MT'?156:", "function hojMaal(){ return koel.fn==='MT'?155:"),
@@ -356,8 +363,8 @@ S6 += [
   # skift af ventilpladen (skift6.js). Pladen og den nederste pakning får de to huller, hvor sugegassen går op og trykgassen ned: samme sted som gassens veje og trykkanalen (pladsen er skønnet)
  ("    boltHuller(vps);", "    boltHuller(vps); function gennem6(sh){ if(S6){ sh.holes.push(cirk(-0.0705*fl,-0.0330,0.0065)); sh.holes.push(cirk(0.0690*fl,0.0325,0.0070)); } } gennem6(vps);"),
  ("pu.holes.push(cirk(lx,0,hulD/2+0.0015)); });", "pu.holes.push(cirk(lx,0,hulD/2+0.0015)); }); gennem6(pu);"),
- ("ga6Byg();", "ga6Byg(); sk6Byg();"),
- ("ga6Frame(dt);", "ga6Frame(dt); sk6Frame(dt);"),
+ ("ga6Byg();", "ga6Byg(); sk6Byg(); gk6Byg();"),
+ ("ga6Frame(dt);", "ga6Frame(dt); sk6Frame(dt); gk6Frame(dt);"),
  ("  fbBoks($('lFeedback'),lE);", "  if(laer.sag==='ventil'&&sk6.klar){ var sb=document.createElement('button'); sb.type='button'; sb.id='lSkift'; sb.textContent='Se, hvordan ventilpladen skiftes'; sb.onclick=function(){ sk6Fra(0); }; sf.appendChild(sb); }\n  fbBoks($('lFeedback'),lE);"),
  ("  if(q.cyl==='1') visVentilplade();", "  if(q.cyl==='1') visVentilplade();\n  if(q.skift) sk6Link(+q.skift);"),
  ("l.el.hidden=!koelVis;", "l.el.hidden=!koelVis||ko6.paa;"),

@@ -53,12 +53,12 @@ function spoleSnit6(){ var c=document.createElement('canvas'); c.width=222; c.he
 function opdCrii6(dt){ if(!anim.crii) return; Object.keys(anim.crii).forEach(function(b){ var c=anim.crii[b]; if(!c.pt) return; var a=!!(anim.bankAf&&anim.bankAf[b]), q=CR6;
     c.aab+=((a?1:0)-c.aab)*Math.min(1,dt*16); c.stp.position.y=q.loeft*c.aab; c.sf.emissiveIntensity=a?0.22:0; c.spm.emissiveIntensity=a?(cr6.paa?0.10:0.45):0;
     var vis=cr6.paa&&c.aab>0.5&&visGas; c.pt.visible=vis; if(!vis) return; c.t=(c.t||0)+(spiller?dt*0.55:0);
-    var A=c.pt.geometry.attributes.position, C=c.pt.geometry.attributes.color, n=A.count;
+    var A=c.pt.geometry.attributes.position, C=c.pt.geometry.attributes.color, n=A.count, cB=new THREE.Color(komp.userData.geo.f.sug);
     for(var i=0;i<n;i++){ var u=(i/n+c.t)%1, r1=((i*7)%n)/n-.5, r2=((i*13)%n)/n-.5, x=r1*0.006, y, z, k;
       if(u<.45){ k=u/.45; z=-0.020+k*0.056; y=q.py+r2*0.006-(k<.25?(1-k*4)*0.012:0); }
       else if(u<.62){ k=(u-.45)/.17; z=0.036+k*0.013; y=q.py+0.0005*k+r2*0.004*(1-k); x*=1-k*.4; }
       else { k=(u-.62)/.38; z=q.z+r2*0.008*(1+k*2)-Math.max(0,k-.55)*0.030; y=q.py-k*0.026; x*=1+k*2; }
-      A.setXYZ(i,x,y,z); k=Math.min(1,Math.max(0,(u-.5)/.25)); C.setXYZ(i,.86-.70*k,.13+.20*k,.10+.52*k); }
+      A.setXYZ(i,x,y,z); C.setXYZ(i,cB.r,cB.g,cB.b); }      /* hele vejen har gassen kun sugetryk, så den er blå */
     A.needsUpdate=true; C.needsUpdate=true; }); cr6Tekst(); }
 
 /* ── visningen: snit på tværs gennem spolen, numre på delene og en tekst, der følger ventilen ── */
