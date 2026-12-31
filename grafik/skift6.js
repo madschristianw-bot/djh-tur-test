@@ -56,14 +56,13 @@ function sk6Dele(bi){ var B=sk6.B; if(B&&B.bi===bi&&B.komp===komp) return B; if(
   var rod=B.rod=new THREE.Group(), sm=[]; B.zF=f*fl; rod.position.copy(B.m); rod.rotation.set(a,fl<0?Math.PI:0,0); komp.add(rod); rod.visible=false;
   function ny(par,geo,m,del,x,y,z){ var e=new THREE.Mesh(geo,m); e.position.set(x||0,y||0,z||0); e.castShadow=e.receiveShadow=true; e.userData.del=del; par.add(e); return e; }
   function cyl(r1,r2,hh,n){ return new THREE.CylinderGeometry(r1,r2,hh,n||24); }
-  function cirkel(x,z,r){ var p=new THREE.Path(); p.absarc(x,-z,r,0,Math.PI*2,true); return p; }
-  function skiver(L,y,m,par,del){ var G=new THREE.ShapeGeometry(L.map(function(q){ var s=new THREE.Shape(); s.absarc(q[0],-q[1],q[2],0,Math.PI*2,false); return s; }),22).rotateX(-Math.PI/2); return ny(par,G,m,del,0,y,0); }
+  function skiver(L,y,m,par,del){ return ny(par,skiver6(L),m,del,0,y,0); }
   function kopi(e){ sm.push(e); return e; }
   var ST=mat('#c6cdd3',{m:.75,r:.34,klip:1}), MO=mat('#15191d',{r:.85,klip:1}), HR=hulR6(ud.dim.hulD);
   /* blokkens pakflade: planslebet, med huller til boringer, skruer, sugegas og trykgas. Ovenpå ligger resterne af den gamle pakning */
-  function flade(m,y){ var s=omr6(-0.0016); [-1,1].forEach(function(q){ s.holes.push(cirkel(q*ud.dim.dx/2,0,HR)); }); var G=new THREE.ShapeGeometry(s,40).rotateX(-Math.PI/2), P=G.attributes.position, U=G.attributes.uv, j; for(j=0;j<P.count;j++) U.setXY(j,(P.getX(j)+0.1)/0.2,(P.getZ(j)+0.08)/0.16); return ny(rod,G,m,'cylinderblok',0,y,0); }
+  function flade(m,y){ return ny(rod,pakflade6(ud.dim.dx,HR),m,'cylinderblok',0,y,0); }
   B.flade=flade(ST,-0.0013); B.snavs=flade(new THREE.MeshStandardMaterial({map:sk6Snavs(),transparent:true,roughness:.9,metalness:0,depthWrite:false}),-0.00118); B.snavs.castShadow=false;
-  B.huller=skiver(BOLT6.map(function(q){ return [q[0],q[1],0.0050]; }).concat([[-0.0705*fl,-0.0330,0.0068],[0.0690*fl,0.0325,0.0073]]),-0.00122,MO,rod,'cylinderblok'); B.huller.castShadow=false;
+  B.huller=ny(rod,pakhuller6(fl),MO,'cylinderblok',0,-0.00122,0); B.huller.castShadow=false;
   /* den gamle plade: den ene trykventil er knækket ved roden og har drejet sig ud under fangeren */
   var p=anim.pistons.filter(function(q){ return q.bank===bi; })[0], G2=p.tv.geometry.clone(), zb=p.tv.userData.z0-ud.dim.hulD*0.06; G2.attributes.position.array.set(p.tv.userData.base); G2.translate(0,0,-zb); G2.computeVertexNormals(); B.tv=p.tv;
   B.doed=ny(p.tv.parent,G2,new THREE.MeshStandardMaterial({color:'#e23b2e',emissive:'#a01810',emissiveIntensity:.7,roughness:.4,metalness:.3,side:THREE.DoubleSide,clippingPlanes:[clip]}),'trykventil',p.tv.position.x-0.0014,0.0004,zb+0.0020); B.doed.rotation.y=-1.0; kopi(B.doed);

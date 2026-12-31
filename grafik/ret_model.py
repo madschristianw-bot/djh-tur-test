@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'snit6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'skil6.js', 'snit6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
  # AI-mærkningen: velkomsten siger det fra første øjekast. Emnet «Kilder og AI» ligger i kompressor-panel.js
  ("Modellen og læringsopgaverne afprøves med elever og lærere hos DJH.", "Modellen, teksterne og opgaverne er <b>lavet med AI</b> og afprøves med elever og lærere hos DJH."),
@@ -80,8 +80,24 @@ S6 = [
  ("||d==='vikling'||d==='statorkerne') return 'motor';", "||/^(vikling|statorkerne|rotor|kortslutningsring|magnet|ptcfoler|motorledning)$/.test(d)) return 'motor';"),   # rotor og ledninger ligger i den kolde sugegas ligesom viklingerne
  ("  afspaerring(spr.ende,slP,V(1,0,0),V(-1,0,0),sl,'SL',V(0,1,0),lavKode);", "  var nV6=parts.length; afspaerring(spr.ende,slP,V(1,0,0),V(-1,0,0),sl,'SL',V(0,1,0),lavKode); if(S6) slSnit6(spr.ende,slP,parts.slice(nV6),sl);"),
  ("if(paa&&(GHOST_DELE[d]||", "if(paa&&(GHOST_DELE[d]||o.userData.pakning||"),
- ("bygKoel(T,f); if(rontgen) saetRontgen(true);", "bygKoel(T,f); sn6Byg(); if(rontgen) saetRontgen(true);"),
+ ("bygKoel(T,f); if(rontgen) saetRontgen(true);", "bygKoel(T,f); skil6Byg(); sn6Byg(); if(rontgen) saetRontgen(true);"),
  ("m.position.copy(pos); m.quaternion.copy(q); }); }", "m.position.copy(pos); m.quaternion.copy(q); }); sn6Opd(pos,q,paa); }"),
+ # modvægtene sidder på rotorens ringe og ikke frit i luften ud for dem (pladsen er stadig skønnet)
+ ("vg.position.x=mx+s*(Ls/2+0.03);", "vg.position.x=mx+s*(Ls/2+(S6?0.0212:0.03));"),
+ # «Skil delene ad» (skil6.js): huset er ét støbegods, så maskinen deles kun, hvor den har samlinger
+ ("s.motor.position.set(e*0.16,0,0); s.ende.position.set(e*0.12,0,0); s.klem.position.set(0,e*0.14,0);", "if(komp.userData.T.cyl===6) skil6Saet(e); else { s.motor.position.set(e*0.16,0,0); s.ende.position.set(e*0.12,0,0); s.klem.position.set(0,e*0.14,0); }"),
+ ("(komp.userData.broData||[]).forEach(function(b){ var offB=", "if(komp.userData.T.cyl!==6) (komp.userData.broData||[]).forEach(function(b){ var offB="),
+ ("document.getElementById('spr').oninput=saetSpr;", "document.getElementById('spr').oninput=function(){ var a=skil6.e; saetSpr(); if(komp&&komp.userData.T.cyl===6) { skil6Kamera(a,skil6.e); skil6Skil(a); } };"),
+ ("termo.gasVar=visGas; if(visGas)", "skil6Termo(true); termo.gasVar=visGas; if(visGas)"),
+ ("  if(termo.gasVar&&!visGas) document.getElementById('gasBtn').click();", "  skil6Termo(false); if(termo.gasVar&&!visGas) document.getElementById('gasBtn').click();"),
+ ("document.getElementById('maalBtn').onclick=function(){ visMaal=!visMaal;", "document.getElementById('maalBtn').onclick=function(){ visMaal=!visMaal; if(visMaal) skil6Samlet();"),
+ ("else { manoPaa(); manoKig(); } };", "else { skil6Samlet(); manoPaa(); manoKig(); } };"),
+ ("if(cylGas) cylGas.pts.visible=visGas; this.setAttribute('aria-pressed',String(visGas)); };", "if(cylGas) cylGas.pts.visible=visGas; if(skil6.e>0) saetSpr(); this.setAttribute('aria-pressed',String(visGas)); };"),
+ ("mm(new THREE.CylinderGeometry(Rr,Rr,Ls,40).rotateZ(Math.PI/2),mat('#77818a'", "mm(S6?rotor6(Rr,Ls,rJ*0.92-0.0003):new THREE.CylinderGeometry(Rr,Rr,Ls,40).rotateZ(Math.PI/2),mat('#77818a'"),
+ ("if(tilsl) placerLabels(tilsl.lbl);", "if(tilsl&&komp.userData.T.cyl!==6) placerLabels(tilsl.lbl);"),   # på den 6-cylindrede placerer skil6Navne() også numrene
+ ("  if(nb>2){ H.forEach(function(h,i){ if(i!==bi)", "  if(nb>2){ skil6Klem(true); H.forEach(function(h,i){ if(i!==bi)"),
+ ("if(komp&&fokusBank===null){ komp.userData.spr.hoveder.forEach(", "if(komp&&fokusBank===null){ skil6Klem(false); komp.userData.spr.hoveder.forEach("),
+ ("  if(fokusBank===null){ s.hoveder.forEach(", "  if(fokusBank===null){ skil6Klem(false); s.hoveder.forEach("),   # klemkassen er væk, mens man ser på ventilpladen
  ("T.cyl===6?[-55,0,55]", "T.cyl===6?[-60,0,60]"),
  ("var vpl=Rk+0.046; ", "var vpl=S6?0.156:Rk+0.046; "),
  ("dx=Lc*0.36, nb=banker.length;", "dx=S6?0.096:Lc*0.36, nb=banker.length;"),
@@ -234,7 +250,7 @@ S6 += [
  # rotorstave og ribber tegnes udjævnet, når de flytter sig så langt pr. billede, at øjet ellers ser dem løbe baglæns (vognhjulseffekt)
  ("stav.rotation.x=ba; }", "stav.rotation.x=ba; if(S6) (rot.userData.stave=rot.userData.stave||[]).push(stav); }\n  if(S6){ var slor=new THREE.Mesh(new THREE.CylinderGeometry(Rr+0.0008,Rr+0.0008,Ls+0.004,64,1,true).rotateZ(Math.PI/2),mat('#a1a9b0',{m:.65,r:.38})); slor.position.x=mx; slor.visible=false; slor.userData.del='rotor'; rot.add(slor); parts.push(slor); rot.userData.slor=slor; }"),
  ("fin.rotation.x=fa; }", "fin.rotation.x=fa; if(S6) (rot.userData.finner=rot.userData.finner||[]).push(fin); }"),
- ("  if(anim.rotor) anim.rotor.rotation.x=theta;", "  if(anim.rotor){ anim.rotor.rotation.x=theta; var ru=anim.rotor.userData;\n    if(ru.slor){ var skr=spiller?dt*(+document.getElementById('fart').value/100):0; ru.skr=spiller?(ru.skr||0)*0.9+skr*0.1:0;   /* omgange pr. billede */\n      var bS=ru.skr*28>(ru.bS?0.36:0.42), bF=ru.skr*10>(ru.bF?0.36:0.42);\n      if(bS!==!!ru.bS){ ru.bS=bS; ru.slor.visible=bS; ru.stave.forEach(function(o){ o.visible=!bS; }); }\n      if(bF!==!!ru.bF){ ru.bF=bF; ru.finner.forEach(function(o){ o.visible=!bF; }); } } }"),
+ ("  if(anim.rotor) anim.rotor.rotation.x=theta;", "  if(anim.rotor){ anim.rotor.rotation.x=theta; skil6Frame(); var ru=anim.rotor.userData;\n    if(ru.slor){ var skr=spiller?dt*(+document.getElementById('fart').value/100):0; ru.skr=spiller?(ru.skr||0)*0.9+skr*0.1:0;   /* omgange pr. billede */\n      var bS=ru.skr*28>(ru.bS?0.36:0.42), bF=ru.skr*10>(ru.bF?0.36:0.42);\n      if(bS!==!!ru.bS){ ru.bS=bS; ru.slor.visible=bS; ru.stave.forEach(function(o){ o.visible=!bS; }); }\n      if(bF!==!!ru.bF){ ru.bF=bF; ru.finner.forEach(function(o){ o.visible=!bF; }); } } }"),
  ("Ved olieskift renses oliefilter og magnetpropper.'],", "Ved olieskift renses oliefilter og magnetpropper. Ifølge BITZER kan både kompressor og oliepumpe køre begge veje rundt; den retning, modellen viser, er derfor kun et valg.'],"),
  ("(se «Sugegaskøling af motoren»)", "(se emnet om køling)"),
 ]
@@ -393,7 +409,7 @@ S6 += [
  ("x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0};", "x0:x0,Lc:Lc,ay:ay,Rk:Rk,cxs:cxs,rc:rc,tid:0}; ol6Byg(x0,ay); os6Byg(x0,ay); cr6Byg();"),
  ("    if(sd.p[i*3+1]<top||sd.liv[i]>2.5){", "    if(os6&&sd.p[i*3+1]<top) os6Dryp(sd.p[i*3],sd.p[i*3+2]); if(sd.p[i*3+1]<top||sd.liv[i]>2.5){"),   # dråben laver ringe i olien
  ("vis=visGas&&!pakke.aktiv, O=olie;", "vis=(visGas||ol6.paa)&&!pakke.aktiv, O=olie;"),
- ("R.render(S,cam); placerLabels(labels);", "R.render(S,cam); placerLabels(labels); if(ol6.lbl.length) placerLabels(ol6.lbl); cr6Maerk();"),
+ ("R.render(S,cam); placerLabels(labels);", "R.render(S,cam); if(komp.userData.T.cyl===6) skil6Navne(); else placerLabels(labels); if(ol6.lbl.length) placerLabels(ol6.lbl); cr6Maerk();"),
  ("document.getElementById('olieBtn').onclick=function(){", "document.getElementById('olieBtn').onclick=function(){ if(ol6Vis(0)) return;"),
 ]
 for y in ('0.0175', '0.0222', '0.027', '0.0305'): S6.append((f"'daemper',V(x,{y},z))", f"'daemper',V(x,{y}+(S6?0.0039:0),z))"))

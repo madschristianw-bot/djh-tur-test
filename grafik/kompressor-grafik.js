@@ -408,10 +408,10 @@ function stempler(aaben){ if(!nuKomp) return; var n=document.getElementById('nul
   if(aaben){ h.g.position.copy(h.u).multiplyScalar(0.075); if(!aktiv&&D.gas()) D.gas().pts.visible=false; }      /* «Nulstil» og «Skil delene ad» sætter det på plads igen */
   y+=aaben?0.156:0.115; D.ctl.target.set(x,y,0); if(aaben) cam.position.set(x+0.035,y+0.100,0.250); else cam.position.set(x+0.05,y+0.045,0.40); D.ctl.update(); }
 function erLoeftet(){ return +document.getElementById('spr').value===0&&nuKomp.userData.spr.hoveder[1].g.position.y>0.02; }
-/* trykkanalens øverste stykke går op i topstykket: når det er løftet, vises kanalen kun under ventilpladen */
+/* trykkanalens øverste stykke går op i topstykket: når det er løftet, vises kanalen kun under ventilpladen (det samme gælder i «Skil delene ad», se skil6.js) */
 var kanalKort=false;
 function kortKanal(ja){ if(ja===kanalKort) return; kanalKort=ja; var ud=nuKomp.userData, b=(ud.broData||[]).filter(function(q){ return q.bi===1; })[0]; if(!b) return; var i=0;
-  if(ja){ var c=new THREE.CatmullRomCurve3(b.pts,false,'centripetal'), p=new THREE.Vector3(); while(i<b.seg&&c.getPointAt(i/b.seg,p).y>ud.geo.ay+ud.geo.vpl-0.002) i++; }
+  if(ja||+document.getElementById('spr').value>0){ var c=new THREE.CatmullRomCurve3(b.pts,false,'centripetal'), p=new THREE.Vector3(); while(i<b.seg&&c.getPointAt(i/b.seg,p).y>ud.geo.ay+ud.geo.vpl-0.002) i++; }
   b.mesh.geometry.setDrawRange(i*14*6,Infinity); }
 stBtn.onclick=function(){ stempler(true); };
 ['rontBtn','termoBtn'].forEach(function(id){ document.getElementById(id).addEventListener('click',function(){ if(nuKomp&&nuKomp.userData.T.cyl===6&&erLoeftet()) document.getElementById('spr').dispatchEvent(new Event('input')); }); });      /* røntgen og varmekamera viser maskinen samlet */

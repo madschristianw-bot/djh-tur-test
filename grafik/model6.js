@@ -83,14 +83,15 @@ function hus6(T,c){ komp.userData.ay6=c.ay; komp.userData.kab6=[]; komp.userData
   function kabelhul(x,y,z){ return (x-0.119)*(x-0.119)+z*z<0.0403*0.0403; }
   /* en støbt del: synlige flader (delt efter navn) og hele formen til snittet. Alle dele har samme nulpunkt, så samlingerne slutter helt tæt. Svaret er et ankerpunkt i x til hulrummene */
   function gods(par,navn,x,dele){ var G=gods6(navn), an=new THREE.Group(); if(navn==='kappe'&&!G.aabn){ G.vis[0]=aabn6(G.vis[0],x0); G.aabn=1; }
-    if(navn==='motor'&&!G.aabn){ G.vis[0]=aabn6(G.vis[0],0,{C:new THREE.Vector3(0.119,0.1581,0),r:0.0403}); G.aabn=1; }   /* motorledningernes åbning op til klemkassen */ dele.forEach(function(d,i){ add(par,G.vis[i],M.gron,d,V(0,ay,0)); }); an.position.set(0,ay,0); par.add(an); stencil(an,G.alle,'+'); var kg=new THREE.Group(); kg.visible=false; par.add(kg); komp.userData.kant6.push(kg); snitObj.push(add(kg,gods6(navn+'K').vis[0],kantM,dele[0],V(0,ay,0)));   /* støbekanten vises kun, når delene er trukket fra hinanden */
+    if(navn==='motor'&&!G.aabn){ G.vis[0]=aabn6(G.vis[0],0,{C:new THREE.Vector3(0.119,0.1581,0),r:0.0403}); G.aabn=1; }   /* motorledningernes åbning op til klemkassen */ dele.forEach(function(d,i){ add(par,G.vis[i],M.gron,d,V(0,ay,0)); }); an.position.set(0,ay,0); par.add(an); stencil(an,G.alle,'+'); if(navn!=='kappe'){ var kg=new THREE.Group(), kv=gods6(navn+'K').vis[0]; kg.visible=false; par.add(kg); komp.userData.kant6.push(kg); snitObj.push(add(kg,navn==='motor'?kant6(kv):kv,kantM,dele[0],V(0,ay,0))); }   /* støbekanten vises kun, når motordækslet er taget af. Krumtaphus og motorhus er ét støbegods og har ingen */
     if(navn==='kappe') add(par,gods6('kappeL').vis[0],M.gron,'kappe',V(0,ay,0));
     an=new THREE.Group(); an.position.set(x,ay,0); an.userData.del=dele[0]; par.add(an); return an; }
   var kantM=mat(HVI,{r:.8,m:.04,klip:1,side:THREE.DoubleSide});
   /* krumtaphus: 35 mm forvæg, åbent mod motorrummet */
   var kh=gods(komp,'kappe',x0+Lc/2,['kappe','fod','trykbro']);
   /* hulrummet er også ét støbt net (gods6.py): afrundede hjørner, cylinderforinger, lejevæg, lejehus og kanalribber. Formen er skønnet. Fladerne vender ind mod luften, så '+' på dem tæller som et hulrum */
-  function indre(par,navn,dele){ var G=gods6(navn+'I'); dele.forEach(function(d,i){ var me=add(par,G.vis[i],mat(HVI,{r:.8,m:.04,klip:1}),d,V(0,ay,0)); if(!i){ me.userData.indv=1; snitObj.push(me); } });
+  function indre(par,navn,dele){ var G=gods6(navn+'I'); if(navn==='ende'&&!G.aabn){ G.vis[0]=aabn6(G.vis[0],0,{C:new THREE.Vector3(0.322,0.010,0),r:T.SL/2000-0.0002,lodret:1}); G.aabn=1; }   /* sugegassens åbning ind i motordækslet, med en ren kant om hullet */
+    if(navn==='ende') add(par,new THREE.RingGeometry(T.SL/2000-0.0001,T.SL/2000+0.0042,64).rotateY(-Math.PI/2),mat(HVI,{r:.8,m:.04,klip:1}),'motorhus',V(0.3218,ay+0.010,0)); dele.forEach(function(d,i){ var me=add(par,G.vis[i],mat(HVI,{r:.8,m:.04,klip:1}),d,V(0,ay,0)); if(!i){ me.userData.indv=1; snitObj.push(me); } });
     var an=new THREE.Group(); an.position.set(0,ay,0); par.add(an); stencil(an,G.alle,'+'); }
   indre(komp,'kappe',['kappe','cylinderblok','lejevaeg','pumpedaeksel']);
   /* motorhus og det koniske motordæksel (hult) */
@@ -149,7 +150,7 @@ function hus6(T,c){ komp.userData.ay6=c.ay; komp.userData.kab6=[]; komp.userData
     fl(0.0115,xe+0.0308,M.gron,'SL');                                                    /* ventilens flange */
     [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(function(w){ skrue6(spr.ende,V(xe+0.0423,ay+0.010+w[0]*0.0345,w[1]*0.0345),V(1,0,0),0.0085,0.0095,'SL',1); });
     /* sugeåbningen gennem motordækslet */
-    var g=new THREE.CylinderGeometry(r,r,0.0575,32,1,true).rotateZ(Math.PI/2), h=new THREE.Mesh(g,indMat('#aab4bc',1)); h.position.set(xe+0.0135,ay+0.010,0); h.userData.indv=1; h.userData.del='SL'; spr.ende.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r,r,0.0755,32).rotateZ(Math.PI/2).translate(-0.009,0,0),'h6'); })();   /* støbegodsets egen boring går 18 mm længere ind end væggen; uden forlængelsen blev det stykke gult */
+    var g=new THREE.CylinderGeometry(r-0.0004,r-0.0004,0.0575,64,1,true).rotateZ(Math.PI/2), h=new THREE.Mesh(g,indMat('#aab4bc',1)); h.position.set(xe+0.0135,ay+0.010,0); h.userData.indv=1; h.userData.del='SL'; spr.ende.add(h); snitObj.push(h); stencil(h,new THREE.CylinderGeometry(r,r,0.0755,32).rotateZ(Math.PI/2).translate(-0.009,0,0),'h6'); })();   /* støbegodsets egen boring går 18 mm længere ind end væggen; uden forlængelsen blev det stykke gult */
 
   /* typeskiltet er en hvid mærkat til højre for olieproppen (tilslutning 5), som på fotoene af rackets BITZER-kompressorer. Teksten på E-111's eget skilt er ikke aflæst */
   var ts=tekstPlan([{t:'BITZER',y:.17,s:.2,b:1},{t:'6CTEU-50LK',y:.42,s:.17,b:1},{t:'CO₂ · R744',y:.64,s:.12},{t:'400 V 3~ 50 Hz',y:.83,s:.1}],0.080,0.036,{bg:'#eef1f2',kant:'#b9c1c6',m:.02,r:.4,klip:1});
@@ -312,8 +313,8 @@ function indmad6(g,cx,y0,by,pos,messing,ptc){
   [[gx,gy,0.0185]].forEach(function(q){ ind(new THREE.CylinderGeometry(0.0225,0.0225,0.006,6).rotateX(Math.PI/2),nikkel,q[0],q[1],zv-0.0042,'kabelindgang'); ind(new THREE.CylinderGeometry(0.0195,0.0170,0.016,32).rotateX(Math.PI/2),nikkel,q[0],q[1],zv-0.0152,'kabelindgang'); ind(new THREE.CylinderGeometry(0.0215,0.0215,0.005,6).rotateX(Math.PI/2),nikkel,q[0],q[1],zv+0.0082,'kabelindgang'); ind(new THREE.CylinderGeometry(0.0150,0.0150,0.0008,28).rotateX(Math.PI/2),sort,q[0],q[1],zv+0.0110,'kabelindgang'); });
   [[cx+0.036,y0+0.040,0.0165],[cx-0.050,y0+0.055,0.0080],[cx-0.050,y0+0.027,0.0080]].forEach(function(q){ [[zv+0.0070,1],[zv-0.0026,-1]].forEach(function(e){ ind(new THREE.CylinderGeometry(q[2],q[2],0.003,q[2]>0.01?8:28).rotateX(Math.PI/2),hvid,q[0],q[1],e[0],'kabelindgang'); ind(new THREE.TorusGeometry(q[2]*0.72,0.0009,8,32),hvid,q[0],q[1],e[0]+e[1]*0.0016,'kabelindgang'); }); });
   /* forsyningskablet udvendigt: kappe ned ad kassens ende, vist afbrudt */
-  roer([V(gx,gy,zv-0.020),V(gx,gy-0.002,zv-0.048),V(gx+0.006,gy-0.030,zv-0.078),V(gx+0.020,gy-0.085,zv-0.088),V(gx+0.030,gy-0.150,zv-0.090)],0.0130,sort,'kabel');
-  var sn=ind(new THREE.CylinderGeometry(0.0133,0.0133,0.006,28),mat('#8d949a',{r:.5}),gx+0.0302,gy-0.151,zv-0.090,'kabel');
+  var forsyn=roer([V(gx,gy,zv-0.020),V(gx,gy-0.002,zv-0.048),V(gx+0.006,gy-0.030,zv-0.078),V(gx+0.020,gy-0.085,zv-0.088),V(gx+0.030,gy-0.150,zv-0.090)],0.0130,sort,'kabel');
+  var sn=ind(new THREE.CylinderGeometry(0.0133,0.0133,0.006,28),mat('#8d949a',{r:.5}),gx+0.0302,gy-0.151,zv-0.090,'kabel'); komp.userData.kab6.push(sn,forsyn);
   /* lederne: brun, sort og grå til U, V og W, gul/grøn til jordklemmen */
   [['U','#8a4f2b',-0.0055,0.0045],['V','#202224',0.0050,0.0050],['W','#8e979e',0.0060,-0.0050]].forEach(function(c){ var p=pos[c[0]], a=sko(p.x,by+0.0205,p.z,-1,'kabel'), e=V(gx+c[2],gy+c[3],zv+0.0100);
     roer([a,V(a.x,a.y+0.001,a.z-0.006),a.clone().lerp(e,0.62).add(V(0,0.003,0)),V(e.x,e.y,e.z+0.007),e],0.0043,mat(c[1],{r:.45}),'kabel'); });

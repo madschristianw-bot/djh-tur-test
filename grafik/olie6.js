@@ -17,10 +17,10 @@ function lomme6(){ var q=OP6, r=q.lom, m=q.c/2, a=0.0052, v=Math.acos((m-a)/r), 
   P.push([m+a,0.0143],[m-a,0.0143]); return P.map(function(k){ return new THREE.Vector2(k[0],k[1]); }); }
 function sinet6(){ var c=document.createElement('canvas'); c.width=c.height=32; var x=c.getContext('2d'); x.fillStyle='#4b545b'; x.fillRect(0,0,32,32); x.strokeStyle='#dfe5e9'; x.lineWidth=6; x.strokeRect(0,0,32,32); var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(34,17); t.encoding=THREE.sRGBEncoding; return t; }
 /* forvæggens plane yderside dækkede for pumpen: fladens trekanter deles i små stykker, og dem foran pumpehuset (radius 36,5 mm) tages væk. Kanten ligger skjult under dækslets ring */
-/* o: samme hul i en vandret flade – {C: midte, r: radius} */
+/* o: samme hul i en anden plan flade – {C: midte, r: radius}. Fladen er vandret, eller lodret på tværs af akslen, når o.lodret er sat */
 function aabn6(g,x0,o){ var P=g.attributes.position, N=g.attributes.normal, U=g.attributes.uv, L=g.attributes.lys, I=g.index.array, ny=[], p=[], n=[], u=[], l=[], cnt=P.count, C=o?o.C:new THREE.Vector3(x0,0,0), R=o?o.r:0.0365, c=new THREE.Vector3(), T=new THREE.Triangle();
-  function afs(){ return o?Math.hypot(c.x-C.x,c.z-C.z):Math.hypot(c.y,c.z); } function flade(i){ return o?Math.abs(P.getY(i)-C.y)<0.0002:P.getX(i)<x0+0.00005; }
-  function del(a,b,d){ T.set(a[0],b[0],d[0]); T.closestPointToPoint(C,c); if(afs()>R){ [a,b,d].forEach(function(q){ p.push(q[0].x,q[0].y,q[0].z); o?n.push(0,1,0):n.push(-1,0,0); u.push(q[1].x,q[1].y); l.push(q[2].x,q[2].y); ny.push(cnt++); }); return; }
+  function afs(){ return o&&!o.lodret?Math.hypot(c.x-C.x,c.z-C.z):Math.hypot(c.y-C.y,c.z-C.z); } function flade(i){ return o?Math.abs(o.lodret?P.getX(i)-C.x:P.getY(i)-C.y)<0.0002:P.getX(i)<x0+0.00005; }
+  function del(a,b,d){ T.set(a[0],b[0],d[0]); T.closestPointToPoint(C,c); if(afs()>R){ [a,b,d].forEach(function(q){ p.push(q[0].x,q[0].y,q[0].z); o&&!o.lodret?n.push(0,1,0):n.push(-1,0,0); u.push(q[1].x,q[1].y); l.push(q[2].x,q[2].y); ny.push(cnt++); }); return; }
     if(Math.max(a[0].distanceTo(b[0]),b[0].distanceTo(d[0]),d[0].distanceTo(a[0]))<0.003) return;
     function mid(k,l){ return [k[0].clone().lerp(l[0],.5),k[1].clone().lerp(l[1],.5),k[2].clone().lerp(l[2],.5)]; } var ab=mid(a,b), bd=mid(b,d), da=mid(d,a); del(a,ab,da); del(ab,b,bd); del(da,bd,d); del(ab,bd,da); }
   function v(i){ return [new THREE.Vector3().fromBufferAttribute(P,i),new THREE.Vector2().fromBufferAttribute(U,i),L?new THREE.Vector2(L.array[2*i],L.array[2*i+1]):new THREE.Vector2()]; }
@@ -107,7 +107,7 @@ function ol6Byg(x0,ay){ ol6.lbl.forEach(function(l){ l.el.remove(); }); ol6.lbl=
   [[x0+0.0735,-0.1080,0.013],[x0+0.0160,-0.066,0.006],[x0+0.0120,-0.0165,0.013],[x0+0.0985,0,a6.rP],[a6.xm1,0.005,a6.rJ],[a6.xm1-0.048,-0.078,0.004],[x0-0.030,0.0758,0.015]].forEach(function(p,i){ m(i+1,OLTRIN[i][0],p[0],p[1],p[2]); });
   m(0,'Trykside: ud i akslen',x0,0.0245,0.011,1); m(0,'Sugeside: op fra sien',x0,-0.0385,0,1); m(0,'Sidder på akslen',x0,0.001,-0.0265,1); m(0,'Trækkes med rundt',x0,0.001,0.0505,1); }
 function ol6Gas(v){ if(gas){ gas.pts.visible=v; if(gas.baand) gas.baand.visible=v; if(gas.vols) gas.vols.forEach(function(q){ q.m.visible=v; }); } if(cylGas) cylGas.pts.visible=v; }
-function ol6Slut(){ if(!ol6.paa) return; host.classList.remove('nrvis'); ol6.paa=ol6.pv=false; ol6.gem.forEach(function(q){ q[0].material=q[1]; q[0].castShadow=q[2]; }); ol6.gem=[]; ol6.lbl.forEach(function(l){ l.el.hidden=true; }); if(ol6.laag) ol6.laag.position.set(0,0,0); if(OT.boks) OT.boks.hidden=true; ol6Gas(visGas&&!pakke.aktiv);
+function ol6Slut(){ if(!ol6.paa) return; host.classList.remove('nrvis'); ol6.paa=ol6.pv=false; ol6.gem.forEach(function(q){ q[0].material=q[1]; q[0].castShadow=q[2]; }); ol6.gem=[]; ol6.lbl.forEach(function(l){ l.el.hidden=true; }); if(ol6.laag) ol6.laag.position.set(-skil6.e*SKIL6.pumpe,0,0); if(OT.boks) OT.boks.hidden=true; ol6Gas(visGas&&!pakke.aktiv);
   [].forEach.call(document.querySelectorAll('#olieVej button'),function(b){ b.setAttribute('aria-pressed','false'); }); }
 /* trin: 1-7 zoomer ind på trinet, 0 viser hele vejen */
 function ol6Vis(trin){ if(!olie||!olie.pumpe) return false; var d=komp.userData.dim, x0=d.x0, y=d.ay+komp.position.y, pv=trin===3;

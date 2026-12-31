@@ -67,6 +67,7 @@ bar.appendChild($('play')); bar.appendChild(skyder('snit','Snit')); bar.appendCh
 
 (function(){ var e=boks.ind;
   e.appendChild(skyder('spr','Skil delene ad'));
+  var st=el('p','sprtip'); st.id='sprTip'; st.hidden=true; st.textContent='Krumtaphus og motorhus er støbt i ét stykke. Derfor tages motordækslet af, og rotoren trækkes ud af statoren.'; e.appendChild(st);
   e.appendChild(gruppe('Se på en anden måde',[$('stempelBtn'),$('rontBtn')]));
   e.appendChild(gruppe('Skriv på modellen',[$('navnBtn'),$('maalBtn'),$('tilslBtn')]));
   e.appendChild(gruppe('Teknikerens værktøj',[$('termoBtn'),$('manoBtn'),$('lydBtn')])); })();
@@ -131,7 +132,8 @@ $('oliePanel').addEventListener('click',function(e){ if(e.target.closest('#olieF
 $('olieFyldBtn').addEventListener('click',function(){ fejlTrykket.olie=0; }); $('koelNormBtn').addEventListener('click',function(){ fejlTrykket.koel=0; });
 
 /* rydder op efter det emne, man forlader, så modellen altid passer til det, der står i panelet. Aldrig midt i en opgave */
-function ryd(){ aiSlut(); if(iOpgave()) return; if(fejlTrykket.olie) $('olieFyldBtn').click(); if(fejlTrykket.koel) $('koelNormBtn').click();
+function ryd(){ aiSlut(); if(iOpgave()){ if(seks()&&D.komp().userData.spr.klem.userData.vaek6) $('nulstil').click(); return; }   /* «Se fejlen» viser kun nogle af delene, så maskinen samles, når man går videre */
+  if(fejlTrykket.olie) $('olieFyldBtn').click(); if(fejlTrykket.koel) $('koelNormBtn').click();
   ['pakkeBtn','termoBtn','manoBtn','rontBtn','koelBtn','feltBtn','klemBtn','navnBtn','maalBtn','tilslBtn'].forEach(function(id){ saetPaa(id,false); });
   if(+$('kap').value<100&&!$('criiFindes').hidden) skyd('kap',100); }
 /* modellen stiller sig selv, så den viser emnet */
@@ -331,6 +333,7 @@ var c=el('style'); c.textContent=[
 '.punder{display:flex;gap:4px;padding:10px 52px 0 16px;flex:none} .punder button{appearance:none;flex:1;border:1px solid var(--ui-rule);background:#fff;font:inherit;font-size:14px;min-height:42px;border-radius:8px;cursor:pointer} .punder button[aria-pressed=true]{background:#e4eef8;border-color:var(--ui-accent);color:#143f6b;font-weight:600} .punder:not([hidden])~.pind .eh{margin-right:0}',
 '.pn .ctrl button{min-height:44px;border-radius:8px} .pn .ctrl label{margin:0 0 2px;font-size:14px} .pn .ctrl button:disabled{opacity:.45;cursor:default} .egr{margin-top:14px} .egh{margin:0 0 6px;font-size:13.5px;font-weight:600;color:var(--ui-muted)} .egr .rk{margin-top:0;align-items:center} .elink{font-size:14px;color:var(--ui-accent);padding:12px 6px}',
 '.eskyd{margin-top:14px} .eskyd input{height:28px} .eboks{background:#f4f7fa;border-radius:8px;padding:10px 12px;margin-top:12px} .eboks .takt{margin:0;min-height:3em} .emne>.gas{margin-top:12px} .efejl{align-items:center} .efl{font-size:13.5px;color:var(--ui-muted);flex:1 0 100%;font-weight:600;margin-top:4px}',
+'.eskyd input:disabled,.pbar input:disabled{opacity:.35;cursor:default} .sprtip{margin:2px 0 0;font-size:13.5px;line-height:1.45;color:var(--ui-muted)}'+
 '.efold{margin-top:14px;border-top:1px solid var(--ui-rule)} .efold summary{cursor:pointer;padding:12px 0;font-weight:600;font-size:14.5px;color:var(--ui-accent)} .efold .kilde{font-size:13.5px;line-height:1.5;margin:0 0 8px!important;color:var(--ui-ink)} .efold dl.data{grid-template-columns:1fr;gap:0;margin:0!important} .efold dl.data dt{font-size:13px;margin-top:8px} .efold dl.data dt:first-child{margin-top:0}',
 '.eklip{max-height:6.1em;overflow:hidden;position:relative;margin-top:10px} .eklip.aaben{max-height:none} .eklip.kort::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2em;background:linear-gradient(#fff0,#fff)} .eklip .kobtekst{margin:0;line-height:1.5}',
 '.pn .emere{appearance:none;border:0;background:none;color:var(--ui-accent);font-family:inherit;font-weight:600;font-size:14px;padding:8px 0;min-height:40px;cursor:pointer;text-decoration:underline;text-underline-offset:3px} .pn .edel{float:right;text-decoration:none}',
