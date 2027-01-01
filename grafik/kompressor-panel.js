@@ -70,7 +70,8 @@ bar.appendChild($('play')); bar.appendChild(skyder('snit','Snit')); bar.appendCh
   var st=el('p','sprtip'); st.id='sprTip'; st.hidden=true; st.textContent='Krumtaphus og motorhus er støbt i ét stykke. Derfor tages motordækslet af, og rotoren trækkes ud af statoren.'; e.appendChild(st);
   e.appendChild(gruppe('Se på en anden måde',[$('stempelBtn'),$('rontBtn')]));
   e.appendChild(gruppe('Skriv på modellen',[$('navnBtn'),$('maalBtn'),$('tilslBtn')]));
-  e.appendChild(gruppe('Teknikerens værktøj',[$('termoBtn'),$('manoBtn'),$('lydBtn')])); })();
+  e.appendChild(gruppe('Teknikerens værktøj',[$('termoBtn'),$('manoBtn'),$('lydBtn')]));
+  var vt=el('p','sprtip'); vt.id='vkTip'; vt.hidden=true; e.appendChild(vt); })();   /* forklaring til mål, varmekamera og manometersæt (vaerk6.js) */
 (function(){ var e=boks.gas; e.appendChild(gruppe('',[$('ventilBtn'),$('pakkeBtn'),$('folgBtn'),$('gasBtn')].filter(Boolean))); e.appendChild($('pakkeBox'));
   var b=el('div','eboks ctrl'); b.appendChild($('takt')); b.appendChild($('maaler')); e.appendChild(b); if($('gasVej')) e.appendChild($('gasVej')); e.appendChild($('gasForkl')); e.appendChild(skyder('fart','Hastighed'));
   e.appendChild(fold('Hvorfor fylder trykgassen mindre?',[$('taethed')])); })();
