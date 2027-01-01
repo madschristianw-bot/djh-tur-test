@@ -58,7 +58,7 @@ RET += [
 ]
 
 # ── 6CTEU-50LK efter BITZERs måltegning (KP-130-11 s. 14). Formerne ligger i model6.js; her kobles de på modellen. De andre typer (S6 = falsk) regnes præcis som før. ──
-M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'skil6.js', 'vaerk6.js', 'snit6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
+M6 = ''.join((pathlib.Path(__file__).parent / f).read_text('utf8').rstrip('\n') + '\n' for f in ('model6.js', 'skil6.js', 'vaerk6.js', 'lyd6.js', 'snit6.js', 'olie6.js', 'tryk6.js', 'sag6.js', 'crii6.js', 'motor6.js', 'start6.js', 'klem6.js', 'koel6.js', 'gas6.js', 'kammer6.js', 'strom6.js', 'pv6.js', 'drift6.js', 'graense6.js', 'oh6.js', 'kap6.js', 'skift6.js', 'sti6.js'))
 S6 = [
  # AI-mærkningen: velkomsten siger det fra første øjekast. Emnet «Kilder og AI» ligger i kompressor-panel.js
  ("Modellen og læringsopgaverne afprøves med elever og lærere hos DJH.", "Modellen, teksterne og opgaverne er <b>lavet med AI</b> og afprøves med elever og lærere hos DJH."),
@@ -117,6 +117,20 @@ S6 = [
  ("function manoKig(){ if(!mano.g) return;", "function manoKig(){ if(!mano.g) return; if(komp.userData.T.cyl===6){ vk6Kig(); return; }"),
  ("filter(function(x){ return x.object.visible&&x.object.material&&x.object.material.uniforms&&", "filter(function(x){ return vk6Syn(x.object)&&x.object.material&&x.object.material.uniforms&&"),
  ("document.getElementById('termoBtn').onclick=function(){ if(termo.paa) termoAf(); else termoPaa(); };", "document.getElementById('termoBtn').onclick=function(e){ if(termo.paa){ termoAf(); if(e.isTrusted) vk6Snit(); } else termoPaa(); };"),
+ # lyd og røntgen på den 6-cylindrede (lyd6.js)
+ ("setInterval(function(){ if(lyd.loebende&&lydType()!==lyd.type) lydSpil(lydType(),0); },800);", "setInterval(function(){ if(lyd.loebende&&(lydType()!==lyd.type||!!lyd.seks!==vk6Seks()&&lyd.type!=='stop')) lydSpil(lydType(),0); },800);"),
+ ("function visChip(t){ document.getElementById('lydTxt').textContent=t; document.getElementById('lydChip').hidden=false; }", "function visChip(t){ document.getElementById('lydTxt').textContent=t; document.getElementById('lydChip').hidden=false; vk6Tip(); }"),
+ ("b.textContent='🔊 Lyd'; }", "b.textContent='🔊 Lyd'; vk6Tip(); }"),
+ ("o.material===M.gron||o.material===M.gronMork)&&!o.userData.orgM){", "o.material===M.gron||o.material===M.gronMork||sy6Glas(o,d))&&!o.userData.orgM){"),
+ ("o.material=d==='statorkerne'||d==='ventilplade'?GHOSTL:GHOST;", "o.material=sy6Glas(o,d)?sy6Mat():d==='statorkerne'||d==='ventilplade'?GHOSTL:GHOST;"),
+ ("document.getElementById('rontBtn').onclick=function(){ saetRontgen(!rontgen);", "document.getElementById('rontBtn').onclick=function(e){ if(!rontgen) vk6Husk(); saetRontgen(!rontgen); if(!rontgen&&e.isTrusted) vk6Snit();"),
+ ("var sh=koelle(tzb,h*0.055,TPZ,h*0.07); sh.holes.push(cirk(0,tzb,0.0022));", "var sh=koelle(tzb,h*0.055,TPZ,h*0.07); if(S6){ var fh=new THREE.Path(); fh.absarc(0,-tzb,0.0022,0,Math.PI*2,false); sh.holes.push(fh); } else sh.holes.push(cirk(0,tzb,0.0022));"),
+ ("var l2=ctx.createOscillator(); l2.frequency.value=24.2;", "var l2=ctx.createOscillator(); l2.frequency.value=seks6?LY6.rpm/60:24.2;"),
+ ("bank(naeste,4200,0.35,0.025); naeste+=1/24.2; }", "bank(naeste,4200,0.35,0.025); naeste+=seks6?60/LY6.rpm:1/24.2; }"),
+ ("hp=filt('bandpass',5200,0.7), hg=gain(0.0); hv.connect(hp); hp.connect(hg); hg.connect(ud);", "hp=filt('bandpass',5200,0.7), hg=gain(0.0), hk=gain(seks6?2:1); hv.connect(hp); hp.connect(hg); hg.connect(hk); hk.connect(ud);"),
+ ("fp=filt('bandpass',1400,0.5), fg=gain(0.05);", "fp=filt('bandpass',1400,0.5), fg=gain(seks6?0.16:0.05);"),
+ ("g.gain.setValueAtTime(styrke,t);", "g.gain.setValueAtTime(styrke*(seks6?4:1),t);"),
+ ("g.gain.setValueAtTime(0.05,t);", "g.gain.setValueAtTime(seks6?0.22:0.05,t);"),
  ("T.cyl===6?[-55,0,55]", "T.cyl===6?[-60,0,60]"),
  ("var vpl=Rk+0.046; ", "var vpl=S6?0.156:Rk+0.046; "),
  ("dx=Lc*0.36, nb=banker.length;", "dx=S6?0.096:Lc*0.36, nb=banker.length;"),
@@ -330,7 +344,7 @@ S6 += [
  ("else if(v==='strom'||v==='iq') mål=", "else if(v==='strom'||v==='iq'||v==='volt') mål="),
  ("  if(sag==='lavoh'){", "  if(sag==='si'||fs6Staar(sag)) return fs6Se(sag);\n  if(sag==='lavoh'){"),
  ("document.getElementById('play').onclick=function(){ ", "document.getElementById('play').onclick=function(){ if(fs6Start()||km6Start()) return; "),
- ("  var ch=kilde(), lp=filt('lowpass',380,0.8)", "  if(type==='brum'){ fs6Brum(ud,ctx,gain,sek); return; }\n  var ch=kilde(), lp=filt('lowpass',380,0.8)"),
+ ("  var ch=kilde(), lp=filt('lowpass',380,0.8), am=gain(0.0); ch.connect(lp); lp.connect(am); am.connect(ud);", "  if(type==='brum'){ fs6Brum(ud,ctx,gain,sek); return; }\n  var seks6=ly6(type,ud,ctx,gain,kilde,filt), ch=kilde(), lp=filt('lowpass',380,0.8), am=gain(0.0); ch.connect(lp); lp.connect(am); if(!seks6) am.connect(ud);"),
  ("if(olieFejl && !olieStop){ olieNiveau=", "ot6Frame(dt); if(olieFejl && !olieStop){ olieNiveau="),
  ("if(olieAlarm>2.5){ olieStop=true;", "if(olieAlarm>2.5&&!ot6Fri()){ olieStop=true;"),
  ("var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5)), koer=", "var andel=Math.max(0,Math.min(1,(olieNiveau-0.3)/0.5))*(OT.si?0.25:1), koer="),

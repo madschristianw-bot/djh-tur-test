@@ -69,6 +69,7 @@ bar.appendChild($('play')); bar.appendChild(skyder('snit','Snit')); bar.appendCh
   e.appendChild(skyder('spr','Skil delene ad'));
   var st=el('p','sprtip'); st.id='sprTip'; st.hidden=true; st.textContent='Krumtaphus og motorhus er støbt i ét stykke. Derfor tages motordækslet af, og rotoren trækkes ud af statoren.'; e.appendChild(st);
   e.appendChild(gruppe('Se på en anden måde',[$('stempelBtn'),$('rontBtn')]));
+  var st=el('p','sprtip'); st.id='synTip'; st.hidden=true; e.appendChild(st);   /* forklaring til stempler og røntgen (kompressor-grafik.js) */
   e.appendChild(gruppe('Skriv på modellen',[$('navnBtn'),$('maalBtn'),$('tilslBtn')]));
   e.appendChild(gruppe('Teknikerens værktøj',[$('termoBtn'),$('manoBtn'),$('lydBtn')]));
   var vt=el('p','sprtip'); vt.id='vkTip'; vt.hidden=true; e.appendChild(vt); })();   /* forklaring til mål, varmekamera og manometersæt (vaerk6.js) */
@@ -273,7 +274,7 @@ function opgaveTegn(){ udf.hidden=!iOpgave()&&L.laer.mode!=='log'; igang.hidden=
 GRUPPER.forEach(function(g){ var b=knap('',ikon(g[0])+'<span>'+g[1]+'</span>',function(){ if(nu&&gruppeAf(nu)===g) vis(null); else vis(g[2].indexOf(sidst)>=0?sidst:g[2][0]); }); b.dataset.g=g[0]; nav.appendChild(b); });
 /* «Nulstil» trykket af et menneske rydder det hele: visninger, fejl og kamera */
 $('nulstil').addEventListener('click',function(e){ if(!e.isTrusted) return; ryd(); kort.hidden=true; tilpas(); });
-$('stempelBtn').addEventListener('click',tilpas);
+$('stempelBtn').addEventListener('click',function(){ if(D.grafik.loeftet()) tilpas(); });   /* når topstykket lægges på igen, passer billedet i forvejen */
 if($('olieVej')){ $('olieVej').addEventListener('click',function(e){ if(e.target.closest('button')) tilpas(); }); $('pumpeBtn').addEventListener('click',tilpas); $('olieBtn').addEventListener('click',function(e){ if(e.isTrusted&&seks()) tilpas(); }); }
 $('pakkeBtn').addEventListener('click',function(){ if(!$('pakkeBox').hidden) requestAnimationFrame(function(){ $('pakkeBox').scrollIntoView({block:'nearest'}); }); });
 /* fra fejlen «Utæt trykventil» til skiftet: opgaven afsluttes, og emnet åbnes */

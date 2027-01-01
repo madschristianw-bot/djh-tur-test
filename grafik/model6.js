@@ -41,7 +41,7 @@ function saml6(L){ var g=new THREE.BufferGeometry(); ['position','normal','uv'].
 /* topstykkets omrids i topstykkets egen ramme (x langs akslen, z på tværs; udvidelsen ligger ved z > 0). ud = større hele vejen rundt */
 function omr6(ud){ var P=[[-0.077,-0.058],[0.077,-0.058],[0.096,-0.039],[0.096,0.039],[0.077,0.058],[0.0376,0.058],[0.0376,0.068],[0.030,0.0765],[-0.030,0.0765],[-0.0376,0.068],[-0.0376,0.058],[-0.077,0.058],[-0.096,0.039],[-0.096,-0.039]];
   if(ud) P=P.map(function(p,i){ var a=P[(i+13)%14], b=P[(i+1)%14], e=[p[0]-a[0],p[1]-a[1]], f=[b[0]-p[0],b[1]-p[1]], le=Math.hypot(e[0],e[1]), lf=Math.hypot(f[0],f[1]), n1=[e[1]/le,-e[0]/le], n2=[f[1]/lf,-f[0]/lf], k=1+n1[0]*n2[0]+n1[1]*n2[1]; return [p[0]+(n1[0]+n2[0])*ud/k,p[1]+(n1[1]+n2[1])*ud/k]; });
-  return new THREE.Shape(P.map(function(q){ return new THREE.Vector2(q[0],-q[1]); })); }
+  return new THREE.Shape(P.map(function(q){ return new THREE.Vector2(q[0],-q[1]); }).reverse()); }   /* mod uret, så ExtrudeGeometry vender hullernes vægge rigtigt */
 /* 16 skruer som på tegningen: [x, z, 1 = sidder i en forsænkning (10 mm lavere)] */
 var BOLT6=[[-0.084,-0.0325,1],[0.084,-0.0325,1],[-0.0535,-0.0475,1],[0.0535,-0.0475,1],[-0.0215,-0.0475,0],[0.0215,-0.0475,0],[-0.084,0,0],[0.084,0,0],[-0.084,0.032,0],[0.084,0.032,0],[-0.0535,0.0463,0],[0.0535,0.0463,0],[-0.0215,0.062,1],[0.0215,0.062,1],[0,0.023,1],[0,-0.015,0]];
 function opad6(s,y0,y1,b){ var g=new THREE.ExtrudeGeometry(s,{depth:y1-y0-(b||0),bevelEnabled:!!b,bevelThickness:b||0,bevelSize:b||0,bevelOffset:-(b||0),bevelSegments:3,curveSegments:8}); g.rotateX(-Math.PI/2); g.translate(0,y0,0); return g; }

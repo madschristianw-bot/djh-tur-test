@@ -8,7 +8,7 @@ var OP6={c:0.0215,ro:0.0125,rr:0.0089,lom:0.0128,nt:12,xa:0.0050,xb:0.0190,xg:0.
 function plade6(form,xa,xb){ var g=new THREE.ExtrudeGeometry(form,{depth:xb-xa,bevelEnabled:false,curveSegments:28}); g.rotateY(-Math.PI/2); g.translate(xb,0,0); return g; }   /* figurens (u,v) bliver (z,y) */
 function tandhjul6(forskudt){ var q=OP6, s=new THREE.Shape(), n=q.nt, d=Math.PI*2/n, L=[[-.30,q.rr],[-.235,q.rr+0.0006],[-.115,q.ro-0.0003],[-.085,q.ro],[.085,q.ro],[.115,q.ro-0.0003],[.235,q.rr+0.0006],[.30,q.rr]], foerst=1;
   for(var i=0;i<n;i++) L.forEach(function(t){ var v=(i+t[0]+(forskudt?.5:0))*d, u=Math.sin(v)*t[1], w=Math.cos(v)*t[1]; if(foerst){ s.moveTo(u,w); foerst=0; } else s.lineTo(u,w); });
-  var h=new THREE.Path(); h.absarc(0,0,forskudt?0.0048:0.0061,0,Math.PI*2,true); s.holes.push(h); return plade6(s,q.xa,q.xb); }
+  var h=new THREE.Path(); h.absarc(0,0,forskudt?0.0048:0.0061,0,Math.PI*2,false); s.holes.push(h);   /* omridset løber med uret, så hullet skal løbe mod uret */ return plade6(s,q.xa,q.xb); }
 /* pumpelommen: to cirkler om tandhjulene, sugelomme under indgrebet med rille ned til kanalen, tryklomme over indgrebet */
 function lomme6(){ var q=OP6, r=q.lom, m=q.c/2, a=0.0052, v=Math.acos((m-a)/r), h=r*Math.sin(v), P=[], i, n=40;
   for(i=0;i<=n;i++){ var t=v+(Math.PI*2-2*v)*i/n; P.push([Math.cos(t)*r,Math.sin(t)*r]); }

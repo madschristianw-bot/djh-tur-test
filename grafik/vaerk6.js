@@ -6,10 +6,12 @@ function vk6Seks(){ return !!komp&&komp.userData.T.cyl===6; }
 /* forklaringen under knapperne */
 function vk6Tip(){ var e=document.getElementById('vkTip'); if(!e) return; var t=!vk6Seks()?'':termo&&termo.paa?'Peg eller tryk på en del, så måler du den. Kameraet ser kun ydersiden, så du kan ikke skære i maskinen imens.'
     :mano&&mano.paa?'Manometrene viser overtryk, bar(g). Læg 1 til, så har du bar(a). Begge haner er lukkede, når du kun måler.'
-    :visMaal?'Målene gælder kompressoren uden ventiler og rør (Bitzer KP-130-11). Den vejer '+komp.userData.T.kg+' kg.':''; if(e.textContent!==t) e.textContent=t; e.hidden=!t; if(termo&&termo.paa&&vk6Seks()&&document.getElementById('termoKors').hidden) document.getElementById('termoLeg').classList.toggle('pk',!e.getClientRects().length); }   /* teksten i boksen er kun nødvendig, når panelets ikke kan ses */
+    :visMaal?'Målene gælder kompressoren uden ventiler og rør (Bitzer KP-130-11). Den vejer '+komp.userData.T.kg+' kg.':ly6Tip(); if(e.textContent!==t) e.textContent=t; e.hidden=!t; if(termo&&termo.paa&&vk6Seks()&&document.getElementById('termoKors').hidden) document.getElementById('termoLeg').classList.toggle('pk',!e.getClientRects().length); }   /* teksten i boksen er kun nødvendig, når panelets ikke kan ses */
 /* ét værktøj ad gangen */
-function vk6Kun(k){ if(!vk6Seks()) return; if(k==='termo') vk6.snit=+document.getElementById('snit').value; if(k!=='mano'&&mano&&mano.paa) manoAf(); if(k!=='termo'&&termo&&termo.paa){ termoAf(); vk6Snit(); } if(k!=='maal'&&visMaal) document.getElementById('maalBtn').click(); }
+function vk6Kun(k){ if(!vk6Seks()) return; if(k==='termo'&&!rontgen) vk6Husk(); if(k!=='mano'&&mano&&mano.paa) manoAf(); if(k!=='termo'&&termo&&termo.paa){ termoAf(); vk6Snit(); } if(k!=='maal'&&visMaal) document.getElementById('maalBtn').click(); }
 /* varmekameraet lukker snittet. Det åbnes igen, når man selv slår kameraet fra */
+/* snittet fra før: også «Se stemplerne» bruger det (kompressor-grafik.js) */
+function vk6Husk(){ var e=document.getElementById('snit'); vk6.snit=+e.value; e.dataset.foer=e.value; }
 function vk6Snit(){ var e=document.getElementById('snit'); if(vk6Seks()&&vk6.snit>0&&+e.value===0){ e.value=vk6.snit; saetSnit(); } vk6.snit=0; }
 
 /* ── manometersættet ── */

@@ -33,8 +33,8 @@ function sn6Byg(){ SN6M=null; var S6=komp.userData.T.cyl===6; if(S6) sn6Lag();
     else if(t==='TubeGeometry'){ if(p.closed||p.radius<0.0015) return; form=luk6(g); luk=luk6; }
     else if(t==='LatheGeometry'){ var a=p.points[0], b=p.points[p.points.length-1]; if(p.phiLength<6.2||!((a.x<1e-6&&b.x<1e-6)||a.distanceTo(b)<1e-6)) return; }
     else if(!/^(Cylinder|Cone|Box|Sphere|Extrude|Torus)Geometry$/.test(t)||p.openEnded||(p.thetaLength&&p.thetaLength<3.1)) return;
-    if(!form.boundingBox) form.computeBoundingBox(); var s=form.boundingBox.getSize(new THREE.Vector3()); if(Math.min(s.x,s.y,s.z)<0.0018) return;      /* tynde blade og skiver ses kun som en streg */
-    var gr=sn6Gruppe(o.material,del); if(gr==='gul'){ stencil(o,form,'+'); return; }
+    if(!form.boundingBox) form.computeBoundingBox(); var s=form.boundingBox.getSize(new THREE.Vector3()); if(Math.min(s.x,s.y,s.z)<(del==='pakning'?0.0006:0.0018)) return;      /* tynde blade og skiver ses kun som en streg */
+    var gr=del==='pakning'?'plast':sn6Gruppe(o.material,del);      /* pakninger er mørke og uden skravering, som man tegner tynde dele i et snit */ if(gr==='gul'){ stencil(o,form,'+'); return; }
     var st=stencil(o,form,'+'); st.forEach(function(q){ q.renderOrder=SN6[gr].orden; if(del==='crii') q.userData.crii6=1; }); SN6[gr].n++; if(luk) o.userData.luk6={f:luk,st:st}; });
   snitObj.forEach(function(o){ if(o.material.stencilWrite&&o.material.colorWrite===false) SN6M.push(o); }); }
 /* lagene følger snitplanet. En form, som planet slet ikke skærer, tæller altid nul og springes over: det sparer mange tegnekald */
